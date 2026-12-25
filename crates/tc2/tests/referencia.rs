@@ -553,3 +553,124 @@ fn migracion_legado_sigue_en_el_binario() {
     );
     assert!(!stderr.contains("orden desconocida"), "{stderr}");
 }
+
+// --- TASK-256: fricciones 40 y 41 ---
+
+/// El diagnostico `ronda-repetida` de `review` en `idioma`, con sus huecos.
+fn ronda_repetida(idioma: Idioma) -> String {
+    tc2::i18n::Mensaje::nuevo(&tc2::i18n::catalogo::revision::RONDA_REPETIDA)
+        .con("id", "TASK-001")
+        .con("ronda", "1")
+        .con("anterior", "1")
+        .con("sha", "abc123")
+        .texto(idioma)
+}
+
+/// Las ordenes `tc2 ...` citadas entre comillas invertidas de `texto`.
+fn ordenes_citadas(texto: &str) -> Vec<Vec<String>> {
+    texto
+        .split('`')
+        .skip(1)
+        .step_by(2)
+        .filter(|c| c.starts_with("tc2 "))
+        .map(|c| c.split_whitespace().skip(1).map(str::to_owned).collect())
+        .collect()
+}
+
+/// Las opciones `--x` de un uso.
+fn opciones_de(uso: &str) -> Vec<String> {
+    uso.split(|c: char| c.is_whitespace() || "[]()|".contains(c))
+        .filter(|p| p.starts_with("--"))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// TASK-256 C4: las guias citan el titulo exacto que exige `approve`
+/// (`## Reutilizacion (Regla 4D)`, sin tilde) y no el de la tilde, que
+/// `approve` no reconoce.
+#[test]
+fn guias_citan_el_titulo_exacto_de_la_reutilizacion() {
+    let titulo = format!("## {}", tc2::plan::plantillas::REUTILIZACION);
+    for (_, fichero) in GUIAS {
+        let guia = std::fs::read_to_string(ruta(fichero)).unwrap();
+        assert!(guia.contains(&titulo), "{fichero} sin «{titulo}»");
+        assert!(
+            !guia.contains("Reutilización (Regla 4D)"),
+            "{fichero} con el titulo con tilde"
+        );
+    }
+}
+
+/// TASK-256 C5: la guia (parrafo «Sin puertas») y el diagnostico
+/// `ronda-repetida` del mismo idioma nombran los cuatro pasos de la ronda 2
+/// local; las guias no pasan del tope.
+#[test]
+fn guia_y_ronda_repetida_nombran_los_pasos_de_la_ronda_2() {
+    let pasos = [
+        ("revisoras", "--detalle"),
+        ("abiertos", "--ronda"),
+        ("validar", "--abiertos"),
+        ("veredicto", "--ronda"),
+    ];
+    for (idioma, fichero) in GUIAS {
+        let guia = std::fs::read_to_string(ruta(fichero))
+            .unwrap()
+            .replace("\r\n", "\n");
+        assert!(guia.lines().count() <= TOPE, "{fichero} pasa de {TOPE}");
+        let parrafo = guia
+            .split("\n\n")
+            .find(|p| p.contains("modo_revision: local"))
+            .unwrap_or_else(|| panic!("{fichero} sin el parrafo «Sin puertas»"));
+        let citadas = ordenes_citadas(&ronda_repetida(idioma));
+        for (paso, opcion) in pasos {
+            let en_guia = match paso {
+                "revisoras" => format!("`tc2 revisoras {opcion}`"),
+                "abiertos" => "`tc2 hallazgos abiertos`".to_owned(),
+                otro => format!("`tc2 hallazgos {otro} {opcion}`"),
+            };
+            assert!(parrafo.contains(&en_guia), "{fichero} sin {en_guia}");
+            assert!(
+                citadas
+                    .iter()
+                    .any(|o| o.iter().any(|p| p == paso) && o.iter().any(|p| p == opcion)),
+                "ronda-repetida {idioma:?} sin {paso} {opcion}: {citadas:?}"
+            );
+        }
+    }
+}
+
+/// TASK-256 C5: cada orden del diagnostico `ronda-repetida` existe con esas
+/// opciones: el subcomando de `hallazgos` y cada `--x` estan en el uso de su
+/// orden (el que imprime su parser), en los dos idiomas.
+#[test]
+fn ordenes_de_ronda_repetida_existen() {
+    use tc2::i18n::Mensaje;
+    use tc2::i18n::catalogo::{hallazgos, revision, seleccion};
+    for idioma in [Idioma::Es, Idioma::En] {
+        let citadas = ordenes_citadas(&ronda_repetida(idioma));
+        assert_eq!(citadas.len(), 6, "{idioma:?}: {citadas:?}");
+        for orden in citadas {
+            let uso = match orden[0].as_str() {
+                "hallazgos" => {
+                    let todo = Mensaje::nuevo(&hallazgos::USO_HALLAZGOS).texto(idioma);
+                    let sub = format!("hallazgos [--json] {}", orden[1]);
+                    // Su tramo del uso: hasta el siguiente `| hallazgos`
+                    // (el de `ronda` lleva un `|` propio entre parentesis).
+                    let desde = todo
+                        .find(&sub)
+                        .unwrap_or_else(|| panic!("{idioma:?}: sin {sub}"));
+                    let resto = &todo[desde..];
+                    let fin = resto.find("| hallazgos ").unwrap_or(resto.len());
+                    resto[..fin].to_owned()
+                }
+                "revisoras" => Mensaje::nuevo(&seleccion::USO_REVISORAS).texto(idioma),
+                "review" => Mensaje::nuevo(&revision::USO_REVIEW).texto(idioma),
+                otra => panic!("{idioma:?}: orden inesperada {otra}"),
+            };
+            let validas = opciones_de(&uso);
+            for o in orden.iter().filter(|p| p.starts_with("--")) {
+                assert!(validas.contains(o), "{idioma:?}: {o} no esta en «{uso}»");
+            }
+        }
+    }
+}

@@ -18,7 +18,7 @@ tc2 identidad
 
 `doctor` says what is missing and how to fix it; if it fails, stop and fix it first. **You run**
 `identidad` **in your terminal** (not the agent, not a `!` line in Claude Code), with your token in
-`TC2_TOKEN_PERSONA`: it verifies your account (your name in the tasks) and caches it for 7 days. Without it, `plan` is refused with `identidad cache=falta`.
+`TC2_TOKEN_PERSONA`: it verifies your account (your name in the tasks) and caches it for 7 days, in the folder of each clone: the cache is per clone. Without it, `plan` is refused with `identidad cache=falta`.
 
 ## 2. Create the task
 
@@ -35,7 +35,7 @@ tc2 plan TASK-001
 ```
 
 `plan` leaves the requests for the agents in `tareas/TASK-001/planificacion/`. Ask Claude Code to
-handle them: it writes the plan (with its «Reutilización (Regla 4D)» section) and publishes it with
+handle them: it writes the plan (with its `## Reutilizacion (Regla 4D)` section, exact title) and publishes it with
 `tc2 plan guardar TASK-001 plan-final.md <file>`. Read it. If it works for you,
 approve it yourself in your terminal, with `TC2_TOKEN_PERSONA` and your Git
 signing key (`gpg.format` and `user.signingkey`): the approval is a signed commit.
@@ -86,7 +86,7 @@ On GitLab with `modo_revision: ci` it reads the `revision-ia` status of the merg
 
 Without gates (`modo_revision: local` in `.taskcode/config.yml`) there is no check or workflow: Claude
 Code reviews locally and saves the report with `tc2 review TASK-001 --informe <dir>`; you always merge
-the PR/MR yourself, with a merge commit, and then run `finish`.
+the PR/MR yourself, with a merge commit, and then run `finish`. In round 2 or later, `review --informe` first needs `tc2 revisoras --detalle`, `tc2 hallazgos abiertos`, `tc2 hallazgos validar --abiertos` and `tc2 hallazgos veredicto --ronda`; if one is missing, its `ronda-repetida` refusal gives the full commands.
 
 ## Shortcut: automatic mode
 

@@ -109,6 +109,7 @@ fn rechazo_de_toma(mut i: Informe, op: &Tomar) -> Informe {
         }
         Some("dependencias-pendientes") => i = i.con_lista("dependencias", op.pendientes()),
         Some("pausada") => i = i.con("arreglo", "tc2 reanudar"),
+        Some("plan-sin-firmar") => i = i.con("arreglo", "tc2 approve"),
         _ => i = con_arreglo(i),
     }
     i
@@ -121,10 +122,12 @@ fn paso(e: &Entorno<'_>, id: &str, s: &mut Option<Solape>) -> Result<Informe, In
     let vista = estado::leer(g, e.dir)?;
     // 2. Quien la toma.
     let quien = (e.quien)()?;
+    // La configuracion de la base: si el carril exige plan (TASK-256).
+    let config = crate::config::de_base_o_suelo(g, &principal, NOMBRE)?;
     // 3. La toma en seco sobre lo leido: los rechazos, sin esperar al push.
     // Sin el historico de la estimacion (R1-06): se calcula una sola vez, en
     // la transaccion.
-    let sondeo = Tomar::nueva(id, &quien, e.ahora);
+    let sondeo = Tomar::nueva(id, &quien, e.ahora).con_config(config.clone());
     let empezada = match sondeo.aplicar(&SinHistorico(&vista)) {
         Ok(c) => c.is_empty(),
         Err(f) => return Err(rechazo_de_toma(f.informe(NOMBRE), &sondeo)),
@@ -174,7 +177,9 @@ fn paso(e: &Entorno<'_>, id: &str, s: &mut Option<Solape>) -> Result<Informe, In
     // para la estimacion (F3-13), un solo `git log` antes de la transaccion;
     // cada intento recalcula con el estado fresco.
     let commits = crate::estimacion::commits_de(g, &principal);
-    let op = Tomar::nueva(id, &quien, e.ahora).con_commits(commits);
+    let op = Tomar::nueva(id, &quien, e.ahora)
+        .con_commits(commits)
+        .con_config(config);
     let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
     match t.resultado {
         Resultado::Ok => {

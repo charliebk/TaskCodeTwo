@@ -347,7 +347,13 @@ where
         ciclo::REASIGNAR => de_una_tarea(ciclo::REASIGNAR, (json, idioma), |e| {
             ciclo::orden_reasignar(&resto, e)
         }),
-        plan::NOMBRE => de_una_tarea(plan::NOMBRE, (json, idioma), |e| plan::orden(&resto, e)),
+        plan::NOMBRE => {
+            let mut avisos = Vec::new();
+            let s = de_una_tarea(plan::NOMBRE, (json, idioma), |e| {
+                plan::orden(&resto, e, &mut avisos)
+            });
+            con_aviso(s, &[], &avisos, json, idioma)
+        }
         plan::aprobar::NOMBRE => de_una_tarea(plan::aprobar::NOMBRE, (json, idioma), |e| {
             plan::orden_approve(&resto, e)
         }),

@@ -25,6 +25,10 @@ crate::i18n::textos! {
         es: "la tarea {id} esta en pausa: reanudala con tc2 reanudar {id} antes de empezarla",
         en: "task {id} is paused: resume it with tc2 reanudar {id} before starting it",
     }
+    PLAN_SIN_FIRMAR {
+        es: "la tarea {id} esta en diseno sin plan aprobado (su carril lo exige o se replanifico): la persona lo aprueba con tc2 approve {id} en su terminal y despues se lanza start",
+        en: "task {id} is in design without an approved plan (its lane requires one or it was replanned): the person approves it with tc2 approve {id} in their terminal and then start is run",
+    }
     DEPENDENCIAS_PENDIENTES {
         es: "la tarea {id} depende de tareas sin terminar ({ids}): terminalas antes o elige otra con tc2 next",
         en: "task {id} depends on unfinished tasks ({ids}): finish them first or pick another one with tc2 next",

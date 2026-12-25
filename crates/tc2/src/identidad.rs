@@ -282,7 +282,11 @@ fn sin_guardada(estado: &'static str, que: Mensaje) -> Informe {
     Informe::nuevo(NOMBRE, Resultado::Rechazada)
         .con("motivo", "identidad")
         .con("cache", estado)
-        .diagnostico(Mensaje::nuevo(&t::SIN_IDENTIDAD_GUARDADA).con_mensaje("estado", que))
+        .diagnostico(
+            Mensaje::nuevo(&t::SIN_IDENTIDAD_GUARDADA)
+                .con_mensaje("estado", que)
+                .con_mensaje("como", &t::COMO_LANZAR_IDENTIDAD),
+        )
 }
 
 /// Quien ejecuta: con terminal, la persona del token verificada ahora por la
@@ -433,7 +437,10 @@ fn orden_paso(e: Entorno<'_>) -> Paso<Informe> {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", "identidad")
             .con("rol", "persona")
-            .diagnostico(&t::NECESITA_TERMINAL));
+            .diagnostico(
+                Mensaje::nuevo(&t::NECESITA_TERMINAL)
+                    .con_mensaje("como", &t::COMO_LANZAR_IDENTIDAD),
+            ));
     }
     let (g, dir, ahora) = (e.git, e.dir, e.ahora);
     let (quien, sin_lista) = resolver_con(e, true)?;

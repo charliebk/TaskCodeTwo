@@ -63,8 +63,12 @@ crate::i18n::textos! {
         en: "the platform returned an invalid login for {login} (id {id}): check the token's account",
     }
     SIN_IDENTIDAD_GUARDADA {
-        es: "sin terminal, el agente actua en nombre de la persona guardada y {estado}: lanza `tc2 identidad` en un terminal con TC2_TOKEN_PERSONA",
-        en: "without a terminal, the agent acts on behalf of the stored person and {estado}: run `tc2 identidad` in a terminal with TC2_TOKEN_PERSONA",
+        es: "sin terminal, el agente actua en nombre de la persona guardada y {estado}: {como}",
+        en: "without a terminal, the agent acts on behalf of the stored person and {estado}: {como}",
+    }
+    COMO_LANZAR_IDENTIDAD {
+        es: "lanzala tu en tu terminal, no en la del agente: en la carpeta de este clon (la identidad se guarda por clon), con tu token de GitHub o GitLab en la variable TC2_TOKEN_PERSONA, ejecuta `tc2 identidad` (tc2 tiene que estar en el PATH de ese terminal)",
+        en: "run it yourself in your terminal, not the agent's: in this clone's folder (the identity is stored per clone), with your GitHub or GitLab token in the TC2_TOKEN_PERSONA variable, run `tc2 identidad` (tc2 must be on that terminal's PATH)",
     }
     CACHE_FALTA {
         es: "no hay ninguna guardada",
@@ -97,8 +101,8 @@ crate::i18n::textos! {
         en: "Says which GitHub or GitLab account you work with; you run it, in your terminal, outside the agent, with TC2_TOKEN_PERSONA.",
     }
     NECESITA_TERMINAL {
-        es: "`tc2 identidad` la lanza la persona en un terminal con TC2_TOKEN_PERSONA: sin terminal no se verifica ni se guarda nada",
-        en: "`tc2 identidad` is run by the person in a terminal with TC2_TOKEN_PERSONA: without a terminal nothing is verified or stored",
+        es: "`tc2 identidad` necesita terminal, sin el no se verifica ni se guarda nada: {como}",
+        en: "`tc2 identidad` needs a terminal, without one nothing is verified or stored: {como}",
     }
     SIN_ORIGIN {
         es: "el repo no tiene `origin`: la identidad sale de la plataforma de `origin` (GitHub o GitLab) y no hay modo sin plataforma",

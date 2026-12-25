@@ -772,3 +772,39 @@ fn una_linea_4d_mal_formada_tampoco_deja_pasar_a_review() {
     );
     assert!(b.ci.prs.borrow().is_empty(), "no se abrio el PR");
 }
+
+/// TASK-256 C1: `auto` usa la misma regla que `start`. Una fix en diseno
+/// con el plan redactado y sin replanificar se empieza sin `approve` (F1-10);
+/// replanificada y sin aprobar, para en la puerta `approve` en vez de
+/// ordenar un `start` que se rechazaria con `plan-sin-firmar`.
+#[test]
+fn una_fix_replanificada_sin_aprobar_para_en_approve() {
+    let f = Fixture::nueva("auto-replanificada");
+    let g = f.git();
+    let (bare, clon) = repo(&f, &g, CONFIG);
+    let b = Bucle {
+        f: &f,
+        g: &g,
+        clon: &clon,
+        ci: Rc::new(Ci::default()),
+        sin_plataforma: false,
+        fichero: "src/arreglo.txt",
+        autorrevision: true,
+    };
+    // `plan` y el plan redactado: queda en diseno, sin aprobar.
+    assert_eq!(fases(&b.correr(2)), ["plan:plan:-", "plan:diseno:-"]);
+    f.cambiar_estado(&clon, "TASK-001/tarea.md", |t| {
+        t.unwrap_or_default()
+            + "| 2026-12-24T10:00:00Z | replanificar | automatico | agente | 0.1 |\n"
+    });
+    let lineas = b.correr(1);
+    let i = &lineas[0];
+    assert_eq!(
+        (i.valor("fase"), i.valor("accion")),
+        (Some("approve"), Some("detener")),
+        "{}",
+        i.linea()
+    );
+    let t = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(t.contains("estado: \"en-diseno\""), "{t}");
+}

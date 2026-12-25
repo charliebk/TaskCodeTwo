@@ -111,8 +111,20 @@ crate::i18n::textos! {
         en: "the plan-final.md of task {id} is the unfilled skeleton: publish the plan with tc2 plan guardar before approving it",
     }
     PLAN_SIN_REUTILIZACION {
-        es: "el plan-final.md de la tarea {id} no trae ## Reutilizacion (Regla 4D) rellena: escribe que helper, funcion o script que ya existe se reutiliza (fichero:linea y sus usos) y, si algo se crea nuevo, por que no sirve lo que hay; publicalo con tc2 plan guardar y vuelve a aprobar",
-        en: "the plan-final.md of task {id} has no filled ## Reutilizacion (Regla 4D): write which existing helper, function or script is reused (file:line and its uses) and, if something new is created, why the existing one does not fit; publish it with tc2 plan guardar and approve again",
+        es: "el plan-final.md de la tarea {id} no trae ## Reutilizacion (Regla 4D) rellena: escribe que helper, funcion o script que ya existe se reutiliza (fichero:linea y sus usos) y, si algo se crea nuevo, por que no sirve lo que hay; {despues}",
+        en: "the plan-final.md of task {id} has no filled ## Reutilizacion (Regla 4D): write which existing helper, function or script is reused (file:line and its uses) and, if something new is created, why the existing one does not fit; {despues}",
+    }
+    DESPUES_DE_APROBAR {
+        es: "publicalo con tc2 plan guardar y vuelve a aprobar",
+        en: "publish it with tc2 plan guardar and approve again",
+    }
+    DESPUES_DE_GUARDAR {
+        es: "vuelve a publicarlo con tc2 plan guardar antes de que la persona lance approve",
+        en: "publish it again with tc2 plan guardar before the person runs approve",
+    }
+    AVISO_WORKFLOWS {
+        es: "el plan de la tarea {id} cita {rutas}: si el agente sube la rama con la App de tc2 en GitHub, que no tiene permiso workflows, la rama de esta tarea la sube la persona (git push en su terminal) antes de review",
+        en: "the plan of task {id} cites {rutas}: if the agent pushes the branch with the tc2 GitHub App, which lacks the workflows permission, the person pushes this task's branch (git push in their terminal) before review",
     }
     SIN_RONDA {
         es: "la tarea {id} no tiene ninguna ronda de planificacion: lanza tc2 plan {id} antes de pedir cambios",

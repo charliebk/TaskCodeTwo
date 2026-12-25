@@ -33,10 +33,10 @@ const EXTERNOS: &[(&str, usize)] = &[
 /// aqui a proposito. Lista cerrada.
 const CON_LITERALES: &[(&str, usize)] = &[
     // El hueco `arreglo` lleva el comando que la persona copia
-    // (`tc2 actualizar`, `tc2 reanudar`, `tc2 actualizar --cli`): no se
-    // traduce.
+    // (`tc2 actualizar`, `tc2 reanudar`, `tc2 approve`, `tc2 actualizar
+    // --cli`): no se traduce.
     ("estado/dueno.rs", 1),
-    ("toma/mod.rs", 1),
+    ("toma/mod.rs", 2),
     ("version.rs", 1),
 ];
 

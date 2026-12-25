@@ -321,6 +321,17 @@ fn sin_red_no_toca_la_cache_y_sin_cache_se_pide_tc2_identidad() {
             .unwrap()
             .contains("tc2 identidad")
     );
+    // TASK-256 C3: el mismo texto de como lanzarla que el de `tc2 identidad`
+    // sin terminal.
+    for idioma in [tc2::i18n::Idioma::Es, tc2::i18n::Idioma::En] {
+        let como =
+            tc2::i18n::Mensaje::nuevo(&tc2::i18n::catalogo::identidad::COMO_LANZAR_IDENTIDAD)
+                .texto(idioma);
+        assert!(
+            r.diagnostico_en(idioma).unwrap().contains(&como),
+            "{idioma:?}"
+        );
+    }
     assert!(
         r.diagnostico_en(tc2::i18n::Idioma::En)
             .unwrap()
@@ -366,6 +377,15 @@ fn sin_plataforma_reconocida_se_rechaza() {
         i.linea(),
         "identidad rechazada motivo=identidad rol=persona"
     );
+    // TASK-256 C3: el rechazo incrusta como lanzarla, el mismo texto que el
+    // de `cache=falta`.
+    for idioma in [tc2::i18n::Idioma::Es, tc2::i18n::Idioma::En] {
+        let como =
+            tc2::i18n::Mensaje::nuevo(&tc2::i18n::catalogo::identidad::COMO_LANZAR_IDENTIDAD)
+                .texto(idioma);
+        let d = i.diagnostico_en(idioma).unwrap_or_default();
+        assert!(d.contains(&como), "{idioma:?}: {d}");
+    }
     // Argumentos de mas: uso.
     let s = tc2::ejecutar(["identidad", "de-mas"]);
     assert_eq!(s.codigo, 2);

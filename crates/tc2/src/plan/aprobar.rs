@@ -121,7 +121,7 @@ pub(crate) fn es_esqueleto(plan: &str, t: &Tarea, rutas: &[String]) -> bool {
 /// Si `plan` trae [`p::REUTILIZACION`] rellena (TASK-170a, Regla 4D): con
 /// texto que no es el hueco del esqueleto. La regla es la de
 /// [`Cuerpo::seccion_rellena`].
-fn reutilizacion_rellena(plan: &str) -> bool {
+pub(crate) fn reutilizacion_rellena(plan: &str) -> bool {
     Cuerpo::leer(plan).seccion_rellena(p::REUTILIZACION, p::HUECO_REUTILIZACION)
 }
 
@@ -254,7 +254,8 @@ fn aprobable(
     if !reutilizacion_rellena(plan) {
         return Err(Fallo::de_tarea(
             "plan-sin-reutilizacion-4d",
-            Mensaje::nuevo(&txt::PLAN_SIN_REUTILIZACION),
+            Mensaje::nuevo(&txt::PLAN_SIN_REUTILIZACION)
+                .con_mensaje("despues", &txt::DESPUES_DE_APROBAR),
             id,
         ));
     }
@@ -720,6 +721,14 @@ mod tests {
             let r = aplicar(id);
             assert!(matches!(r, Err(Fallo::Rechazada { .. })), "{id}: {r:?}");
             assert_eq!(motivo(&r), Some("plan-sin-reutilizacion-4d"), "{id}");
+            // TASK-256: el final del texto de `approve` no cambia.
+            if let Err(Fallo::Rechazada { diagnostico, .. }) = &r {
+                let d = diagnostico.texto(crate::i18n::Idioma::Es);
+                assert!(
+                    d.ends_with("publicalo con tc2 plan guardar y vuelve a aprobar"),
+                    "{id}: {d}"
+                );
+            }
         }
         let r = aplicar("TASK-004");
         assert_eq!(

@@ -81,9 +81,10 @@ fn uso(motivo: &str) -> Informe {
 
 /// `plan ...` o `plan guardar ...` (sin `--json`, que quita `lib.rs`). Nada
 /// se lee ni se escribe antes de comprobar los argumentos.
-pub fn orden(args: &[String], e: &Entorno<'_>) -> Informe {
+/// Los avisos de `plan guardar` (TASK-256) van a `avisos`, para stderr.
+pub fn orden(args: &[String], e: &Entorno<'_>, avisos: &mut Vec<Mensaje>) -> Informe {
     match args.split_first() {
-        Some((g, resto)) if g == GUARDAR => orden_guardar(resto, e),
+        Some((g, resto)) if g == GUARDAR => orden_guardar(resto, e, avisos),
         _ => orden_plan(args, e),
     }
 }
@@ -107,7 +108,7 @@ fn orden_plan(args: &[String], e: &Entorno<'_>) -> Informe {
     plan_en(e, id, carril)
 }
 
-fn orden_guardar(args: &[String], e: &Entorno<'_>) -> Informe {
+fn orden_guardar(args: &[String], e: &Entorno<'_>, avisos: &mut Vec<Mensaje>) -> Informe {
     let (id, destino, fichero) = match crate::tarea::id_primero(args) {
         Err(motivo) => return uso(motivo),
         Ok((_, [])) => return uso("sin-destino"),
@@ -129,7 +130,7 @@ fn orden_guardar(args: &[String], e: &Entorno<'_>) -> Informe {
         Ok(c) => c,
         Err(i) => return i,
     };
-    guardar_en(e, id, destino, &contenido)
+    guardar_con_avisos(e, id, destino, &contenido, avisos)
 }
 
 /// Textos de la lectura del fichero a publicar
@@ -375,13 +376,73 @@ fn paso_pedir_cambios(e: &Entorno<'_>, id: &str, contenido: &str) -> Result<Info
 /// `plan guardar` de `contenido` en `destino` (ya validado) de la tarea
 /// `id` en el repo de `e`.
 pub fn guardar_en(e: &Entorno<'_>, id: &str, destino: &str, contenido: &str) -> Informe {
+    guardar_con_avisos(e, id, destino, contenido, &mut Vec::new())
+}
+
+/// Como [`guardar_en`], con los textos de los avisos en `avisos` (para
+/// stderr); sus codigos van en la clave `avisos` de la linea.
+pub fn guardar_con_avisos(
+    e: &Entorno<'_>,
+    id: &str,
+    destino: &str,
+    contenido: &str,
+    avisos: &mut Vec<Mensaje>,
+) -> Informe {
     let i = match paso_guardar(e, id, destino, contenido) {
-        Ok(i) | Err(i) => i,
+        Ok(i) => {
+            let (codigos, textos): (Vec<String>, Vec<Mensaje>) =
+                avisos_del_plan(id, destino, contenido).into_iter().unzip();
+            avisos.extend(textos);
+            if codigos.is_empty() {
+                i
+            } else {
+                i.con_lista("avisos", codigos)
+            }
+        }
+        Err(i) => i,
     };
     let mut i = como_orden(i, NOMBRE, "id", id);
     i.claves
         .insert(1, ("destino".to_owned(), Valor::Texto(destino.to_owned())));
     i
+}
+
+/// Los avisos de publicar `contenido` en `destino` (TASK-256), con su
+/// codigo: solo de `plan-final.md`, y despues de publicarlo (o de que ya
+/// estuviera igual). Sin [`plantillas::REUTILIZACION`] rellena, el aviso del
+/// rechazo de `approve` ([`aprobar::reutilizacion_rellena`], la misma regla).
+/// Si el plan cita entre comillas invertidas rutas de `.github/workflows` y
+/// la App del agente no tiene el permiso `workflows`, que la rama la sube la
+/// persona: es condicional (tc2 no sabe con que credencial empujara el
+/// agente) y la defensa exacta es el diagnostico del push.
+fn avisos_del_plan(id: &str, destino: &str, contenido: &str) -> Vec<(String, Mensaje)> {
+    let mut v = Vec::new();
+    if destino != plantillas::PLAN_FINAL {
+        return v;
+    }
+    if !aprobar::reutilizacion_rellena(contenido) {
+        v.push((
+            "plan-sin-reutilizacion-4d".to_owned(),
+            Mensaje::nuevo(&txt::PLAN_SIN_REUTILIZACION)
+                .con("id", id)
+                .con_mensaje("despues", &txt::DESPUES_DE_GUARDAR),
+        ));
+    }
+    let sin_permiso = crate::plataforma::app_github::permisos(crate::plataforma::Rol::Agente)
+        .is_some_and(|p| !p.iter().any(|(nombre, _)| *nombre == "workflows"));
+    let rutas: Vec<String> = crate::regla4d::alcance::rutas_del_plan(contenido)
+        .into_iter()
+        .filter(|r| crate::carril::es_de_workflows(r))
+        .collect();
+    if sin_permiso && !rutas.is_empty() {
+        v.push((
+            "workflows-los-sube-la-persona".to_owned(),
+            Mensaje::nuevo(&txt::AVISO_WORKFLOWS)
+                .con("id", id)
+                .con("rutas", rutas.join(", ")),
+        ));
+    }
+    v
 }
 
 /// La configuracion de la base (F1-10 decision 3), con la politica de

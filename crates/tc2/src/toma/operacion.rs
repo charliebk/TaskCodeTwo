@@ -26,6 +26,9 @@
 
 use std::cell::RefCell;
 
+use crate::carril::{self, Carril};
+use crate::ciclo::liberar::replanificada;
+use crate::config::Config;
 use crate::estado::{
     AnotacionConDueno, Cambio, Dueno, Estado, Fallo, Operacion, cambio_de_fase, por_estado,
     tarea_propia,
@@ -55,6 +58,7 @@ pub struct Tomar {
     decidido_por: &'static str,
     ahora: u64,
     commits: Commits,
+    config: Config,
     pub(crate) dueno: Dueno,
     pendientes: RefCell<Vec<String>>,
     rama: RefCell<Option<String>>,
@@ -78,6 +82,7 @@ impl Tomar {
             decidido_por,
             ahora,
             commits: Commits::vacios(),
+            config: Config::suelo(),
             dueno: Dueno::default(),
             pendientes: RefCell::new(Vec::new()),
             rama: RefCell::new(None),
@@ -108,6 +113,15 @@ impl Tomar {
     #[must_use]
     pub fn con_commits(mut self, commits: Commits) -> Self {
         self.commits = commits;
+        self
+    }
+
+    /// La configuracion de la base con la que se decide si el carril exige
+    /// plan (TASK-256). Es la de la lectura de `start`, no la de cada
+    /// reintento de la transaccion (como en `auto`); sin ella, el suelo.
+    #[must_use]
+    pub fn con_config(mut self, config: Config) -> Self {
+        self.config = config;
         self
     }
 
@@ -212,6 +226,29 @@ impl Operacion for Tomar {
             return Err(Fallo::de_tarea(
                 "pausada",
                 Mensaje::nuevo(&txt::PAUSADA),
+                &self.id,
+            ));
+        }
+        // En diseno sin plan aprobado (TASK-256, friccion 38): si su carril
+        // congelado exige plan (sin minimo por ficheros: en `en-diseno` solo
+        // hay commits si se replanifico) o se replanifico. Sin carril
+        // congelado no exige (falla abierto, como `auto` y el panel), y una
+        // `planificada` no entra. Ni es una puerta de seguridad: la real es
+        // el check `carril` de CI.
+        if t.estado == EN_DISENO
+            && !t.plan_aprobado
+            && (replanificada(&cuerpo)
+                || carril::exige_plan(
+                    t.carril.as_deref().and_then(Carril::desde),
+                    None,
+                    &t.tipo,
+                    (t.base_en(&rama), &rama),
+                    &self.config,
+                ))
+        {
+            return Err(Fallo::de_tarea(
+                "plan-sin-firmar",
+                Mensaje::nuevo(&txt::PLAN_SIN_FIRMAR),
                 &self.id,
             ));
         }
@@ -541,6 +578,83 @@ mod tests {
         let s = estado(&[("TASK-001", pausada + &fila("reanudar"))]);
         let r = Tomar::nueva("TASK-001", &ana(), AHORA).aplicar(&s);
         assert_eq!(r.map(|c| c.len()), Ok(1));
+    }
+
+    /// TASK-256 C1 (unitario): en `en-diseno` sin `approve`, `start` rechaza
+    /// con `plan-sin-firmar` y sin cambios si el carril congelado exige plan
+    /// o la tarea se replanifico; un fix sin replanificar, sin carril
+    /// congelado o `planificada` se empieza; una ya empezada se reanuda y una
+    /// pausada sigue dando `pausada`.
+    #[test]
+    fn en_diseno_sin_plan_aprobado_no_se_empieza() {
+        let fila =
+            |fase: &str| format!("| 2026-11-17T09:00:00Z | {fase} | manual | agente | 0.1 |\n");
+        let tarea = |estado: &str, carril: Option<&str>, aprobado: bool, extra: &str| {
+            let mut t = Tarea::nueva("TASK-001", "Tarea TASK-001", "2026-11-01");
+            t.estado = estado.to_owned();
+            t.carril = carril.map(str::to_owned);
+            t.plan_aprobado = aprobado;
+            if estado == "en-curso" {
+                t.asignado_a = Some(ana().asignado());
+            }
+            t.rama = Some(crate::alta::rama_de("TASK-001", &t.tipo, &t.titulo));
+            t.escribir(&Cuerpo::plantilla()) + extra
+        };
+        let casos: [(&str, String, Result<usize, &str>); 8] = [
+            (
+                "fix replanificada",
+                tarea("en-diseno", Some("fix"), false, &fila("replanificar")),
+                Err("plan-sin-firmar"),
+            ),
+            (
+                "funcionalidad sin aprobar",
+                tarea("en-diseno", Some("funcionalidad"), false, ""),
+                Err("plan-sin-firmar"),
+            ),
+            (
+                "fix sin replanificar",
+                tarea("en-diseno", Some("fix"), false, ""),
+                Ok(1),
+            ),
+            (
+                "funcionalidad aprobada",
+                tarea("en-diseno", Some("funcionalidad"), true, ""),
+                Ok(1),
+            ),
+            (
+                "sin carril congelado",
+                tarea("en-diseno", None, false, ""),
+                Ok(1),
+            ),
+            (
+                "planificada funcionalidad",
+                tarea("planificada", Some("funcionalidad"), false, ""),
+                Ok(1),
+            ),
+            (
+                "en curso propia",
+                tarea("en-curso", Some("funcionalidad"), false, ""),
+                Ok(0),
+            ),
+            (
+                "pausada",
+                tarea("en-diseno", Some("funcionalidad"), false, &fila("pausa")),
+                Err("pausada"),
+            ),
+        ];
+        for (caso, md, esperado) in casos {
+            let r = Tomar::nueva("TASK-001", &ana(), AHORA).aplicar(&estado(&[("TASK-001", md)]));
+            match esperado {
+                Ok(n) => assert_eq!(r.as_ref().map(Vec::len), Ok(n), "{caso}: {r:?}"),
+                Err(m) => assert_eq!(motivo(&r), Some(m), "{caso}: {r:?}"),
+            }
+            if let Err(Fallo::Rechazada { diagnostico, .. }) = &r
+                && motivo(&r) == Some("plan-sin-firmar")
+            {
+                let d = diagnostico.texto(crate::i18n::Idioma::Es);
+                assert!(d.contains("tc2 approve TASK-001"), "{caso}: {d}");
+            }
+        }
     }
 
     #[test]

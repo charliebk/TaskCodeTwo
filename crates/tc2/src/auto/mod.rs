@@ -254,19 +254,23 @@ fn paso(e: &revision::Entorno<'_>, id: &str, en_lote: bool) -> Result<Informe, I
     };
     // Sin fila (o un carril que no admite su lote, F4-7), el motivo.
     let carriles = congelado.and_then(|(declarado, _)| {
-        let efectivo = carril::efectivo(declarado, minimo.unwrap_or(declarado));
-        carril::politica(efectivo, &t.tipo, (base, &rama), &config).map(|politica| Carriles {
-            efectivo,
-            minimo,
-            politica,
-        })
+        carril::politica_efectiva(declarado, minimo, &t.tipo, (base, &rama), &config).map(
+            |(efectivo, politica)| Carriles {
+                efectivo,
+                minimo,
+                politica,
+            },
+        )
     });
     let obs = Observado {
         estado: &t.estado,
         en_pausa: cuerpo.en_pausa(),
         plan_redactado,
         plan_aprobado: t.plan_aprobado,
-        exige_plan: carriles.as_ref().is_ok_and(|c| c.politica.plan),
+        // Una replanificada exige `approve` como la exige `start` (TASK-256):
+        // sin esto `auto` ordenaria un `start` que se rechaza.
+        exige_plan: carriles.as_ref().is_ok_and(|c| c.politica.plan)
+            || crate::ciclo::liberar::replanificada(&cuerpo),
         con_worktree,
         worktree,
         con_commits: !ficheros.is_empty(),

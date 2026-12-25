@@ -45,6 +45,13 @@ pub const REASIGNAR: &str = "reasignar";
 /// Nombre de `replanificar`, de su operacion y de su fila de transicion.
 pub const REPLANIFICAR: &str = "replanificar";
 
+/// Si la tarea se replanifico alguna vez: una fila [`REPLANIFICAR`] en sus
+/// `## Transiciones`. Una replanificada exige un `approve` nuevo antes de
+/// empezar, sea cual sea su carril (TASK-256: `start`, `auto` y el panel).
+pub fn replanificada(cuerpo: &Cuerpo) -> bool {
+    cuerpo.transiciones().iter().any(|f| f.fase == REPLANIFICAR)
+}
+
 /// Dias sin actividad por defecto (clave `dias_sin_actividad`, D1a).
 pub const DIAS_POR_DEFECTO: u64 = 7;
 

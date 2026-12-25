@@ -106,6 +106,10 @@ crate::i18n::textos! {
         es: "{op}: {detalle}; fallo local de git: revisa los permisos de la carpeta del repo",
         en: "{op}: {detalle}; local git failure: check the permissions of the repo folder",
     }
+    QUE_HACER_SIN_WORKFLOWS {
+        es: "la credencial con la que sube el agente no tiene permiso workflows y la rama cambia ficheros de .github/workflows: la rama la sube la persona con git push en su terminal y despues se relanza review",
+        en: "the credential the agent pushes with lacks the workflows permission and the branch changes files under .github/workflows: the person pushes the branch with git push in their terminal and then review is run again",
+    }
     QUE_HACER_DENEGADA {
         es: "el remoto deniega el push: revisa sus reglas, tus permisos o avisa a la persona",
         en: "the remote denies the push: check its rules, your permissions or tell the person",
