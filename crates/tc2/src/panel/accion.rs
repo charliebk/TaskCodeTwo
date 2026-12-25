@@ -4,12 +4,13 @@
 //! [`ejecutar`] lanza `tc2 <approve|finish> TASK-NNN --confirmar so` como un
 //! hijo: el propio ejecutable ([`std::env::current_exe`], nunca un `tc2` del
 //! `PATH`), sin entrada estandar y con un entorno sin tokens ni agentes de
-//! SSH ([`QUITADAS`] y los `TC2_TOKEN_*` de [`Rol::TODOS`]). El gesto de la
+//! SSH ([`presencia::TOKENS_GH`], [`presencia::SSH_QUITADAS`] y los
+//! `TC2_TOKEN_*` de [`Rol::TODOS`]). El gesto de la
 //! persona, el token y la identidad los pide y resuelve el hijo
 //! ([`crate::presencia`]); el panel no guarda ni hereda identidad ni
 //! secretos. Antes de lanzar se comprueba que hay confirmacion del SO
 //! ([`presencia::disponible`]), que el ID es uno solo y valido, y que la
-//! clave de firma esta protegida ([`presencia::Proteccion`], decision 1): si
+//! clave de firma es FIDO ([`presencia::admite`], decision 1): si
 //! no, nada se lanza. Vuelve solo la linea de contrato del hijo; su stderr
 //! (rutas de la clave, URL del remoto) no se reenvia.
 
@@ -28,17 +29,6 @@ use crate::presencia::{self, Proteccion, Veredicto};
 /// Al cumplirse se mata el arbol del hijo
 /// ([`crate::actualizar_cli::ejecutar_con_limite`]).
 pub const PLAZO: Duration = Duration::from_secs(600);
-
-/// Variables del panel que nunca llegan al hijo, ademas de los
-/// `TC2_TOKEN_*`: los tokens de `gh` y lo que dejaria contestar a SSH sin la
-/// persona (un `askpass` o un agente con la clave).
-pub const QUITADAS: [&str; 5] = [
-    "GH_TOKEN",
-    "GITHUB_TOKEN",
-    "SSH_ASKPASS",
-    "SSH_ASKPASS_REQUIRE",
-    "SSH_AUTH_SOCK",
-];
 
 /// Las acciones del panel sobre una tarea. Cerrado: los tests recorren
 /// [`Verbo::TODOS`].
@@ -112,12 +102,18 @@ pub struct Entorno<'a> {
     pub lanzador: &'a dyn Lanzador,
 }
 
-/// Si la variable `k` no llega al hijo.
+/// Si la variable `k` no llega al hijo: los `TC2_TOKEN_*`, los tokens de
+/// `gh` y lo que dejaria contestar a SSH sin la persona, con las listas de
+/// [`presencia`] (una sola fuente).
 fn quitada(k: &OsString) -> bool {
     let k = k.to_string_lossy();
     // En Windows el nombre de una variable no distingue mayusculas.
     let igual = |v: &str| k.eq_ignore_ascii_case(v);
-    QUITADAS.iter().any(|v| igual(v)) || Rol::TODOS.iter().any(|r| igual(r.variable()))
+    presencia::TOKENS_GH
+        .iter()
+        .chain(presencia::SSH_QUITADAS.iter())
+        .any(|v| igual(v))
+        || Rol::TODOS.iter().any(|r| igual(r.variable()))
 }
 
 /// La accion `verbo` sobre `id`: la linea de contrato del hijo, o el
@@ -135,15 +131,8 @@ pub fn ejecutar(verbo: Verbo, id: &str, e: &Entorno<'_>) -> Result<String, Infor
     if !presencia::disponible(e.es_windows) {
         return Err(presencia::rechazo_de(op, id, &Veredicto::NoDisponible));
     }
-    match (e.proteccion)() {
-        Some(Proteccion::Fido | Proteccion::Frase) => {}
-        Some(Proteccion::SinProteger) => {
-            return Err(presencia::rechazo_de(op, id, &Veredicto::ClaveSinProteger));
-        }
-        None => {
-            let v = Veredicto::Error("sin-clave-de-firma".to_owned());
-            return Err(presencia::rechazo_de(op, id, &v));
-        }
+    if let Some(v) = presencia::veredicto_de_proteccion((e.proteccion)()) {
+        return Err(presencia::rechazo_de(op, id, &v));
     }
     let orden = Orden {
         programa: e.programa.clone(),
@@ -240,6 +229,9 @@ mod tests {
             par("SSH_ASKPASS", "C:/agente/contesta.exe"),
             par("SSH_ASKPASS_REQUIRE", "force"),
             par("SSH_AUTH_SOCK", "\\\\.\\pipe\\agente"),
+            par("SSH_SK_PROVIDER", "C:/agente/falso-fido.dll"),
+            par("DISPLAY", ":0"),
+            par("GH_ENTERPRISE_TOKEN", "secreto-ghe"),
             par("USERPROFILE", "C:/Users/ana"),
         ]
     }
@@ -270,7 +262,7 @@ mod tests {
     /// `[verbo, id, --confirmar, so]` cada uno suelto, y ningun token ni
     /// agente de SSH aunque esten en el entorno del panel. Vuelve solo la
     /// linea de contrato (el stderr con rutas no). Con un ID que no es uno
-    /// solo y valido, sin Windows o con la clave sin proteger: nada se
+    /// solo y valido, sin Windows o con una clave que no es FIDO: nada se
     /// lanza y sale su motivo.
     #[test]
     fn accion_lanza_un_hijo_limpio() {
@@ -310,6 +302,7 @@ mod tests {
             }
             // Sin Windows, o con la clave sin proteger o ilegible.
             let sin = || Some(Proteccion::SinProteger);
+            let frase = || Some(Proteccion::Frase);
             let nada = || None;
             for (es_windows, p, motivo) in [
                 (
@@ -318,6 +311,8 @@ mod tests {
                     "confirmacion-no-disponible",
                 ),
                 (true, &sin, "clave-sin-proteger"),
+                // H1 de la ronda 1: con frase no vale (solo FIDO/Hello).
+                (true, &frase, "clave-sin-proteger"),
                 (true, &nada, "confirmacion"),
             ] {
                 let l = apunta();

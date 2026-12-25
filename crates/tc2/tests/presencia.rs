@@ -99,6 +99,36 @@ fn el_firmador_real_se_niega_con_una_clave_sin_proteger() {
     assert_eq!(fuera.confirmar(&desafio()), Veredicto::NoDisponible);
 }
 
+/// H1 de la ronda 1 (C3, decision 1): una clave con frase fuera del agente
+/// es `Frase`, pero no vale como confirmacion del SO (la frase la puede
+/// contestar un askpass de quien lanza la orden): `ClaveSinProteger` sin
+/// llegar a firmar.
+#[test]
+fn una_clave_con_frase_no_vale_como_confirmacion() {
+    let f = Fixture::nueva("presencia-frase");
+    let clave = f.raiz.join("con-frase");
+    ssh_keygen(
+        &[
+            "-q",
+            "-t",
+            "ed25519",
+            "-N",
+            "frase-de-prueba",
+            "-C",
+            "frase",
+            "-f",
+        ],
+        &clave,
+    );
+    let real = FirmaSsh {
+        programa: PathBuf::from("ssh-keygen"),
+        privada: Some(clave),
+        es_windows: true,
+    };
+    assert_eq!(real.proteccion(), Some(presencia::Proteccion::Frase));
+    assert_eq!(real.confirmar(&desafio()), Veredicto::ClaveSinProteger);
+}
+
 /// Prueba manual de Carlos (parada 2, testing A7): el firmador real con su
 /// clave `ecdsa-sk` y Windows Hello. Saca el dialogo de Hello; aceptarlo da
 /// `Concedida`, cancelarlo `Denegada`. No corre en la verificacion.

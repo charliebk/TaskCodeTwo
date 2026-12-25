@@ -773,3 +773,48 @@ fn t2_el_agente_confirmado_no_aprueba_y_quien_se_resuelve_cada_vez() {
     assert_eq!(f.punta(&bare), sha);
     assert_eq!((r.cuantas("token"), r.cuantas("resolver")), (3, 3));
 }
+
+/// H2 de la ronda 1 de TASK-245: `--confirmar so` por el binario pasa por el
+/// despacho de `lib.rs` al camino confirmado de `approve` y de `finish`. Con
+/// la clave desechable sin frase como `user.signingkey`, el confirmador real
+/// rechaza antes de traer ni escribir nada: en Windows,
+/// `clave-sin-proteger` (o `confirmacion` sin el OpenSSH del sistema); fuera
+/// de Windows, `confirmacion-no-disponible`. El camino de terminal daria
+/// otra linea (`identidad`, o el cierre de `finish`).
+#[test]
+fn confirmar_so_por_el_binario_va_al_camino_confirmado() {
+    let f = Fixture::nueva("approve-245-binario");
+    let (bare, a) = planificada(&f);
+    let clave = f.clave_ssh();
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    let antes = f.huella(&bare, &a);
+    let motivo = if !cfg!(windows) {
+        "confirmacion-no-disponible"
+    } else if Path::new(tc2::presencia::SSH_KEYGEN_SISTEMA).is_file() {
+        "clave-sin-proteger"
+    } else {
+        "confirmacion"
+    };
+    for orden in ["approve", "finish"] {
+        let (c, out, _) = tc2_con(
+            &a,
+            con_firma(f.entorno_ssh(), &clave),
+            &[orden, "TASK-001", "--confirmar", "so"],
+        );
+        assert_eq!(c, Some(3), "{out}");
+        assert_eq!(
+            out,
+            format!("{orden} rechazada id=TASK-001 motivo={motivo}")
+        );
+        assert_eq!(f.huella(&bare, &a), antes, "{orden}");
+    }
+    let (c, out, _) = tc2_con(
+        &a,
+        f.entorno_ssh(),
+        &["approve", "TASK-001", "--confirmar", "si"],
+    );
+    assert_eq!(
+        (c, out.as_str()),
+        (Some(2), "approve uso motivo=confirmar-invalido")
+    );
+}

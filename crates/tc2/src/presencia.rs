@@ -3,11 +3,12 @@
 //!
 //! La confirmacion no es un «si» delante de la operacion: es una **firma**
 //! de un [`Desafio`] (verbo, id, version y un `nonce`) con la clave de firma
-//! de la persona (`user.signingkey`), que tiene que estar protegida
-//! ([`Proteccion::Fido`], una `ecdsa-sk` con Windows Hello, o con frase sin
-//! cachear). La pide el propio proceso que hace la operacion, por el
-//! `ssh-keygen` del sistema y por ruta absoluta ([`SSH_KEYGEN_SISTEMA`]), y
-//! se verifica con `ssh-keygen -Y verify` sin `no-touch-required`.
+//! de la persona (`user.signingkey`), que tiene que ser FIDO
+//! ([`Proteccion::Fido`], una `ecdsa-sk` con Windows Hello; con frase no
+//! vale: [`admite`]). La pide el propio proceso que hace la operacion, por
+//! el `ssh-keygen` del sistema, por ruta absoluta ([`SSH_KEYGEN_SISTEMA`]) y
+//! sin askpass, autenticador ni agente heredados ([`SSH_QUITADAS`]), y se
+//! verifica con `ssh-keygen -Y verify` sin `no-touch-required`.
 //!
 //! Solo con [`Veredicto::Concedida`], y despues, se lee el token de la
 //! persona con `gh auth token` ([`FuenteToken`], decision 2 de Carlos), se
@@ -384,6 +385,61 @@ impl Drop for Temporal {
     }
 }
 
+/// Variables que nunca llegan a los `ssh-keygen` de la confirmacion ni al
+/// hijo de la accion del panel: con ellas, quien lanza la orden contesta la
+/// frase de una clave suya sin gesto (`SSH_ASKPASS` con
+/// `SSH_ASKPASS_REQUIRE=force` y, en Unix, `DISPLAY`), cambia el
+/// autenticador FIDO (`SSH_SK_PROVIDER`) o firma con un agente
+/// (`SSH_AUTH_SOCK`). Una sola lista (H1 de la ronda 1 de TASK-245).
+pub const SSH_QUITADAS: [&str; 5] = [
+    "SSH_ASKPASS",
+    "SSH_ASKPASS_REQUIRE",
+    "SSH_SK_PROVIDER",
+    "SSH_AUTH_SOCK",
+    "DISPLAY",
+];
+
+/// Variables con un token de `gh` que no llegan a `gh auth token` (leeria
+/// ese token en vez de la sesion de la persona) ni al hijo de la accion del
+/// panel.
+pub const TOKENS_GH: [&str; 4] = [
+    "GH_TOKEN",
+    "GITHUB_TOKEN",
+    "GH_ENTERPRISE_TOKEN",
+    "GITHUB_ENTERPRISE_TOKEN",
+];
+
+/// `programa` (un `ssh-keygen` o `ssh-add`) sin las [`SSH_QUITADAS`].
+pub fn orden_ssh(programa: &Path) -> Command {
+    let mut c = Command::new(programa);
+    for v in SSH_QUITADAS {
+        c.env_remove(v);
+    }
+    c
+}
+
+/// Si la proteccion vale como confirmacion del SO: solo una clave FIDO
+/// (`-sk`, Windows Hello). Con frase no (decision 1 de Carlos: la via D4a
+/// con Hello quedo confirmada en la fase 0 y el respaldo con frase no se
+/// usa; una frase la puede contestar un proceso del mismo usuario).
+pub fn admite(p: Proteccion) -> bool {
+    match p {
+        Proteccion::Fido => true,
+        Proteccion::Frase | Proteccion::SinProteger => false,
+    }
+}
+
+/// El veredicto que corta antes de firmar por la proteccion `p` de la clave
+/// (`None` si sigue): sin poder saberla, [`Veredicto::Error`]; si no se
+/// [`admite`], [`Veredicto::ClaveSinProteger`].
+pub fn veredicto_de_proteccion(p: Option<Proteccion>) -> Option<Veredicto> {
+    match p {
+        None => Some(Veredicto::Error("sin-clave-de-firma".to_owned())),
+        Some(p) if admite(p) => None,
+        Some(_) => Some(Veredicto::ClaveSinProteger),
+    }
+}
+
 /// Firma `texto` con `ssh-keygen -Y sign -n <namespace>` (`programa`) y la
 /// clave privada `privada`: la armadura de la firma, o el error. Con una
 /// clave `-sk` esto es lo que pide Windows Hello. Sin entrada estandar.
@@ -396,7 +452,7 @@ pub fn firmar(
     let tmp = Temporal::nueva().ok_or("sin-carpeta-temporal")?;
     let fichero = tmp.0.join("desafio");
     std::fs::write(&fichero, texto).map_err(|e| e.to_string())?;
-    let mut c = Command::new(programa);
+    let mut c = orden_ssh(programa);
     c.args(["-Y", "sign", "-n", namespace, "-f"])
         .arg(privada)
         .arg(&fichero);
@@ -431,7 +487,7 @@ pub fn veredicto_de_firma(programa: &Path, publica: &str, texto: &str, firma: &s
     let Ok(entrada) = std::fs::File::open(&datos) else {
         return Veredicto::Error("desafio-ilegible".to_owned());
     };
-    let s = Command::new(programa)
+    let s = orden_ssh(programa)
         .args(["-Y", "verify", "-I", "tc2", "-n", NAMESPACE, "-f"])
         .arg(&permitidos)
         .arg("-s")
@@ -522,7 +578,7 @@ fn publica_de(privada: &Path) -> Option<String> {
 /// no tiene frase. `None` si no se pudo lanzar.
 fn abre_sin_frase(programa: &Path, privada: &Path) -> Option<bool> {
     let azar = crate::panel::aleatorio_hex(16)?;
-    let mut c = Command::new(programa);
+    let mut c = orden_ssh(programa);
     c.args(["-y", "-P", &azar, "-f"]).arg(privada);
     match crate::actualizar_cli::ejecutar_con_limite(c, ESPERA_CORTA) {
         Ok(Some(s)) => Some(s.status.success()),
@@ -538,7 +594,7 @@ fn en_agente(programa: &Path, publica: &str) -> bool {
     } else {
         "ssh-add"
     };
-    let mut c = Command::new(programa.with_file_name(nombre));
+    let mut c = orden_ssh(&programa.with_file_name(nombre));
     c.arg("-L");
     let cuerpo = publica.split_whitespace().nth(1).unwrap_or_default();
     match crate::actualizar_cli::ejecutar_con_limite(c, ESPERA_CORTA) {
@@ -554,10 +610,8 @@ impl Confirmador for FirmaSsh {
         if !disponible(self.es_windows) {
             return Veredicto::NoDisponible;
         }
-        match self.proteccion() {
-            Some(Proteccion::Fido | Proteccion::Frase) => {}
-            Some(Proteccion::SinProteger) => return Veredicto::ClaveSinProteger,
-            None => return Veredicto::Error("sin-clave-de-firma".to_owned()),
+        if let Some(v) = veredicto_de_proteccion(self.proteccion()) {
+            return v;
         }
         let (Some(privada), Some(publica)) = (
             self.privada.as_deref(),
@@ -592,12 +646,7 @@ impl FuenteToken for GhAuthToken<'_> {
         let host = host.as_str();
         let mut c = Command::new("gh");
         c.args(["auth", "token", "--hostname", host]);
-        for v in [
-            "GH_TOKEN",
-            "GITHUB_TOKEN",
-            "GH_ENTERPRISE_TOKEN",
-            "GITHUB_ENTERPRISE_TOKEN",
-        ] {
+        for v in TOKENS_GH {
             c.env_remove(v);
         }
         let fallo = |e: String| {
@@ -687,6 +736,38 @@ mod tests {
         assert_eq!(
             i.linea(),
             "approve rechazada motivo=confirmacion-no-disponible"
+        );
+    }
+
+    /// H1 de la ronda 1 de TASK-245: los `ssh-keygen` y `ssh-add` de la
+    /// confirmacion no heredan nada con lo que quien lanza la orden conteste
+    /// la frase de una clave suya sin gesto (askpass), cambie el
+    /// autenticador FIDO o firme con un agente; y solo una clave FIDO cuenta
+    /// como confirmacion del SO (con frase, `ClaveSinProteger`).
+    #[test]
+    fn los_ssh_de_la_confirmacion_no_heredan_askpass_y_solo_vale_fido() {
+        let c = orden_ssh(Path::new("ssh-keygen"));
+        let quitadas: Vec<String> = c
+            .get_envs()
+            .filter(|(_, v)| v.is_none())
+            .map(|(k, _)| k.to_string_lossy().into_owned())
+            .collect();
+        for v in [
+            "SSH_ASKPASS",
+            "SSH_ASKPASS_REQUIRE",
+            "SSH_SK_PROVIDER",
+            "SSH_AUTH_SOCK",
+            "DISPLAY",
+        ] {
+            assert!(quitadas.iter().any(|q| q == v), "{v}: {quitadas:?}");
+        }
+        assert!(admite(Proteccion::Fido));
+        assert!(!admite(Proteccion::Frase));
+        assert!(!admite(Proteccion::SinProteger));
+        assert_eq!(veredicto_de_proteccion(Some(Proteccion::Fido)), None);
+        assert_eq!(
+            veredicto_de_proteccion(Some(Proteccion::Frase)),
+            Some(Veredicto::ClaveSinProteger)
         );
     }
 

@@ -16,8 +16,8 @@ crate::i18n::textos! {
         en: "{op} {id}: personal confirmation only exists on Windows, with Windows Hello and the system OpenSSH; here the panel is read-only and {op} is run from the person's terminal",
     }
     CLAVE_SIN_PROTEGER {
-        es: "{op} {id}: la clave de firma (user.signingkey) no esta protegida: firma sin frase o con la frase en ssh-agent, asi que cualquier proceso del usuario firmaria por ti. Usa una clave ecdsa-sk con Windows Hello (adenda TASK-245 del ADR F11-1)",
-        en: "{op} {id}: the signing key (user.signingkey) is not protected: it signs without a passphrase or with the passphrase in ssh-agent, so any process of the user would sign for you. Use an ecdsa-sk key with Windows Hello (TASK-245 addendum to ADR F11-1)",
+        es: "{op} {id}: la clave de firma (user.signingkey) no es una clave FIDO: sin frase, con la frase en ssh-agent o con una frase que puede contestar cualquier proceso del usuario, firmaria sin tu gesto. Usa una clave ecdsa-sk con Windows Hello (adenda TASK-245 del ADR F11-1)",
+        en: "{op} {id}: the signing key (user.signingkey) is not a FIDO key: without a passphrase, with the passphrase in ssh-agent or with a passphrase any process of the user can answer, it would sign without your gesture. Use an ecdsa-sk key with Windows Hello (TASK-245 addendum to ADR F11-1)",
     }
     SIN_TOKEN_GH {
         es: "tras la confirmacion no se pudo leer el token de la persona con gh auth token --hostname {host}: {error}",
