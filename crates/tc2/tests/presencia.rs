@@ -129,6 +129,68 @@ fn una_clave_con_frase_no_vale_como_confirmacion() {
     assert_eq!(real.confirmar(&desafio()), Veredicto::ClaveSinProteger);
 }
 
+/// H5 y H6 de la ronda 2 (C3): `firmar` lanza su `ssh-keygen` con el
+/// entorno vaciado salvo la lista blanca. Un «ssh-keygen» falso vuelca su
+/// entorno: no llega nada del proceso que no este en la lista (las
+/// `CARGO_*` que pone `cargo test`, y con ellas cualquier `SSH_SK_HELPER` o
+/// `SSH_ASKPASS` que hubiera), y si llega lo de la lista (control positivo).
+#[test]
+fn firmar_no_hereda_el_entorno_del_proceso() {
+    assert!(
+        std::env::var_os("CARGO_PKG_NAME").is_some(),
+        "cargo test pone CARGO_PKG_NAME: sin ella el test no prueba nada"
+    );
+    let f = Fixture::nueva("presencia-entorno");
+    let volcado = f.raiz.join("entorno.txt");
+    let falso = if cfg!(windows) {
+        let p = f.raiz.join("ssh-keygen-falso.cmd");
+        std::fs::write(&p, format!("@set > \"{}\"\r\n", volcado.display())).unwrap();
+        p
+    } else {
+        let p = f.raiz.join("ssh-keygen-falso");
+        std::fs::write(&p, format!("#!/bin/sh\nenv > \"{}\"\n", volcado.display())).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        p
+    };
+    let clave = f.clave_ssh();
+    let r = firmar(&falso, &clave, &desafio().texto(), NAMESPACE);
+    assert!(r.is_err(), "el falso no firma: {r:?}");
+    let entorno = std::fs::read_to_string(&volcado).expect("el falso no corrio");
+    let mayus = entorno.to_uppercase();
+    assert!(!mayus.contains("CARGO_PKG_NAME"), "{entorno}");
+    assert!(!mayus.contains("SSH_SK_HELPER"), "{entorno}");
+    let esperada = if cfg!(windows) {
+        "SYSTEMROOT="
+    } else {
+        "HOME="
+    };
+    assert!(mayus.contains(esperada), "{entorno}");
+}
+
+/// H5 de la ronda 2: con el entorno limpio, el `ssh-keygen` del sistema
+/// (Windows) sigue firmando y verificando, con una clave desechable sin
+/// frase (la firma no necesita `-sk`). Sin el OpenSSH del sistema no hay
+/// nada que comprobar.
+#[test]
+fn el_ssh_keygen_del_sistema_firma_con_el_entorno_limpio() {
+    let sistema = Path::new(presencia::SSH_KEYGEN_SISTEMA);
+    if !cfg!(windows) || !sistema.is_file() {
+        return;
+    }
+    let f = Fixture::nueva("presencia-sistema");
+    let clave = f.clave_ssh();
+    let texto = desafio().texto();
+    let firma = firmar(sistema, &clave, &texto, NAMESPACE).unwrap();
+    assert_eq!(
+        veredicto_de_firma(sistema, &publica(&clave), &texto, &firma),
+        Veredicto::Concedida(presencia::Firma(firma.clone()))
+    );
+}
+
 /// Prueba manual de Carlos (parada 2, testing A7): el firmador real con su
 /// clave `ecdsa-sk` y Windows Hello. Saca el dialogo de Hello; aceptarlo da
 /// `Concedida`, cancelarlo `Denegada`. No corre en la verificacion.

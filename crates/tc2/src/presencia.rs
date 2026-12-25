@@ -7,7 +7,11 @@
 //! ([`Proteccion::Fido`], una `ecdsa-sk` con Windows Hello; con frase no
 //! vale: [`admite`]). La pide el propio proceso que hace la operacion, por
 //! el `ssh-keygen` del sistema, por ruta absoluta ([`SSH_KEYGEN_SISTEMA`]) y
-//! sin askpass, autenticador ni agente heredados ([`SSH_QUITADAS`]), y se
+//! con el entorno vaciado salvo una lista blanca corta ([`SSH_HEREDADAS`]:
+//! ni askpass, ni ayudante FIDO `SSH_SK_HELPER`, ni `SSH_AUTH_SOCK`). Eso no
+//! aparta al agente de SSH: en Windows se alcanza por la tuberia por defecto
+//! `\\.\pipe\openssh-ssh-agent` aunque no haya `SSH_AUTH_SOCK`; con una
+//! clave `-sk` cada firma sigue pidiendo el gesto. Se
 //! verifica con `ssh-keygen -Y verify` sin `no-touch-required`.
 //!
 //! Solo con [`Veredicto::Concedida`], y despues, se lee el token de la
@@ -23,6 +27,7 @@
 //! la [`FuenteToken`]: los fija `lib.rs` (el real) y los tests de la
 //! biblioteca (dobles en proceso).
 
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
@@ -49,6 +54,10 @@ pub const NAMESPACE: &str = "tc2-confirmacion";
 /// (`webauthn.dll`). Por ruta absoluta: ni `gpg.ssh.program` ni el del
 /// `PATH`, que puede ser el de Git (sin Hello) o un envoltorio del agente.
 pub const SSH_KEYGEN_SISTEMA: &str = r"C:\Windows\System32\OpenSSH\ssh-keygen.exe";
+
+/// `ProgramData` fijo de los `ssh-keygen` de la confirmacion en Windows
+/// ([`orden_ssh_con`]), como [`SSH_KEYGEN_SISTEMA`]: no sale del entorno.
+pub const PROGRAMDATA_SISTEMA: &str = r"C:\ProgramData";
 
 /// Lo que se espera al gesto de la persona (Windows Hello o la frase).
 const ESPERA_GESTO: Duration = Duration::from_secs(180);
@@ -385,18 +394,45 @@ impl Drop for Temporal {
     }
 }
 
-/// Variables que nunca llegan a los `ssh-keygen` de la confirmacion ni al
-/// hijo de la accion del panel: con ellas, quien lanza la orden contesta la
-/// frase de una clave suya sin gesto (`SSH_ASKPASS` con
-/// `SSH_ASKPASS_REQUIRE=force` y, en Unix, `DISPLAY`), cambia el
-/// autenticador FIDO (`SSH_SK_PROVIDER`) o firma con un agente
-/// (`SSH_AUTH_SOCK`). Una sola lista (H1 de la ronda 1 de TASK-245).
-pub const SSH_QUITADAS: [&str; 5] = [
+/// Variables de SSH que no llegan al hijo de la accion del panel (el `tc2`
+/// que confirma): con ellas, quien lanza la orden contestaria la frase de
+/// una clave suya sin gesto (`SSH_ASKPASS` con `SSH_ASKPASS_REQUIRE=force`
+/// y, en Unix, `DISPLAY`), cambiaria el autenticador FIDO (`SSH_SK_PROVIDER`
+/// y `SSH_SK_HELPER`, el `ssh-sk-helper.exe` con el que el OpenSSH de
+/// Windows hace todo lo de las claves `-sk`; H5 de la ronda 2), el ayudante
+/// PKCS#11 (`SSH_PKCS11_HELPER`) o el agente (`SSH_AUTH_SOCK`). Los
+/// `ssh-keygen` de la confirmacion no heredan ni estas ni ninguna otra: ver
+/// [`SSH_HEREDADAS`].
+pub const SSH_QUITADAS: [&str; 7] = [
     "SSH_ASKPASS",
     "SSH_ASKPASS_REQUIRE",
     "SSH_SK_PROVIDER",
+    "SSH_SK_HELPER",
+    "SSH_PKCS11_HELPER",
     "SSH_AUTH_SOCK",
     "DISPLAY",
+];
+
+/// Lo unico que heredan los `ssh-keygen` y `ssh-add` de la confirmacion
+/// ([`orden_ssh`], lista blanca; H5 de la ronda 2 de TASK-245): lo que
+/// necesitan para arrancar en Windows (`SystemRoot`, `windir`,
+/// `SystemDrive`), encontrar la carpeta de la persona (`USERPROFILE`,
+/// `HOMEDRIVE`, `HOMEPATH`, `HOME`) y una carpeta temporal (`TEMP`, `TMP`);
+/// en Windows, ademas, `ProgramData` fijo ([`PROGRAMDATA_SISTEMA`]).
+/// `PATH` solo pasa si el programa no va por ruta absoluta (los tests y
+/// fuera de Windows lo buscan por nombre); el real va por
+/// [`SSH_KEYGEN_SISTEMA`] y lo pierde, asi que tampoco cambia el orden de
+/// busqueda de DLL.
+pub const SSH_HEREDADAS: [&str; 9] = [
+    "SystemRoot",
+    "windir",
+    "SystemDrive",
+    "USERPROFILE",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "HOME",
+    "TEMP",
+    "TMP",
 ];
 
 /// Variables con un token de `gh` que no llegan a `gh auth token` (leeria
@@ -409,11 +445,34 @@ pub const TOKENS_GH: [&str; 4] = [
     "GITHUB_ENTERPRISE_TOKEN",
 ];
 
-/// `programa` (un `ssh-keygen` o `ssh-add`) sin las [`SSH_QUITADAS`].
+/// `programa` (un `ssh-keygen` o `ssh-add`) con el entorno vaciado y solo
+/// las [`SSH_HEREDADAS`] del proceso.
 pub fn orden_ssh(programa: &Path) -> Command {
+    orden_ssh_con(programa, std::env::vars_os())
+}
+
+/// [`orden_ssh`] con el entorno de partida `entorno` (los tests no tocan el
+/// del proceso). Los nombres se comparan sin mayusculas, como en Windows.
+pub fn orden_ssh_con(
+    programa: &Path,
+    entorno: impl IntoIterator<Item = (OsString, OsString)>,
+) -> Command {
     let mut c = Command::new(programa);
-    for v in SSH_QUITADAS {
-        c.env_remove(v);
+    c.env_clear();
+    if cfg!(windows) {
+        // El OpenSSH de Windows no arranca sin `ProgramData` (medido: sin
+        // ella `ssh-keygen -y` sale con 255). Se fija, no se hereda: es donde
+        // busca su configuracion.
+        c.env("ProgramData", PROGRAMDATA_SISTEMA);
+    }
+    let con_path = !programa.is_absolute();
+    for (k, v) in entorno {
+        let n = k.to_string_lossy();
+        let hereda = SSH_HEREDADAS.iter().any(|h| n.eq_ignore_ascii_case(h))
+            || (con_path && n.eq_ignore_ascii_case("PATH"));
+        if hereda {
+            c.env(k, v);
+        }
     }
     c
 }
@@ -739,28 +798,52 @@ mod tests {
         );
     }
 
-    /// H1 de la ronda 1 de TASK-245: los `ssh-keygen` y `ssh-add` de la
-    /// confirmacion no heredan nada con lo que quien lanza la orden conteste
-    /// la frase de una clave suya sin gesto (askpass), cambie el
-    /// autenticador FIDO o firme con un agente; y solo una clave FIDO cuenta
-    /// como confirmacion del SO (con frase, `ClaveSinProteger`).
+    /// H1 de la ronda 1 y H5 de la ronda 2 de TASK-245: de un entorno con
+    /// askpass, ayudante FIDO (`SSH_SK_HELPER`), proveedor, agente y una
+    /// variable cualquiera, los `ssh-keygen` y `ssh-add` de la confirmacion
+    /// solo reciben la lista blanca; `PATH` solo con un programa por nombre.
+    /// Y solo una clave FIDO cuenta como confirmacion del SO (con frase,
+    /// `ClaveSinProteger`).
     #[test]
     fn los_ssh_de_la_confirmacion_no_heredan_askpass_y_solo_vale_fido() {
-        let c = orden_ssh(Path::new("ssh-keygen"));
-        let quitadas: Vec<String> = c
-            .get_envs()
-            .filter(|(_, v)| v.is_none())
-            .map(|(k, _)| k.to_string_lossy().into_owned())
-            .collect();
-        for v in [
-            "SSH_ASKPASS",
-            "SSH_ASKPASS_REQUIRE",
-            "SSH_SK_PROVIDER",
-            "SSH_AUTH_SOCK",
-            "DISPLAY",
-        ] {
-            assert!(quitadas.iter().any(|q| q == v), "{v}: {quitadas:?}");
-        }
+        let entorno = || {
+            [
+                ("SSH_ASKPASS", "C:/agente/contesta.cmd"),
+                ("SSH_ASKPASS_REQUIRE", "force"),
+                ("SSH_SK_HELPER", "C:/agente/falso.cmd"),
+                ("ssh_sk_helper", "C:/agente/falso2.cmd"),
+                ("SSH_SK_PROVIDER", "C:/agente/falso.dll"),
+                ("SSH_PKCS11_HELPER", "C:/agente/p11.cmd"),
+                ("SSH_AUTH_SOCK", "\\\\.\\pipe\\agente"),
+                ("DISPLAY", ":0"),
+                ("OTRA_VARIABLE", "x"),
+                ("SystemRoot", "C:\\Windows"),
+                ("PATH", "C:/agente/bin"),
+            ]
+            .map(|(k, v)| (OsString::from(k), OsString::from(v)))
+        };
+        let pasan = |programa: &Path| -> Vec<String> {
+            let mut v: Vec<String> = orden_ssh_con(programa, entorno())
+                .get_envs()
+                .filter(|(_, v)| v.is_some())
+                .map(|(k, _)| k.to_string_lossy().into_owned())
+                .collect();
+            v.sort();
+            v
+        };
+        // En Windows, ademas, `ProgramData` fijo (no el del entorno).
+        let fijas: &[&str] = if cfg!(windows) { &["ProgramData"] } else { &[] };
+        let esperadas = |con: &[&str]| {
+            let mut v: Vec<String> = con.iter().chain(fijas).map(|s| (*s).to_owned()).collect();
+            v.sort();
+            v
+        };
+        assert_eq!(
+            pasan(Path::new("ssh-keygen")),
+            esperadas(&["PATH", "SystemRoot"])
+        );
+        let absoluto = std::env::temp_dir().join("ssh-keygen");
+        assert_eq!(pasan(&absoluto), esperadas(&["SystemRoot"]));
         assert!(admite(Proteccion::Fido));
         assert!(!admite(Proteccion::Frase));
         assert!(!admite(Proteccion::SinProteger));

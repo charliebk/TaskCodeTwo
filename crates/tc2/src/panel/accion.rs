@@ -349,6 +349,7 @@ mod tests {
             "std::env::var_os(VARIABLE)",
             "std::env::var(VARIABLE_PRUEBA)",
             "std::env::var(hosts)",
+            "orden_ssh_con(programa, std::env::vars_os())",
             "std::env::var_os(\"USERPROFILE\")",
             ".or_else(|| std::env::var_os(\"HOME\"))",
         ];
