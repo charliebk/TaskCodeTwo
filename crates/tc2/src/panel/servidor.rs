@@ -683,10 +683,15 @@ mod tests {
     /// Un `POST` a `ruta` con `Host` propio, el token bueno, cuerpo JSON
     /// valido y `origin` (si lo hay).
     fn post(ruta: &str, origin: Option<&str>) -> Peticion {
-        let cuerpo = format!(
-            r#"{{"verbo":"approve","tareas":[{{"id":"TASK-001","version":"{}"}}]}}"#,
-            "ab".repeat(20)
-        );
+        post_de(ruta, origin, 1)
+    }
+
+    /// [`post`] con un lote de `n` tareas.
+    fn post_de(ruta: &str, origin: Option<&str>, n: usize) -> Peticion {
+        let tareas: Vec<String> = (1..=n)
+            .map(|i| format!(r#"{{"id":"TASK-00{i}","version":"{}"}}"#, "ab".repeat(20)))
+            .collect();
+        let cuerpo = format!(r#"{{"verbo":"approve","tareas":[{}]}}"#, tareas.join(","));
         let mut cabeceras = vec![
             ("host".to_owned(), format!("127.0.0.1:{PUERTO}")),
             ("authorization".to_owned(), format!("Bearer {TOKEN}")),
@@ -757,6 +762,24 @@ mod tests {
                 .len(),
             1
         );
+
+        // H2 y H3 de la ronda 1: sin `application/json`, 415; un lote de 6,
+        // 400; uno de exactamente 5 entra (un panel nuevo: el hueco del
+        // anterior puede seguir en curso).
+        let mut texto = post(RUTA_TRABAJOS, Some(&propio));
+        for (k, v) in &mut texto.cabeceras {
+            if k == "content-type" {
+                "text/plain".clone_into(v);
+            }
+        }
+        assert_eq!(responder(&ctx, &g, &texto).estado, 415);
+        let otro = contexto(Arc::new(Apunta::default()), true);
+        assert_eq!(
+            responder(&otro, &g, &post_de(RUTA_TRABAJOS, Some(&propio), 6)).estado,
+            400
+        );
+        let r = responder(&otro, &g, &post_de(RUTA_TRABAJOS, Some(&propio), 5));
+        assert_eq!(r.estado, 202, "{}", String::from_utf8_lossy(&r.cuerpo));
 
         let lectura = contexto(Arc::new(Apunta::default()), false);
         let r = responder(&lectura, &g, &post(RUTA_TRABAJOS, Some(&propio)));

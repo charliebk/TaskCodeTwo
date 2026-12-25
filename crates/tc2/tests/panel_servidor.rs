@@ -859,6 +859,33 @@ fn post_como_curl_da_403_con_el_servidor_real() {
         &cuerpo.replace("approve", "finish"),
     );
     assert_eq!(r.estado, 400, "{r:?}");
+    // H2 de la ronda 1: un `Content-Length` de mas de 8 KiB, 413 sin leer
+    // el cuerpo (no se manda: el servidor contesta con la cabecera); con
+    // `Transfer-Encoding`, 400; ninguno lanza nada.
+    let grande = (8 * 1024 + 1).to_string();
+    let r = s.pedir(
+        "POST",
+        "/api/v1/trabajos",
+        &[
+            ("Authorization", bearer.as_str()),
+            json,
+            ("Origin", propio.as_str()),
+            ("Content-Length", grande.as_str()),
+        ],
+    );
+    assert_eq!(r.estado, 413, "{r:?}");
+    let r = s.pedir(
+        "POST",
+        "/api/v1/trabajos",
+        &[
+            ("Authorization", bearer.as_str()),
+            json,
+            ("Origin", propio.as_str()),
+            ("Transfer-Encoding", "chunked"),
+        ],
+    );
+    assert_eq!(r.estado, 400, "{r:?}");
+    assert_eq!(refs(), antes);
     let r = s.pedir_con("POST", "/api/v1/trabajos", &con, &cuerpo);
     assert_eq!(r.estado, 202, "{r:?}");
     assert_eq!(

@@ -1928,6 +1928,19 @@ fn t1_finish_confirmado_solo_cierra_con_la_confirmacion() {
         fuente: &fuente,
         resolver: &resolver,
     };
+    // TASK-246 (H5 de la ronda 1): con otra confirmacion en marcha en el
+    // clon (`confirmacion.lock` tomado), `confirmacion-ocupada` sin pedir el
+    // gesto ni escribir.
+    let tomado = tc2::presencia::tomar_confirmacion(&g, &clon, "finish", "TASK-001")
+        .unwrap_or_else(|i| panic!("{}", i.linea()));
+    let i = finish_confirmado(&g, &clon, &c);
+    assert_eq!(
+        i.linea(),
+        "finish rechazada id=TASK-001 motivo=confirmacion-ocupada"
+    );
+    assert!(r.lineas().is_empty(), "{:?}", r.lineas());
+    assert_eq!(f.huella(&bare, &clon), antes);
+    drop(tomado);
     let i = finish_confirmado(&g, &clon, &c);
     assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
     assert_eq!(estado_en(&f, &bare), "terminada");

@@ -1013,6 +1013,20 @@ fn lote_de_tres_pide_un_desafio_y_deja_tres_commits() {
         );
         assert_eq!(trailer.trim(), blob);
     }
+    // H4 de la ronda 1: un lote con tareas ya aprobadas se rechaza entero
+    // antes del gesto (`no-pendiente`), sin otro desafio ni commit.
+    let punta = f.punta(&bare);
+    let out = lote_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &vistas[..2], &c);
+    assert_eq!(
+        out,
+        [
+            "approve rechazada id=TASK-001 motivo=no-pendiente",
+            "approve rechazada id=TASK-002 motivo=no-tocada",
+            "approve rechazada lote=2 hechas=0 motivo=no-pendiente",
+        ]
+    );
+    assert_eq!(r.cuantas("confirmar"), 1, "{:?}", r.lineas());
+    assert_eq!(f.punta(&bare), punta);
 }
 
 /// P2.2 (criterio 2): si TASK-002 falla de verdad (su plan es el esqueleto),

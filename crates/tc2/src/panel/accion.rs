@@ -452,6 +452,11 @@ mod tests {
         assert_eq!(o[0].1, plazo(2));
         assert!(plazo(2) > plazo(1));
         assert_eq!(plazo(1), Duration::from_secs(600));
+        // H3 de la ronda 1: un lote de exactamente `MAX_LOTE` entra.
+        let cinco: Vec<Vista> = (1..=5).map(|i| vista(&format!("TASK-00{i}"))).collect();
+        let l5 = Varias(RefCell::new(Vec::new()));
+        assert!(ejecutar(Verbo::Approve, &cinco, &entorno(true, &fido, &l5)).is_ok());
+        assert_eq!(l5.0.borrow().len(), 1);
         let seis: Vec<Vista> = (1..=6).map(|i| vista(&format!("TASK-00{i}"))).collect();
         let mala = Vista {
             id: "TASK-001".to_owned(),

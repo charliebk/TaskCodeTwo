@@ -206,8 +206,16 @@ impl Trabajos {
                     .cloned();
             }
             Err(i) => {
+                // El hijo murio por el plazo o no dio ninguna linea: pudo
+                // publicar antes, asi que no se sabe (H1 de la ronda 1). Los
+                // demas `Err` son de antes de lanzar: nada se toco.
+                let lanzado = matches!(i.valor("motivo"), Some("sin-respuesta" | "sin-linea"));
                 for p in &mut t.tareas {
-                    i.resultado.texto().clone_into(&mut p.resultado);
+                    if lanzado {
+                        "desconocido".clone_into(&mut p.resultado);
+                    } else {
+                        i.resultado.texto().clone_into(&mut p.resultado);
+                    }
                     p.motivo = i.valor("motivo").map(str::to_owned);
                 }
                 t.cierre = Some(i.linea());
@@ -388,5 +396,20 @@ mod tests {
             Some("approve rechazada lote=3 hechas=1 motivo=plan-esqueleto")
         );
         assert_eq!(doble.llamadas.load(Ordering::SeqCst), 2);
+
+        // H1 de la ronda 1: si el hijo murio por el plazo (`sin-respuesta`)
+        // o no dio linea (`sin-linea`), pudo publicar: `desconocido`, no
+        // `error`.
+        for motivo in ["sin-respuesta", "sin-linea"] {
+            let l = t.lanzar(Verbo::Approve, vistas(&["TASK-001", "TASK-002"]));
+            let id = id_de(&l);
+            let muerto = Informe::nuevo("approve", Resultado::Error).con("motivo", motivo);
+            tx.send(Err(muerto)).unwrap_or_default();
+            let fin = terminado(&t, &id);
+            for p in &fin.tareas {
+                assert_eq!(p.resultado, "desconocido", "{motivo}");
+                assert_eq!(p.motivo.as_deref(), Some(motivo));
+            }
+        }
     }
 }

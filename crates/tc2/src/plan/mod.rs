@@ -859,6 +859,25 @@ pub(crate) fn o_guion(s: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// H3 de la ronda 1 de TASK-246: el tope del lote en su borde. Cinco
+    /// entran; seis, `uso motivo=demasiadas max=5`; un ID repetido,
+    /// `repetidas`.
+    #[test]
+    fn el_lote_admite_hasta_max_lote_sin_repetidos() {
+        let ids: Vec<String> = (1..=6).map(|i| format!("TASK-00{i}")).collect();
+        let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+        assert_eq!(ids[..crate::presencia::MAX_LOTE].len(), 5);
+        assert!(validar_lote(&ids[..5]).is_ok());
+        assert_eq!(
+            validar_lote(&ids).map_err(|i| i.linea()),
+            Err("approve uso motivo=demasiadas max=5".to_owned())
+        );
+        assert_eq!(
+            validar_lote(&["TASK-001", "TASK-002", "TASK-001"]).map_err(|i| i.linea()),
+            Err("approve uso motivo=repetidas".to_owned())
+        );
+    }
     use crate::estado::prueba::{ana, sin_catalogo};
     use crate::i18n::Idioma;
 
