@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-245 (en revisión)
-- **Listas para empezar:** TASK-213, TASK-257
+- **En marcha:** ninguna
+- **Listas para empezar:** TASK-213, TASK-246, TASK-257
 - **Hitos sin título:** H0
 
 ## En curso
@@ -52,9 +52,7 @@ Ninguna.
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-245 | F11-9b Confirmacion personal y accion de una tarea desde el panel | @charliebk | H11 | TASK-244 |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -106,14 +104,13 @@ flowchart TD
 
 ## H11 — Panel web: dashboard y planificación
 
-7 de 15 terminadas.
+8 de 15 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 160 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | lista para empezar | — |
 | 165 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-213, TASK-243, TASK-241 | espera a TASK-213 | — |
-| 167 | TASK-245 | F11-9b Confirmacion personal y accion de una tarea desde el panel | TASK-244 | en revisión | @charliebk |
-| 168 | TASK-246 | F11-9c Lote de aprobar y cerrar por POST desde el panel | TASK-245 | espera a TASK-245 | — |
+| 168 | TASK-246 | F11-9c Lote de aprobar y cerrar por POST desde el panel | TASK-245 | lista para empezar | — |
 | 169 | TASK-257 | Windows Hello con la cara: presencia sin intencion en --confirmar so | — | lista para empezar | — |
 | 180 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-122, TASK-213, TASK-241 | espera a TASK-213 | — |
 | 181 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
@@ -123,8 +120,7 @@ flowchart TD
 flowchart TD
   T213["TASK-213 · Estudio y prototipo del dashboard del panel con datos reales"]:::lista
   T133["TASK-133 · F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea"]:::espera
-  T245["TASK-245 · F11-9b Confirmacion personal y accion de una tarea desde el panel"]:::marcha
-  T246["TASK-246 · F11-9c Lote de aprobar y cerrar por POST desde el panel"]:::espera
+  T246["TASK-246 · F11-9c Lote de aprobar y cerrar por POST desde el panel"]:::lista
   T257["TASK-257 · Windows Hello con la cara: presencia sin intencion en --confirmar so"]:::lista
   T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::espera
   T135["TASK-135 · F11-7 Proyeccion de fechas por persona con el ritmo medido"]:::espera
@@ -134,12 +130,11 @@ flowchart TD
   T130["TASK-130"]:::terminada
   T241["TASK-241"]:::terminada
   T243["TASK-243"]:::terminada
-  T244["TASK-244"]:::terminada
+  T245["TASK-245"]:::terminada
   T129 --> T213
   T213 --> T133
   T243 --> T133
   T241 --> T133
-  T244 --> T245
   T245 --> T246
   T130 --> T134
   T122 --> T134
@@ -150,7 +145,6 @@ flowchart TD
   T134 --> T136
   T135 --> T136
   classDef lista fill:#d4f7d4,stroke:#2e7d32
-  classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
 ```
@@ -174,7 +168,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 274.
+Total: 275.
 
 <details>
 <summary>Ver la lista</summary>
@@ -445,6 +439,7 @@ Total: 274.
 - TASK-242 — F11-3a Coste por tarea en metricas: tarifas por modelo configurables y calculo exacto en enteros (H11)
 - TASK-243 — F11-3b Coste por tarea en tc2 panel --json (H11)
 - TASK-244 — F11-9a Bandeja Pendiente de ti en tc2 panel --json (H11)
+- TASK-245 — F11-9b Confirmacion personal y accion de una tarea desde el panel (H11)
 - TASK-248 — Confiar exige a la persona (parte a de TASK-247) (H0)
 - TASK-249 — Aviso del hook y adenda F1-8 de quien confia (parte b de TASK-247) (H0)
 - TASK-251 — grafo comparte el detector de ciclos (parte a de TASK-250) (H0)

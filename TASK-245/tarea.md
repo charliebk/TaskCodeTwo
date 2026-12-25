@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel", "seguridad"]
 complejidad: "alta"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-245-f11-9b-confirmacion-personal-y-accion-de"
@@ -80,6 +80,15 @@ Divergencias con el plan: la guia no se toco por su tope de 100 lineas; las prue
 
 - Ronda 3: autorizada por Carlos el 2026-12-25 (RF-33, salida ronda-extra; la ronda 3 cierra H5 y H6 y deja solo MENOR abiertos)
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 70 | 88 | 18 | 0.20 | 0.80 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 49 | 125 | 76 | 0.61 | 0.39 |
+| total | 130 | 213 | 83 | 0.39 | 0.61 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -88,3 +97,4 @@ Divergencias con el plan: la guia no se toco por su tope de 100 lineas; las prue
 | 2026-12-24T23:11:18Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-25T12:54:19Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-25T14:23:07Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-25T19:49:53Z | finish | automatico | persona | 0.1.0-rc.1 |
