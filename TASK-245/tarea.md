@@ -48,6 +48,10 @@ Parte b de la TASK-223 (plan en tareas/TASK-223/planificacion/plan-final.md, Tro
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 2a86276c: helper buscado (exigir_persona, identidad::resolver, de_entorno_con, Rol::TODOS, ENTORNO_QUITADO, resolver_quien, aleatorio_hex, ejecutar_con_limite, partir_url, url_origin), usos buscados (Rol::variable, orden_approve, terminar::orden, paso(), Command::new frente a LANZAN_PROCESOS, lecturas de entorno en presencia y panel), criterios citados (C1 T1.1-T1.3, C2 T2.1-T2.3, C3 T3.1-T3.3, decisiones 1-3 de Carlos), 18 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
