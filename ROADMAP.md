@@ -42,19 +42,19 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-246 (en curso)
+- **En marcha:** TASK-246 (en revisión)
 - **Listas para empezar:** TASK-213, TASK-257
 - **Hitos sin título:** H0
 
 ## En curso
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-246 | F11-9c Lote de aprobar y cerrar por POST desde el panel | @charliebk | H11 | TASK-245 |
+Ninguna.
 
 ## En revisión
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-246 | F11-9c Lote de aprobar y cerrar por POST desde el panel | @charliebk | H11 | TASK-245 |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -112,7 +112,7 @@ flowchart TD
 |---|---|---|---|---|---|
 | 160 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | lista para empezar | — |
 | 165 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-213, TASK-243, TASK-241 | espera a TASK-213 | — |
-| 168 | TASK-246 | F11-9c Lote de aprobar y cerrar por POST desde el panel | TASK-245 | en curso | @charliebk |
+| 168 | TASK-246 | F11-9c Lote de aprobar y cerrar por POST desde el panel | TASK-245 | en revisión | @charliebk |
 | 169 | TASK-257 | Windows Hello con la cara: presencia sin intencion en --confirmar so | — | lista para empezar | — |
 | 170 | TASK-258 | finish por POST del panel con una tarea y la punta de la rama exigida | TASK-246 | espera a TASK-246 | — |
 | 171 | TASK-259 | Trailers Origen y Lote en los commits del lote de approve | TASK-246 | espera a TASK-246 | — |
