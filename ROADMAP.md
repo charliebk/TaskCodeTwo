@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-245 (en diseño), TASK-256 (en revisión)
+- **En marcha:** TASK-245 (en diseño)
 - **Listas para empezar:** TASK-213
 - **Hitos sin título:** H0
 
@@ -54,9 +54,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-256 | Fricciones del ciclo halladas en las TASK-236 a 238 | @charliebk | H0 | — |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -157,27 +155,24 @@ flowchart TD
 
 ## H0
 
-106 de 108 terminadas.
+107 de 108 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 267 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
-| 288 | TASK-256 | Fricciones del ciclo halladas en las TASK-236 a 238 | — | en revisión | @charliebk |
 
 ```mermaid
 flowchart TD
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
-  T256["TASK-256 · Fricciones del ciclo halladas en las TASK-236 a 238"]:::marcha
   T092["TASK-092"]:::borde
   T092 --> T222
-  classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
 ```
 
 ## Terminadas
 
-Total: 273.
+Total: 274.
 
 <details>
 <summary>Ver la lista</summary>
@@ -455,6 +450,7 @@ Total: 273.
 - TASK-253 — orden tc2 dependencias con persona exigida (parte c de TASK-250) (H0)
 - TASK-254 — init --aplicar-puertas lee los checks del segundo padre del merge commit (parte a de TASK-205) (H0)
 - TASK-255 — carril con workflow_run sin pull_request_target y E2E sin la politica 33943 (parte b de TASK-205) (H0)
+- TASK-256 — Fricciones del ciclo halladas en las TASK-236 a 238 (H0)
 
 </details>
 

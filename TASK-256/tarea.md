@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["cli"]
 complejidad: "media"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-256-fricciones-del-ciclo-halladas-en-las"
@@ -103,6 +103,15 @@ Seguimientos:
 
 - 4D — 100c593c: helper buscado (politica_efectiva extraida de auto, reutilizacion_rellena pub(crate), con_aviso, comun::remoto::editar en seguridad.rs), usos buscados (exige_plan de auto, panel y lote; usos de start sobre en-diseno en tests; textos de identidad y ronda-repetida), criterios citados (criterios 1-5 y fases del plan), 18 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 90 | 149 | 59 | 0.39 | 0.61 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 73 | 31 | 42 | 1.36 | 2.36 |
+| total | 141 | 180 | 39 | 0.21 | 0.79 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -111,3 +120,4 @@ Seguimientos:
 | 2026-12-24T20:28:39Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-24T21:46:34Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-25T00:34:46Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-25T01:05:40Z | finish | automatico | persona | 0.1.0-rc.1 |
