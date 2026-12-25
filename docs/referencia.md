@@ -8,7 +8,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 |---|---|
 | [`actualizar`](#actualizar) | Con --cli, actualiza el propio tc2 a la ultima version o a la indicada. Con --simular y --plan <hash> migra el proyecto: de la 0.16 a la 2.0, o la config 2.x a un formato nuevo en un commit de la rama local actualizar/cadena (sin publicar: el PR lo abres tu), y --deshacer la descarta antes del merge. Rechazos propios de la cadena: migracion-pendiente (migracion de la 0.16 sin terminar), rama-cadena-previa, tabla-mal-formada, salto-no-soportado y paso-fallido; de --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso y rama-previa-ausente. Si el cambio de rama falla sale vuelta-atras=hecha o vuelta-atras=parada con lo que hacer a mano. |
 | [`actualizar-rama`](#actualizar-rama) | Trae a la rama de la tarea lo nuevo de su base. |
-| [`approve`](#approve) | Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. |
+| [`approve`](#approve) | Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger. |
 | [`auto`](#auto) | Lleva una tarea por su ciclo entero en modo automatico y para en las puertas humanas. |
 | [`autorrevision`](#autorrevision) | Anota una linea de la autorrevision 4D en ## Autorrevision de una tarea en curso o en revision. |
 | [`ayuda`](#ayuda) | Lista las ordenes de tc2 o explica una; es lo mismo que docs/referencia.md. |
@@ -22,7 +22,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`doctor`](#doctor) | Comprueba que la maquina y el proyecto estan listos para trabajar. |
 | [`espejo`](#espejo) | Copia el tablero en un issue de la plataforma para quien no usa tc2. |
 | [`estimar`](#estimar) | Estima la duracion de una tarea o mide el error de su estimacion. |
-| [`finish`](#finish) | Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. |
+| [`finish`](#finish) | Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision. |
 | [`guardar`](#guardar) | Commitea las rutas indicadas con su mensaje. |
 | [`hallazgos`](#hallazgos) | Herramientas de la revision por pares: valida, agrupa y resume hallazgos. |
 | [`identidad`](#identidad) | Dice con que cuenta de GitHub o GitLab trabajas; la lanzas tu, en tu terminal, fuera del agente, con TC2_TOKEN_PERSONA. |
@@ -69,10 +69,10 @@ tc2 actualizar-rama [--json]
 
 ## approve
 
-Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito.
+Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger.
 
 ```text
-tc2 approve [--json] TASK-NNN [--pedir-cambios <fichero>] | approve [--json] --hito <n>
+tc2 approve [--json] TASK-NNN [--pedir-cambios <fichero> | --confirmar so] | approve [--json] --hito <n>
 ```
 
 ## auto
@@ -181,10 +181,10 @@ tc2 estimar [--json] [TASK-NNN | --error TASK-NNN]
 
 ## finish
 
-Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada.
+Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision.
 
 ```text
-tc2 finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] (tokens de los subagentes de cada fase)
+tc2 finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so] (tokens de los subagentes de cada fase)
 ```
 
 ## guardar

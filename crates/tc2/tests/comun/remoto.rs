@@ -454,12 +454,25 @@ pub fn como_persona_en(
     ahora: u64,
     op: impl FnOnce(&Entorno<'_>) -> Informe,
 ) -> String {
-    let g = Git::nuevo().con_entorno(entorno);
     let q = move || -> Result<Quien, Informe> { Ok(Quien::Persona(cuenta.clone())) };
+    con_quien(dir, entorno, &q, ahora, op)
+}
+
+/// `op` con la biblioteca, con `quien` como quien la lanza: la linea de
+/// contrato (el camino confirmado de TASK-245 no lo usa: lo pasa como el
+/// agente para ver que no cuenta).
+pub fn con_quien(
+    dir: &Path,
+    entorno: Vec<(OsString, OsString)>,
+    quien: &dyn Fn() -> Result<Quien, Informe>,
+    ahora: u64,
+    op: impl FnOnce(&Entorno<'_>) -> Informe,
+) -> String {
+    let g = Git::nuevo().con_entorno(entorno);
     let e = Entorno {
         dir,
         git: &g,
-        quien: &q,
+        quien,
         catalogo: &sin_catalogo,
         ahora,
     };

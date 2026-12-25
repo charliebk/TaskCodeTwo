@@ -66,12 +66,14 @@ use crate::estimacion;
 use crate::git::{self, Git, Paso};
 use crate::hallazgos::{Dictamen, Origen};
 use crate::i18n::Mensaje;
+use crate::i18n::catalogo::presencia as txt_presencia;
 use crate::i18n::catalogo::terminar as txt;
 use crate::identidad::Quien;
 use crate::metricas::FASES_TOKENS;
 use crate::metricas::fuente::fila_de_tarea;
 use crate::metricas::resumen::Resumen;
 use crate::plataforma::{Plataforma, PrAbierto, Rol, puertas};
+use crate::presencia;
 use crate::revision::{self, Modo};
 
 /// Nombre de la orden y de la operacion de la rama de estado.
@@ -101,6 +103,74 @@ pub fn orden(args: &[String], e: &revision::Entorno<'_>) -> (Informe, Option<Res
         Ok(id) => terminar_con_tokens(e, id, tokens),
         Err(motivo) => (uso(motivo), None),
     }
+}
+
+/// `finish TASK-NNN --confirmar so` (TASK-245; `lib.rs` ya quito la
+/// opcion): los mismos argumentos que [`orden`] y el cierre por
+/// [`terminar_confirmado`].
+pub fn orden_confirmada(
+    args: &[String],
+    e: &revision::Entorno<'_>,
+    c: &presencia::Confirmacion<'_>,
+) -> (Informe, Option<Resumen>) {
+    let uso = |motivo: &str| {
+        Informe::nuevo(NOMBRE, Resultado::Uso)
+            .con("motivo", motivo)
+            .diagnostico(&txt::USO_FINISH)
+    };
+    let (resto, tokens) = match sacar_tokens(args) {
+        Ok(x) => x,
+        Err(motivo) => return (uso(motivo), None),
+    };
+    match crate::tarea::id_unico(&resto) {
+        Ok(id) => terminar_confirmado_con_tokens(e, id, tokens, c),
+        Err(motivo) => (uso(motivo), None),
+    }
+}
+
+/// `finish` de `id` por el camino confirmado (TASK-245): antes de traer ni
+/// escribir nada, el desafio con la punta de la rama de la tarea
+/// ([`presencia::version_de_la_rama`]) y quien es tras el gesto
+/// ([`presencia::quien_confirmado`]: el agente se rechaza con
+/// `motivo=identidad rol=persona`, que el `finish` de terminal aun no
+/// exige); despues, el `finish` de siempre, solo con `modo_revision: local`
+/// (en `ci`, `rechazada motivo=modo-revision modo=ci` sin escribir).
+pub fn terminar_confirmado(
+    e: &revision::Entorno<'_>,
+    id: &str,
+    c: &presencia::Confirmacion<'_>,
+) -> (Informe, Option<Resumen>) {
+    terminar_confirmado_con_tokens(e, id, Vec::new(), c)
+}
+
+fn terminar_confirmado_con_tokens(
+    e: &revision::Entorno<'_>,
+    id: &str,
+    tokens: TokensPorFase,
+    c: &presencia::Confirmacion<'_>,
+) -> (Informe, Option<Resumen>) {
+    let (g, dir) = (e.base.git, e.base.dir);
+    let quien = (|| {
+        let vista = estado::leer(g, dir)?;
+        let version = presencia::version_de_la_rama(g, dir, &vista, id);
+        let d = presencia::Desafio::nuevo(NOMBRE, id, &version)?;
+        presencia::quien_confirmado(NOMBRE, &txt_presencia::FINISH_SIN_PERSONA, &d, c)
+    })();
+    let quien = match quien {
+        Ok(q) => q,
+        Err(i) => return (como_orden(i, NOMBRE, "id", id), None),
+    };
+    let confirmado = move || Ok(quien.clone());
+    let base = crate::toma::Entorno {
+        quien: &confirmado,
+        ..*e.base
+    };
+    let e = revision::Entorno { base: &base, ..*e };
+    let (i, r) = match paso(&e, id, tokens, true) {
+        Ok((i, r)) => (i, r),
+        Err(i) => (i, None),
+    };
+    (como_orden(i, NOMBRE, "id", id), r)
 }
 
 /// Tokens por fase de `--tokens`, en el orden dado.
@@ -154,7 +224,7 @@ fn terminar_con_tokens(
     id: &str,
     tokens: TokensPorFase,
 ) -> (Informe, Option<Resumen>) {
-    let (i, r) = match paso(e, id, tokens) {
+    let (i, r) = match paso(e, id, tokens, false) {
         Ok((i, r)) => (i, r),
         Err(i) => (i, None),
     };
@@ -240,10 +310,13 @@ fn mergeada_en_ci(
         )
 }
 
+/// `confirmado`: el camino `--confirmar so` (TASK-245), que solo cierra con
+/// `modo_revision: local`.
 fn paso(
     e: &revision::Entorno<'_>,
     id: &str,
     tokens: TokensPorFase,
+    confirmado: bool,
 ) -> Result<(Informe, Option<Resumen>), Informe> {
     let (g, dir) = (e.base.git, e.base.dir);
     // 1. Lo de ahora del remoto, el modo de la base (una vez; si no se lee,
@@ -253,6 +326,14 @@ fn paso(
     // del check del commit mergeado (que aun puede no estar guardado).
     let principal = git::traer(g, dir, NOMBRE)?;
     let modo = revision::modo(&config::de_base(g, &principal)).unwrap_or(Modo::Ci { origen: None });
+    // TASK-245 (desacuerdo 5 del plan): desde el panel solo sin puertas; en
+    // `Ci`, `finish` espera la CI y mergea en `develop`, sin vuelta atras.
+    if confirmado && matches!(modo, Modo::Ci { .. }) {
+        return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
+            .con("motivo", "modo-revision")
+            .con("modo", "ci")
+            .diagnostico(&txt_presencia::MODO_REVISION_CI));
+    }
     let vista = estado::leer(g, dir)?;
     let quien = (e.base.quien)()?;
     let mut op = Terminar::nueva(id, &quien, e.base.ahora)

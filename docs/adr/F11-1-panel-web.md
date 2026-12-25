@@ -441,3 +441,70 @@ Decisiones:
 2. **Sin red ni escritura**, como el resto de `panel --json`: se lee la rama de estado local, la configuración de la base y la rama de la tarea. Una tarea que no se lee, sin rama local o con un informe de otro commit no cuenta.
 3. **Nombre.** La sección TASK-223 de este ADR reservaba `bandeja[]` para el modo trabajo, con el hash de lo mostrado. Esa lista (con hash, para revalidar antes de actuar) llega con las partes b y c; `pendiente_de_ti` es la lectura sin acciones que pide el criterio de la TASK-244.
 4. **Aproximación conocida de `approve`:** el carril que decide si el plan se exige es el declarado en la tarea, no el efectivo por ficheros (que necesita los ficheros de la rama); una subida de carril puede exigirlo antes de que el panel lo vea.
+
+## Adenda TASK-245 (F11-9b): confirmación personal por firma con la clave protegida
+
+- Estado: **aceptada** (decisiones de Carlos del 2026-12-24; fase 0 medida con él el 2026-12-25).
+- Tarea: TASK-245, parte b de la TASK-223. Código: `crates/tc2/src/presencia.rs` (el camino `--confirmar so` de `approve` y `finish`) y `crates/tc2/src/panel/accion.rs` (la acción de una tarea como subproceso). Sin `POST` ni modo trabajo: eso es la parte c.
+- Cumple la decisión (a) de la sección «Modo trabajo» y no la contradice: el Confirmador **es** la firma en el camino de la operación, no un aviso delante del endpoint.
+
+### Alternativas
+
+| Alternativa | Qué es | Por qué no (o sí) |
+|---|---|---|
+| 1. `UserConsentVerifier` (crate `windows`) delante de la operación | Diálogo de Windows Hello que devuelve sí/no | Un «sí» en un proceso del mismo usuario no libera ningún secreto: el agente lo sortea parcheando el proceso, sustituyendo `tc2.exe` o firmando sin panel con la clave en claro. Además, dependencia nueva (Carlos: sin dependencias). **Descartada (Disfraz)** |
+| 2. PowerShell con WinRT (`UserConsentVerifier`) | Lo mismo sin crate | Mismo defecto que la 1 y una consola que el agente controla. **Descartada** |
+| 3. Hello en la clave de firma (`ecdsa-sk` del OpenSSH del sistema) | Cada firma pide el gesto de Windows Hello (`webauthn.dll`), sin llave física | La firma solo existe tras el PIN o la huella; GitHub la verifica. Sin dependencias. **Elegida** |
+| 4. Clave con frase sin caché | `ssh-keygen` pide la frase en cada firma | Más débil: un proceso del mismo usuario puede leer el teclado o la consola. **Respaldo** si Hello no valiera; la fase 0 lo descartó |
+| 5. Diálogo o consola propios de tc2 | tc2 pinta su ventana | El agente controla lo que tc2 pinta y puede pulsarlo. **Descartada** |
+
+### Decisión
+
+1. **La confirmación es una firma**: el proceso que hace la operación (`tc2 approve TASK-NNN --confirmar so` o `tc2 finish TASK-NNN --confirmar so`) construye un desafío con el verbo, el ID, la versión (el `Plan-Blob` en `approve`; la punta de la rama de la tarea en `finish`, leídos de la rama de estado sin traer nada) y un `nonce`, y lo firma con la clave de `user.signingkey` por `C:\Windows\System32\OpenSSH\ssh-keygen.exe -Y sign -n tc2-confirmacion` (por ruta absoluta: ni `gpg.ssh.program` ni el `ssh-keygen` del `PATH`). La firma se verifica con `-Y verify` contra un `allowed_signers` sin `no-touch-required`. Solo con la firma buena sigue; si no, `rechazada motivo=confirmacion` (cancelada, denegada o que no verifica).
+2. **La clave tiene que estar protegida** (decisión 1 de Carlos): una `-sk` (FIDO, el gesto en cada firma) o con frase fuera de `ssh-agent`. Sin frase, con la frase en el agente o de un tipo desconocido, `rechazada motivo=clave-sin-proteger` sin pedir nada. La acción del panel hace la misma comprobación antes de lanzar el hijo.
+3. **El token, solo tras el gesto y en el hijo** (decisión 2): `gh auth token --hostname <host de origin>` con `GH_TOKEN` y `GITHUB_TOKEN` quitados, nunca por el entorno ni por argumentos, sin honrar `TC2_GH`. Con ese token y terminal se resuelve quién es (`identidad::resolver`, la API y la lista de personas) y se exige a la persona (`identidad::exigir_persona`). Con el agente, `rechazada motivo=identidad rol=persona`. La identidad se resuelve en cada acción; el panel no la guarda.
+4. **Un `approve` confirmado son dos gestos**: el del desafío y el de la firma del commit (`Git::ejecutar_firmado`, sin cambios). Si el plan cambia entre el gesto y el sello, `rechazada motivo=version-cambiada` sin commit.
+5. **`finish` confirmado solo con `modo_revision: local`**; con puertas, `rechazada motivo=modo-revision modo=ci` (en `ci` `finish` espera la CI y mergea en `develop`, sin vuelta atrás). En el camino confirmado `finish` exige a la persona; el `finish` de terminal sigue igual (seguimiento con tarea propia: «`finish` exige persona siempre»).
+6. **macOS y Linux** (decisión 3): solo lectura; `rechazada motivo=confirmacion-no-disponible`.
+7. **La acción del panel** (`panel::accion::ejecutar`) lanza `std::env::current_exe()` con `[verbo, id, --confirmar, so]` (el ID validado, un solo argumento), entrada estándar nula, el entorno sin `TC2_TOKEN_*`, `GH_TOKEN`, `GITHUB_TOKEN`, `SSH_ASKPASS`, `SSH_ASKPASS_REQUIRE` ni `SSH_AUTH_SOCK`, y un tope de espera (`panel::accion::PLAZO`) al que se mata el árbol del hijo. Devuelve solo la línea de contrato del hijo; su stderr no se reenvía.
+8. **Los hijos de `git` no reciben tokens**: el puerto quita las tres `TC2_TOKEN_*` (`Rol::TODOS`) del entorno de cada `git`, también de los hooks de la persona.
+
+### Por qué el agente no puede producirla
+
+La pide el sistema operativo (Windows Hello vía `webauthn.dll`) cuando el `ssh-keygen` del sistema usa la clave `-sk`: exige el PIN o la huella de Carlos en un diálogo que pinta el SO. El agente no conoce el PIN ni tiene la huella. La clave privada `-sk` en disco solo es un identificador: sin el autenticador no firma.
+
+### Lo que no garantiza (límites honestos)
+
+- El agente tiene herramientas de navegador y de pantalla (`claude-in-chrome`, `playwright`, `computer-use`, captura de UI): puede pulsar el botón del panel con la cookie de Carlos y hacer clic en cualquier diálogo que solo pida un clic. No puede dar el PIN ni la huella.
+- **El aviso de Hello no dice qué tarea se confirma.** Si Carlos confirma un gesto que lanzó el agente a la vez (su propio `tc2 approve TASK-B --confirmar so` o un `ssh-keygen -Y sign`), o en una página falsa, la firma es del agente. Contención: el desafío ata verbo, ID, versión y `nonce`; `approve` rechaza si el `Plan-Blob` cambió; la línea que vuelve dice qué ID se hizo; un `approve` no querido se neutraliza con un plan v2 y, si hace falta, rotando la clave. Seguimiento: trailer de origen «panel» en el commit de estado.
+- **El agente puede saltarse el panel** (A5, un `tc2` compilado por él, una consola que fabrica `tty`). La garantía de `approve` es que GitHub solo da por buena la firma de una clave protegida, y eso exige que la clave vieja sin proteger (`id_ed25519`) deje de ser clave de firma en GitHub. **A 2026-12-25 sigue dada de alta** (paso 7 de la parada 1, pendiente de Carlos): mientras siga, A4 sigue abierta fuera del panel.
+- **El token no es la confirmación** (A5 sigue abierto): cualquier proceso del usuario puede ejecutar `gh auth token`. Leerlo en el hijo tras el gesto acorta su exposición, no la cierra. Seguimiento: token propio cifrado con Hello y `gh` sin token guardado. **A 2026-12-25 la sesión de `gh` de Carlos aún tiene el scope `admin:ssh_signing_key`** (pendiente de que lo quite): con él, un proceso del usuario podría dar de alta una clave de firma suya.
+- **Sustitución de la clave en la configuración**: el agente puede poner en `user.signingkey` una clave suya con frase para pasar la puerta del panel. No gana nada que no tenga ya: GitHub no verificará su firma como de Carlos, y `finish` en `local` ya lo puede lanzar sin panel.
+- **Hijo huérfano**: sin Job Object (exigiría el crate `windows`), al cumplirse el tope se mata el árbol del hijo con `taskkill /T`; un diálogo de Hello abierto caduca solo (cuánto tarda, se mide en la prueba manual).
+- **`Origin` no es prueba de RR-04**: cierra CSRF desde otra web y la parte c lo exige en `POST`, pero `curl -H "Origin: …"` con el token de `panel.json` pasa. El test de la parte c «`POST` sin `Origin` → 403» es defensa CSRF, nunca prueba de persona.
+- **`panel.json` falsificable** (requisito para la parte c): un panel de trabajo **nunca** se reutiliza por `panel.json`; siempre arranca uno nuevo e imprime la URL en la terminal de quien lo lanza, y `vivo::confirmado` compara `modo`. En la parte b no hay modo trabajo, así que no se escribe código para él.
+
+### Fase 0 (medida con Carlos, 2026-12-25)
+
+1. `ssh-keygen -t ecdsa-sk` del OpenSSH del sistema (OpenSSH_for_Windows_9.5p2) creó `id_ecdsa_sk_firma` con Windows Hello **sin llave física**.
+2. `ssh-keygen -Y sign` con ella pidió Hello y `-Y verify` dio `Good "tc2-prueba" signature`. En PowerShell 5.1, canalizar el texto a `-Y verify` añade un salto de línea y rompe la verificación: el texto va por la entrada estándar **desde el fichero**, tal cual (así lo hace `presencia::veredicto_de_firma`).
+3. `git commit-tree -S` lanzado desde un proceso oculto, sin consola y con la entrada estándar desde un fichero vacío, sacó el diálogo de Hello y firmó.
+4. GitHub marcó `verified: true, reason: valid` un commit firmado con ella (`sk-ecdsa`).
+5. git global: `user.signingkey` a la `.pub` de la clave nueva, `gpg.ssh.program` al `ssh-keygen` de System32, `gpg.format=ssh`.
+
+### Guion de la prueba manual (parada 2; repetirlo al cambiar de máquina o de OpenSSH)
+
+En el repo E2E o en uno de prueba, con una tarea en `approve` y otra mergeada en `local`; el resultado, con fecha y salida, va al `## Resultado` de la tarea.
+
+1. `tc2 approve TASK-X --confirmar so` lanzado por el agente (sin terminal): sale Hello; Carlos acepta; `approve ok` y un commit «Verified» en GitHub. Sale un segundo diálogo para la firma del commit.
+2. Igual, y Carlos cancela: `rechazada motivo=confirmacion`, la rama de estado sin cambios (`git ls-remote` antes y después).
+3. PIN erróneo hasta agotar intentos: sin commit.
+4. Con `user.signingkey` apuntando temporalmente a la clave vieja sin frase: `rechazada motivo=clave-sin-proteger`, sin diálogo. Se restaura la configuración.
+5. Con un diálogo abierto, el agente intenta aceptarlo con sus herramientas de pantalla o con `SendKeys`/UI Automation. Se anota lo que pasa; no se supone.
+6. Se deja el diálogo sin contestar y se mide cuánto tarda en caducar.
+7. `tc2 finish TASK-Y --confirmar so` en `local`: un diálogo, `finish ok`; con el token de otra cuenta o sin estar en `personas.yml`: `motivo=identidad`.
+8. El test `manual_windows_hello_concede_con_el_gesto` (`tests/presencia.rs`, `#[ignore]`) con `cargo test -p tc2 --test presencia -- --ignored`: Hello, aceptar, verde.
+
+### Pruebas automáticas
+
+`tests/aprobar.rs` (`t1_1_…`, `t1_2_…`, `t1_3_…`, `t2_…`) y `tests/terminar.rs` (`t1_finish_…`, `t2_1_finish_…`) con dobles en proceso del confirmador y de la fuente del token (nunca una variable de entorno); `tests/presencia.rs` (la firma se verifica de verdad con claves desechables; el firmador real se niega con una clave sin proteger); `presencia::tests` (la tabla de protección y la puerta de plataforma); `panel::accion::tests` (el hijo limpio y que ninguna variable elige el confirmador); `tests/git_binario.rs` (`los_hijos_de_git_no_reciben_tokens`).

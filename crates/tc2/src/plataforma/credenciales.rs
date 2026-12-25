@@ -28,6 +28,11 @@ pub enum Rol {
 }
 
 impl Rol {
+    /// Los tres roles, en el orden de [`de_entorno_con`] (TASK-245: tambien
+    /// las variables que no llegan a los hijos de `git` ni a la accion del
+    /// panel).
+    pub const TODOS: [Rol; 3] = [Rol::Agente, Rol::Revisor, Rol::Persona];
+
     /// Nombre en la linea de contrato.
     pub fn nombre(self) -> &'static str {
         match self {
@@ -197,7 +202,7 @@ pub fn de_entorno_con(leer: impl Fn(&str) -> Option<String>, tty: bool) -> Crede
     let valor = |v: &str| leer(v).filter(|t| !t.trim().is_empty());
     let mut tokens = BTreeMap::new();
     let mut apps = BTreeMap::new();
-    for rol in [Rol::Agente, Rol::Revisor, Rol::Persona] {
+    for rol in Rol::TODOS {
         if rol == Rol::Persona && !tty {
             continue;
         }

@@ -1872,3 +1872,131 @@ fn finish_en_gitlab_cortado_tras_su_merge_se_reanuda_y_cierra() {
         tc2::hallazgos::Origen::Ci
     );
 }
+
+// --- TASK-245 (F11-9b): el camino confirmado (`finish --confirmar so`) ---
+
+/// `finish` confirmado de TASK-001 en `dir`, con `ana` (el agente) como
+/// `quien` del entorno, que el camino confirmado no usa.
+fn finish_confirmado(g: &Git, dir: &Path, c: &tc2::presencia::Confirmacion<'_>) -> Informe {
+    lanzar(g, dir, &Nada, |e| {
+        terminar::terminar_confirmado(e, FEATURE.id, c).0
+    })
+}
+
+/// T1.1 y T1.2 (C1, TASK-245) en `finish`, sin puertas y con la rama ya
+/// mergeada por la persona: con cada veredicto que no concede, la linea
+/// entera con su motivo, sin conectar (`Nada`), sin escribir y sin pedir el
+/// token; con la confirmacion concedida y el token de la persona (control
+/// positivo), cierra con `decidido_por: persona`, aunque el `quien` del
+/// entorno sea el agente.
+#[test]
+fn t1_finish_confirmado_solo_cierra_con_la_confirmacion() {
+    use comun::presencia::{
+        Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, no_conceden, resolver,
+    };
+    let f = Fixture::nueva("finish-245-t1");
+    let g = f.git();
+    let (bare, clon, _wt) = en_revision_local(&f, &g);
+    mergear_a_mano(&f, &bare, "persona");
+    let antes = f.huella(&bare, &clon);
+    for (v, motivo) in no_conceden() {
+        let r = Registro::default();
+        let confirmador = Fijo::nuevo(v.clone(), &r);
+        let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+        let resolver = resolver(&r, comun::remoto::cuenta(7, "ana"));
+        let c = tc2::presencia::Confirmacion {
+            confirmador: &confirmador,
+            fuente: &fuente,
+            resolver: &resolver,
+        };
+        let i = finish_confirmado(&g, &clon, &c);
+        assert_eq!(
+            i.linea(),
+            format!("finish rechazada id=TASK-001 motivo={motivo}"),
+            "{v:?}"
+        );
+        assert_eq!(f.huella(&bare, &clon), antes, "{v:?}");
+        assert_eq!(r.lineas().len(), 1, "{:?}", r.lineas());
+    }
+
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(7, "ana"));
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+    };
+    let i = finish_confirmado(&g, &clon, &c);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(estado_en(&f, &bare), "terminada");
+    let md = f.crudo(
+        &bare,
+        &["show", &format!("{}:TASK-001/tarea.md", estado::RAMA)],
+    );
+    let fila = md
+        .lines()
+        .find(|l| l.contains(" | finish | "))
+        .unwrap_or_else(|| panic!("{md}"));
+    assert!(fila.contains(" | persona | "), "{fila}");
+    let punta = rev(&f, &clon, &format!("origin/{RAMA}"));
+    assert_eq!(
+        r.lineas(),
+        [
+            format!("confirmar finish TASK-001 {punta}"),
+            "token".to_owned(),
+            "resolver".to_owned(),
+        ]
+    );
+}
+
+/// T2.1 (C2, el rechazo nuevo de `finish`): con la confirmacion concedida y
+/// el token del agente, `rechazada motivo=identidad rol=persona` sin
+/// escribir (el `finish` de terminal lo dejaria cerrar). Y con puertas
+/// (`ci`), aun con la persona, `rechazada motivo=modo-revision modo=ci` sin
+/// escribir (desacuerdo 5 del plan).
+#[test]
+fn t2_1_finish_confirmado_rechaza_al_agente_y_las_puertas() {
+    use comun::presencia::{
+        Fijo, Registro, TOKEN_AGENTE, TOKEN_PERSONA, Tokens, concedida, resolver,
+    };
+    let f = Fixture::nueva("finish-245-t21");
+    let g = f.git();
+    let (bare, clon, _wt) = en_revision_local(&f, &g);
+    mergear_a_mano(&f, &bare, "persona");
+    let antes = f.huella(&bare, &clon);
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_AGENTE], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(7, "ana"));
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+    };
+    let i = finish_confirmado(&g, &clon, &c);
+    assert_eq!(
+        i.linea(),
+        "finish rechazada id=TASK-001 motivo=identidad rol=persona"
+    );
+    assert_eq!(f.huella(&bare, &clon), antes);
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+
+    let f = Fixture::nueva("finish-245-t21-ci");
+    let g = f.git();
+    let (bare, clon, _wt) = en_revision(&f, &g, repo(&f), &FEATURE);
+    let antes = rama_estado(&f, &bare);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+    };
+    let i = finish_confirmado(&g, &clon, &c);
+    assert_eq!(
+        i.linea(),
+        "finish rechazada id=TASK-001 motivo=modo-revision modo=ci"
+    );
+    assert_eq!(rama_estado(&f, &bare), antes);
+}

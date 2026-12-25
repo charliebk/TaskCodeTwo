@@ -47,6 +47,7 @@ modulos!(
     panel,
     plan,
     plataforma,
+    presencia,
     progreso,
     referencia,
     release,

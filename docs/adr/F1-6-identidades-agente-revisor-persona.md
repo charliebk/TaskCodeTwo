@@ -983,3 +983,32 @@ que `revision-ia` sale `pendiente`; cierran el PR/MR y borran la rama.
 ## Adenda (TASK-154, 2026-11-26)
 
 `Git::con_entorno_extra` y `Git::con_entorno` hacian lo mismo y se unificaron en `Git::con_entorno`, que acumula las variables a las del puerto sin quitarlas. Las menciones de arriba a `con_entorno_extra` se leen como `con_entorno`.
+
+## Adenda (TASK-245, 2026-12-25) — la persona sin terminal: solo por `--confirmar so`
+
+**D5 de la persona sin terminal.** Hasta ahora la persona solo existía con
+terminal (decisión 5: el token de persona solo con TTY). TASK-245 abre un
+camino más, y solo uno: `tc2 approve TASK-NNN --confirmar so` y
+`tc2 finish TASK-NNN --confirmar so`. En él el proceso firma antes un
+desafío con la clave de firma (`crates/tc2/src/presencia.rs`) y, solo con la
+firma buena, lee el token de la persona con `gh auth token` y resuelve la
+identidad como con terminal. El «como si hubiera terminal» nace en ese
+proceso tras ese gesto y no se propaga por el entorno: `Entorno.tty` no
+cambia de significado en ninguna otra orden. Detalle y límites: adenda
+TASK-245 de F11-1.
+
+**D4a en vigor con Windows Hello.** La clave de firma de Carlos pasa a una
+`ecdsa-sk` del OpenSSH de Windows con Windows Hello como autenticador
+(`id_ecdsa_sk_firma`), sin llave física: medido en la fase 0 de TASK-245
+(Hello sin llave, firma y verificación, diálogo desde un proceso sin consola
+y «Verified» en GitHub). D4b (frase sin caché) queda como respaldo, no se usa.
+El camino confirmado se niega con una clave sin proteger
+(`motivo=clave-sin-proteger`).
+
+**Rotación y aprobaciones viejas.** Los `approve` firmados con la clave
+vieja (`id_ed25519`, sin frase) siguen en la rama de estado. Para que A4
+quede contenida, la vieja tiene que dejar de ser clave de firma en GitHub
+(paso 7 de la parada 1 de TASK-245); antes se anota un `approve` viejo y,
+tras retirarla, se comprueba que sigue `verified: true` (no verificado que
+GitHub lo conserve). **A 2026-12-25 la vieja sigue dada de alta**: pendiente
+de Carlos.

@@ -1,0 +1,58 @@
+//! Mensajes de la confirmacion personal (TASK-245, F11-9b): `presencia.rs`
+//! (el camino `--confirmar so` de `approve` y `finish`) y la accion del panel
+//! (`panel/accion.rs`).
+
+crate::i18n::textos! {
+    CONFIRMACION_DENEGADA {
+        es: "{op} {id}: la confirmacion personal no se concedio (cancelada, denegada o con una firma que no verifica); no se ha escrito nada",
+        en: "{op} {id}: the personal confirmation was not granted (cancelled, denied or with a signature that does not verify); nothing was written",
+    }
+    CONFIRMACION_ERROR {
+        es: "{op} {id}: no se pudo pedir la confirmacion personal ({error}); no se ha escrito nada",
+        en: "{op} {id}: the personal confirmation could not be requested ({error}); nothing was written",
+    }
+    CONFIRMACION_NO_DISPONIBLE {
+        es: "{op} {id}: la confirmacion personal solo existe en Windows, con Windows Hello y el OpenSSH del sistema; aqui el panel es de solo lectura y {op} se lanza desde la terminal de la persona",
+        en: "{op} {id}: personal confirmation only exists on Windows, with Windows Hello and the system OpenSSH; here the panel is read-only and {op} is run from the person's terminal",
+    }
+    CLAVE_SIN_PROTEGER {
+        es: "{op} {id}: la clave de firma (user.signingkey) no esta protegida: firma sin frase o con la frase en ssh-agent, asi que cualquier proceso del usuario firmaria por ti. Usa una clave ecdsa-sk con Windows Hello (adenda TASK-245 del ADR F11-1)",
+        en: "{op} {id}: the signing key (user.signingkey) is not protected: it signs without a passphrase or with the passphrase in ssh-agent, so any process of the user would sign for you. Use an ecdsa-sk key with Windows Hello (TASK-245 addendum to ADR F11-1)",
+    }
+    SIN_TOKEN_GH {
+        es: "tras la confirmacion no se pudo leer el token de la persona con gh auth token --hostname {host}: {error}",
+        en: "after the confirmation the person's token could not be read with gh auth token --hostname {host}: {error}",
+    }
+    CONFIRMAR_INVALIDO {
+        es: "--confirmar solo admite el valor so, una vez: {op} TASK-NNN --confirmar so",
+        en: "--confirmar only takes the value so, once: {op} TASK-NNN --confirmar so",
+    }
+    CONFIRMAR_SOLO_TAREA {
+        es: "--confirmar so solo vale con approve TASK-NNN (sin --hito ni --pedir-cambios)",
+        en: "--confirmar so only works with approve TASK-NNN (without --hito or --pedir-cambios)",
+    }
+    VERSION_CAMBIADA {
+        es: "el plan de {id} cambio entre la confirmacion y el sello: se confirmo {confirmada} y ahora es {actual}; vuelve a lanzar approve para confirmar el plan de ahora",
+        en: "the plan of {id} changed between the confirmation and the seal: {confirmada} was confirmed and it is now {actual}; run approve again to confirm the current plan",
+    }
+    FINISH_SIN_PERSONA {
+        es: "finish --confirmar so solo lo cierra una persona de la lista (token de gh tras la confirmacion): el agente no cierra (RR-04)",
+        en: "finish --confirmar so is only closed by a person on the list (gh token after the confirmation): the agent does not close (RR-04)",
+    }
+    MODO_REVISION_CI {
+        es: "finish --confirmar so solo se admite con modo_revision: local; con puertas (ci) finish espera la CI y mergea en develop, y eso se lanza desde la terminal de la persona",
+        en: "finish --confirmar so is only allowed with modo_revision: local; with gates (ci) finish waits for CI and merges into develop, and that is run from the person's terminal",
+    }
+    ACCION_ID_INVALIDO {
+        es: "la accion del panel necesita un ID de tarea (TASK-NNN) y nada mas",
+        en: "the panel action needs a task ID (TASK-NNN) and nothing else",
+    }
+    ACCION_NO_SE_LANZA {
+        es: "no se pudo lanzar tc2 {orden} {id}: {error}",
+        en: "tc2 {orden} {id} could not be started: {error}",
+    }
+    ACCION_SIN_RESPUESTA {
+        es: "tc2 {orden} {id} no respondio en {segundos} s y se detuvo",
+        en: "tc2 {orden} {id} did not answer within {segundos} s and was stopped",
+    }
+}

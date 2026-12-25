@@ -1,0 +1,735 @@
+//! Confirmacion personal (TASK-245, F11-9b; adenda TASK-245 del ADR F11-1):
+//! el camino `--confirmar so` de `approve` y `finish`.
+//!
+//! La confirmacion no es un «si» delante de la operacion: es una **firma**
+//! de un [`Desafio`] (verbo, id, version y un `nonce`) con la clave de firma
+//! de la persona (`user.signingkey`), que tiene que estar protegida
+//! ([`Proteccion::Fido`], una `ecdsa-sk` con Windows Hello, o con frase sin
+//! cachear). La pide el propio proceso que hace la operacion, por el
+//! `ssh-keygen` del sistema y por ruta absoluta ([`SSH_KEYGEN_SISTEMA`]), y
+//! se verifica con `ssh-keygen -Y verify` sin `no-touch-required`.
+//!
+//! Solo con [`Veredicto::Concedida`], y despues, se lee el token de la
+//! persona con `gh auth token` ([`FuenteToken`], decision 2 de Carlos), se
+//! resuelve la identidad como con terminal ([`crate::identidad::resolver`])
+//! y se exige a la persona ([`crate::identidad::exigir_persona`]). Cualquier
+//! otro veredicto falla cerrado antes de leer el token, de traer nada y de
+//! escribir nada: `rechazada motivo=confirmacion`,
+//! `motivo=confirmacion-no-disponible` (fuera de Windows, decision 3) o
+//! `motivo=clave-sin-proteger` (decision 1).
+//!
+//! Ninguna variable de entorno ni configuracion elige el [`Confirmador`] ni
+//! la [`FuenteToken`]: los fija `lib.rs` (el real) y los tests de la
+//! biblioteca (dobles en proceso).
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::Duration;
+
+use crate::contrato::{Informe, Resultado};
+use crate::estado::{self, Estado};
+use crate::git::{self, Git, Paso, Subcomando};
+use crate::i18n::catalogo::presencia as txt;
+use crate::i18n::{Mensaje, Texto};
+use crate::identidad::{self, Quien};
+use crate::plataforma::credenciales::{Credenciales, Rol, Secreto, de_entorno_con};
+
+/// Opcion de `approve` y `finish` que pide el camino confirmado.
+pub const OPCION: &str = "--confirmar";
+
+/// Unico valor de [`OPCION`]: la confirmacion la emite el sistema operativo.
+pub const SO: &str = "so";
+
+/// Namespace de la firma del desafio (`ssh-keygen -Y sign -n`): una firma de
+/// commit (`git`) o de otro uso no vale como confirmacion.
+pub const NAMESPACE: &str = "tc2-confirmacion";
+
+/// El `ssh-keygen` del OpenSSH de Windows, el que habla con Windows Hello
+/// (`webauthn.dll`). Por ruta absoluta: ni `gpg.ssh.program` ni el del
+/// `PATH`, que puede ser el de Git (sin Hello) o un envoltorio del agente.
+pub const SSH_KEYGEN_SISTEMA: &str = r"C:\Windows\System32\OpenSSH\ssh-keygen.exe";
+
+/// Lo que se espera al gesto de la persona (Windows Hello o la frase).
+const ESPERA_GESTO: Duration = Duration::from_secs(180);
+
+/// Lo que se espera a `gh auth token` y a las comprobaciones de la clave.
+const ESPERA_CORTA: Duration = Duration::from_secs(30);
+
+/// Lo que se confirma: la orden, la tarea, la version que se va a escribir
+/// (el `Plan-Blob` en `approve`, la punta de la rama en `finish`) y un
+/// `nonce` de [`crate::panel::aleatorio_hex`]. Lo construye el propio
+/// proceso que hace la operacion, leyendo la rama de estado (regla 4 de la
+/// seccion TASK-223 de F11-1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Desafio {
+    /// Orden (`approve` o `finish`).
+    pub verbo: String,
+    /// ID de la tarea.
+    pub id: String,
+    /// Version que se confirma.
+    pub version: String,
+    /// Azar de un solo uso.
+    pub nonce: String,
+}
+
+impl Desafio {
+    /// Desafio de `verbo` sobre `id` en `version`, con un `nonce` nuevo. Sin
+    /// azar del sistema, `error` (no se firma nada predecible).
+    pub fn nuevo(verbo: &str, id: &str, version: &str) -> Paso<Self> {
+        let Some(nonce) = crate::panel::aleatorio_hex(16) else {
+            return Err(rechazo_de(
+                verbo,
+                id,
+                &Veredicto::Error("sin-azar".to_owned()),
+            ));
+        };
+        Ok(Self {
+            verbo: verbo.to_owned(),
+            id: id.to_owned(),
+            version: version.to_owned(),
+            nonce,
+        })
+    }
+
+    /// El texto fijo que se firma.
+    pub fn texto(&self) -> String {
+        format!(
+            "{NAMESPACE}\nverbo={}\nid={}\nversion={}\nnonce={}\n",
+            self.verbo, self.id, self.version, self.nonce
+        )
+    }
+}
+
+/// Firma SSH (armadura `-----BEGIN SSH SIGNATURE-----`) del desafio.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Firma(pub String);
+
+/// Lo que dio la confirmacion. Solo [`Veredicto::Concedida`] deja seguir.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Veredicto {
+    /// La persona hizo el gesto y la firma verifica.
+    Concedida(Firma),
+    /// Cancelada, denegada o con una firma que no verifica.
+    Denegada,
+    /// No hay confirmacion del SO aqui (fuera de Windows, o sin el OpenSSH
+    /// del sistema).
+    NoDisponible,
+    /// La clave de firma no esta protegida (decision 1).
+    ClaveSinProteger,
+    /// No se pudo pedir (sin clave de firma configurada, sin azar...).
+    Error(String),
+}
+
+/// Quien pide la confirmacion.
+pub trait Confirmador {
+    /// Pide el gesto para `d` y lo verifica.
+    fn confirmar(&self, d: &Desafio) -> Veredicto;
+}
+
+/// De donde sale el token de la persona, solo tras [`Veredicto::Concedida`].
+pub trait FuenteToken {
+    /// El token de la persona (para la API del host de `origin`).
+    fn token_persona(&self) -> Result<Secreto, Informe>;
+}
+
+/// Lo que necesita el camino confirmado: el confirmador, la fuente del token
+/// y como se resuelve quien es con unas credenciales (en produccion,
+/// [`crate::identidad::resolver`] con terminal; en los tests, un doble).
+pub struct Confirmacion<'a> {
+    /// Quien pide el gesto.
+    pub confirmador: &'a dyn Confirmador,
+    /// De donde sale el token tras el gesto.
+    pub fuente: &'a dyn FuenteToken,
+    /// Quien es, con las credenciales que llevan ese token.
+    pub resolver: &'a dyn Fn(Box<dyn Credenciales>) -> Paso<Quien>,
+}
+
+/// Como esta protegida la clave de firma.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Proteccion {
+    /// Clave FIDO (`-sk`): cada firma pide el gesto (Windows Hello).
+    Fido,
+    /// Con frase de paso, y la frase no esta en `ssh-agent`.
+    Frase,
+    /// Firma sin gesto: sin frase, con la frase cacheada o de un tipo que no
+    /// se conoce. Falla cerrado.
+    SinProteger,
+}
+
+/// La proteccion de una clave por su tipo (`sk-ecdsa-...`), si abre con una
+/// frase cualquiera (`ssh-keygen -y -P <azar>` sale bien: no tiene frase) y
+/// si esta en `ssh-agent` (`ssh-add -L`). La tabla decide; el firmador real
+/// solo recoge los tres datos.
+pub fn proteccion_de(tipo: &str, abre_sin_frase: bool, en_agente: bool) -> Proteccion {
+    match tipo {
+        "sk-ecdsa-sha2-nistp256@openssh.com" | "sk-ssh-ed25519@openssh.com" => Proteccion::Fido,
+        "ssh-ed25519"
+        | "ssh-rsa"
+        | "ecdsa-sha2-nistp256"
+        | "ecdsa-sha2-nistp384"
+        | "ecdsa-sha2-nistp521" => {
+            if abre_sin_frase || en_agente {
+                Proteccion::SinProteger
+            } else {
+                Proteccion::Frase
+            }
+        }
+        _ => Proteccion::SinProteger,
+    }
+}
+
+/// Si hay confirmacion del SO en esta plataforma: solo Windows (decision 3:
+/// macOS y Linux, solo lectura).
+pub fn disponible(es_windows: bool) -> bool {
+    es_windows
+}
+
+/// El `rechazada` de `op` sobre `id` para un veredicto que no es
+/// [`Veredicto::Concedida`] (para esa, `None`).
+fn rechazo(op: &str, id: &str, v: &Veredicto) -> Option<Informe> {
+    let (motivo, mensaje) = match v {
+        Veredicto::Concedida(_) => return None,
+        Veredicto::Denegada => ("confirmacion", Mensaje::nuevo(&txt::CONFIRMACION_DENEGADA)),
+        Veredicto::Error(e) => (
+            "confirmacion",
+            Mensaje::nuevo(&txt::CONFIRMACION_ERROR).con("error", e.as_str()),
+        ),
+        Veredicto::NoDisponible => (
+            "confirmacion-no-disponible",
+            Mensaje::nuevo(&txt::CONFIRMACION_NO_DISPONIBLE),
+        ),
+        Veredicto::ClaveSinProteger => (
+            "clave-sin-proteger",
+            Mensaje::nuevo(&txt::CLAVE_SIN_PROTEGER),
+        ),
+    };
+    Some(
+        Informe::nuevo(op, Resultado::Rechazada)
+            .con("motivo", motivo)
+            .diagnostico(mensaje.con("op", op).con("id", id)),
+    )
+}
+
+/// [`rechazo`] de un veredicto que se sabe que no concede.
+pub(crate) fn rechazo_de(op: &str, id: &str, v: &Veredicto) -> Informe {
+    rechazo(op, id, v).unwrap_or_else(|| Informe::nuevo(op, Resultado::Error))
+}
+
+/// Quien hace `op` por el camino confirmado, en este orden: el gesto para
+/// `d`; solo con [`Veredicto::Concedida`], el token de la persona; las
+/// credenciales con ese token y terminal (ignorando el
+/// `TC2_TOKEN_PERSONA` del entorno); quien es ([`Confirmacion::resolver`]);
+/// y solo pasa la persona ([`identidad::exigir_persona`] con `mensaje`). Se
+/// resuelve en cada llamada: nada se guarda entre acciones.
+pub fn quien_confirmado(
+    op: &str,
+    mensaje: &'static Texto,
+    d: &Desafio,
+    c: &Confirmacion<'_>,
+) -> Paso<Quien> {
+    let v = c.confirmador.confirmar(d);
+    if let Some(i) = rechazo(op, &d.id, &v) {
+        return Err(i);
+    }
+    let quien = c
+        .fuente
+        .token_persona()
+        .and_then(|t| (c.resolver)(Box::new(credenciales_con(t))));
+    identidad::exigir_persona(op, mensaje, quien)
+}
+
+/// Las credenciales del camino confirmado: el token de la persona es `t`
+/// (nunca el `TC2_TOKEN_PERSONA` del entorno), con terminal, y del entorno
+/// solo la lista local de hosts de API (`TC2_API_HOSTS`, TASK-191). Ningun
+/// otro token ni App: aqui solo se resuelve a la persona.
+fn credenciales_con(t: Secreto) -> impl Credenciales {
+    let hosts = crate::plataforma::deteccion::VARIABLE_HOSTS;
+    let leido = std::env::var(hosts).ok();
+    de_entorno_con(
+        move |v| {
+            if v == Rol::Persona.variable() {
+                Some(t.exponer().to_owned())
+            } else if v == hosts {
+                leido.clone()
+            } else {
+                None
+            }
+        },
+        true,
+    )
+}
+
+/// El host de `origin` de `dir` (al que va el token, TASK-191). Sin `origin`
+/// o con una URL que no se entiende, `rechazada motivo=plataforma` de `op`.
+pub fn host_de_origin(g: &Git, dir: &Path, op: &str) -> Paso<String> {
+    git::estado::url_origin(g, dir, op)?
+        .as_deref()
+        .and_then(crate::plataforma::deteccion::partir_url)
+        .map(|(host, _)| host)
+        .ok_or_else(|| {
+            Informe::nuevo(op, Resultado::Rechazada)
+                .con("motivo", "plataforma")
+                .diagnostico(&crate::i18n::catalogo::identidad::SIN_ORIGIN)
+        })
+}
+
+/// El id del blob de git de `texto` (`git hash-object`): la version que
+/// confirma `approve`, que es el `Plan-Blob` que sella. Sin plan, `-`.
+pub fn version_de(texto: Option<&str>) -> String {
+    let Some(t) = texto else {
+        return "-".to_owned();
+    };
+    let mut datos = format!("blob {}\0", t.len()).into_bytes();
+    datos.extend_from_slice(t.as_bytes());
+    let d = ring::digest::digest(&ring::digest::SHA1_FOR_LEGACY_USE_ONLY, &datos);
+    d.as_ref().iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// La version de `approve` de `id`: [`version_de`] de su `plan-final.md` en
+/// la rama de estado leida sin traer nada.
+pub fn version_del_plan(vista: &dyn Estado, id: &str, op: &str) -> Paso<String> {
+    let plan = vista
+        .leer(&crate::plan::plantillas::ruta_plan_final(id))
+        .map_err(|f| f.informe(op))?;
+    Ok(version_de(plan.as_deref()))
+}
+
+/// La version de `finish` de `id`: la punta de su rama en `origin` (o la
+/// local), leida sin traer nada; `-` si no tiene rama o no se encuentra.
+pub fn version_de_la_rama(g: &Git, dir: &Path, vista: &dyn Estado, id: &str) -> String {
+    let Some(rama) = estado::tarea_de(vista, id).ok().and_then(|(t, _)| t.rama) else {
+        return "-".to_owned();
+    };
+    for r in [
+        format!("refs/remotes/origin/{rama}"),
+        format!("refs/heads/{rama}"),
+    ] {
+        if let Ok(s) = g.ejecutar(
+            dir,
+            Subcomando::RevParse,
+            &["--verify", "--quiet", "--end-of-options", &r],
+        ) && s.exito()
+        {
+            return s.stdout.trim().to_owned();
+        }
+    }
+    "-".to_owned()
+}
+
+/// Separa `--confirmar so` de `args`: el resto y si estaba. Otro valor, sin
+/// valor, `--confirmar=...` o repetida: `Err` con el motivo de uso.
+pub fn sacar_confirmar(args: &[String]) -> Result<(Vec<String>, bool), &'static str> {
+    const INVALIDO: &str = "confirmar-invalido";
+    if args.iter().any(|a| a.starts_with(&format!("{OPCION}="))) {
+        return Err(INVALIDO);
+    }
+    let posiciones: Vec<usize> = args
+        .iter()
+        .enumerate()
+        .filter(|(_, a)| *a == OPCION)
+        .map(|(i, _)| i)
+        .collect();
+    match posiciones.as_slice() {
+        [] => Ok((args.to_vec(), false)),
+        [p] if args.get(p + 1).map(String::as_str) == Some(SO) => {
+            let resto = args
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| *i != *p && *i != p + 1)
+                .map(|(_, a)| a.clone())
+                .collect();
+            Ok((resto, true))
+        }
+        _ => Err(INVALIDO),
+    }
+}
+
+/// El `uso` de `op` por [`sacar_confirmar`] (o por pedirla donde no vale).
+pub fn uso(op: &str, motivo: &str) -> Informe {
+    let m = if motivo == "confirmar-solo-tarea" {
+        Mensaje::nuevo(&txt::CONFIRMAR_SOLO_TAREA)
+    } else {
+        Mensaje::nuevo(&txt::CONFIRMAR_INVALIDO).con("op", op)
+    };
+    Informe::nuevo(op, Resultado::Uso)
+        .con("motivo", motivo)
+        .diagnostico(m)
+}
+
+/// `allowed_signers` de la verificacion: la publica `publica` (tipo y
+/// clave, sin comentario) sin ninguna opcion; en particular sin
+/// `no-touch-required`, asi que una firma `-sk` sin el bit de presencia no
+/// verifica.
+pub fn firmantes(publica: &str) -> String {
+    let clave: Vec<&str> = publica.split_whitespace().take(2).collect();
+    format!("tc2 {}\n", clave.join(" "))
+}
+
+/// Carpeta temporal propia que se borra al soltarla.
+struct Temporal(PathBuf);
+
+impl Temporal {
+    fn nueva() -> Option<Self> {
+        let azar = crate::panel::aleatorio_hex(8)?;
+        let d = std::env::temp_dir().join(format!("tc2-confirmacion-{azar}"));
+        // `create_dir` falla si ya existe: nadie ha dejado nada dentro.
+        std::fs::create_dir(&d).ok()?;
+        Some(Self(d))
+    }
+}
+
+impl Drop for Temporal {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// Firma `texto` con `ssh-keygen -Y sign -n <namespace>` (`programa`) y la
+/// clave privada `privada`: la armadura de la firma, o el error. Con una
+/// clave `-sk` esto es lo que pide Windows Hello. Sin entrada estandar.
+pub fn firmar(
+    programa: &Path,
+    privada: &Path,
+    texto: &str,
+    namespace: &str,
+) -> Result<String, String> {
+    let tmp = Temporal::nueva().ok_or("sin-carpeta-temporal")?;
+    let fichero = tmp.0.join("desafio");
+    std::fs::write(&fichero, texto).map_err(|e| e.to_string())?;
+    let mut c = Command::new(programa);
+    c.args(["-Y", "sign", "-n", namespace, "-f"])
+        .arg(privada)
+        .arg(&fichero);
+    match crate::actualizar_cli::ejecutar_con_limite(c, ESPERA_GESTO) {
+        Ok(Some(s)) if s.status.success() => {
+            std::fs::read_to_string(tmp.0.join("desafio.sig")).map_err(|e| e.to_string())
+        }
+        Ok(Some(s)) => Err(String::from_utf8_lossy(&s.stderr).trim().to_owned()),
+        Ok(None) => Err("sin-respuesta".to_owned()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+/// Verifica `firma` de `texto` con la publica `publica` en [`NAMESPACE`]
+/// (`ssh-keygen -Y verify`, el texto por la entrada estandar desde fichero,
+/// tal cual). Buena: [`Veredicto::Concedida`]; si no, [`Veredicto::Denegada`].
+pub fn veredicto_de_firma(programa: &Path, publica: &str, texto: &str, firma: &str) -> Veredicto {
+    let Some(tmp) = Temporal::nueva() else {
+        return Veredicto::Error("sin-carpeta-temporal".to_owned());
+    };
+    let (datos, sig, permitidos) = (
+        tmp.0.join("desafio"),
+        tmp.0.join("desafio.sig"),
+        tmp.0.join("firmantes"),
+    );
+    let escrito = std::fs::write(&datos, texto)
+        .and_then(|()| std::fs::write(&sig, firma))
+        .and_then(|()| std::fs::write(&permitidos, firmantes(publica)));
+    if let Err(e) = escrito {
+        return Veredicto::Error(e.to_string());
+    }
+    let Ok(entrada) = std::fs::File::open(&datos) else {
+        return Veredicto::Error("desafio-ilegible".to_owned());
+    };
+    let s = Command::new(programa)
+        .args(["-Y", "verify", "-I", "tc2", "-n", NAMESPACE, "-f"])
+        .arg(&permitidos)
+        .arg("-s")
+        .arg(&sig)
+        .stdin(Stdio::from(entrada))
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .output();
+    match s {
+        Ok(s) if s.status.success() => Veredicto::Concedida(Firma(firma.to_owned())),
+        Ok(_) => Veredicto::Denegada,
+        Err(e) => Veredicto::Error(e.to_string()),
+    }
+}
+
+/// El confirmador real: firma el desafio con la clave de `user.signingkey`
+/// por el `ssh-keygen` del sistema, tras comprobar que la clave esta
+/// protegida, y verifica la firma. Fuera de Windows,
+/// [`Veredicto::NoDisponible`] sin lanzar nada.
+#[derive(Debug, Clone)]
+pub struct FirmaSsh {
+    /// `ssh-keygen` que firma y verifica.
+    pub programa: PathBuf,
+    /// Clave privada de firma (`None` si no hay `user.signingkey` que sea
+    /// una ruta).
+    pub privada: Option<PathBuf>,
+    /// Si corre en Windows.
+    pub es_windows: bool,
+}
+
+impl FirmaSsh {
+    /// El de la maquina: [`SSH_KEYGEN_SISTEMA`] y la clave de
+    /// `user.signingkey` de `dir` (la `.pub` o la privada, con `~/`).
+    pub fn del_sistema(g: &Git, dir: &Path) -> Self {
+        let clave = g
+            .ejecutar(dir, Subcomando::Config, &["--get", "user.signingkey"])
+            .ok()
+            .filter(git::SalidaGit::exito)
+            .map(|s| s.stdout.trim().to_owned())
+            .filter(|k| !k.is_empty() && !k.starts_with("key::"));
+        Self {
+            programa: PathBuf::from(SSH_KEYGEN_SISTEMA),
+            privada: clave.map(|k| privada_de(&k)),
+            es_windows: cfg!(windows),
+        }
+    }
+
+    /// La proteccion de su clave; `None` si no se puede saber (sin clave,
+    /// sin su `.pub` o sin `ssh-keygen`).
+    pub fn proteccion(&self) -> Option<Proteccion> {
+        let privada = self.privada.as_deref()?;
+        let publica = publica_de(privada)?;
+        let tipo = publica.split_whitespace().next().unwrap_or_default();
+        if proteccion_de(tipo, false, false) == Proteccion::Fido {
+            return Some(Proteccion::Fido);
+        }
+        let abre = abre_sin_frase(&self.programa, privada)?;
+        let agente = en_agente(&self.programa, &publica);
+        Some(proteccion_de(tipo, abre, agente))
+    }
+}
+
+/// La privada de `user.signingkey` (`~/` por la carpeta de la persona; la
+/// `.pub` por la privada de al lado).
+fn privada_de(clave: &str) -> PathBuf {
+    let ruta = match clave.strip_prefix("~/") {
+        Some(resto) => std::env::var_os("USERPROFILE")
+            .or_else(|| std::env::var_os("HOME"))
+            .map_or_else(|| PathBuf::from(clave), |h| PathBuf::from(h).join(resto)),
+        None => PathBuf::from(clave),
+    };
+    match ruta.to_str().and_then(|r| r.strip_suffix(".pub")) {
+        Some(sin) => PathBuf::from(sin),
+        None => ruta,
+    }
+}
+
+/// El texto de la `.pub` de `privada`.
+fn publica_de(privada: &Path) -> Option<String> {
+    let mut p = privada.as_os_str().to_owned();
+    p.push(".pub");
+    std::fs::read_to_string(PathBuf::from(p))
+        .ok()
+        .filter(|t| !t.trim().is_empty())
+}
+
+/// Si `privada` abre con una frase al azar (`ssh-keygen -y -P`): entonces
+/// no tiene frase. `None` si no se pudo lanzar.
+fn abre_sin_frase(programa: &Path, privada: &Path) -> Option<bool> {
+    let azar = crate::panel::aleatorio_hex(16)?;
+    let mut c = Command::new(programa);
+    c.args(["-y", "-P", &azar, "-f"]).arg(privada);
+    match crate::actualizar_cli::ejecutar_con_limite(c, ESPERA_CORTA) {
+        Ok(Some(s)) => Some(s.status.success()),
+        _ => None,
+    }
+}
+
+/// Si la clave `publica` esta en `ssh-agent` (`ssh-add -L` de al lado de
+/// `programa`). Sin agente o sin `ssh-add`, no.
+fn en_agente(programa: &Path, publica: &str) -> bool {
+    let nombre = if cfg!(windows) {
+        "ssh-add.exe"
+    } else {
+        "ssh-add"
+    };
+    let mut c = Command::new(programa.with_file_name(nombre));
+    c.arg("-L");
+    let cuerpo = publica.split_whitespace().nth(1).unwrap_or_default();
+    match crate::actualizar_cli::ejecutar_con_limite(c, ESPERA_CORTA) {
+        Ok(Some(s)) if s.status.success() => {
+            !cuerpo.is_empty() && String::from_utf8_lossy(&s.stdout).contains(cuerpo)
+        }
+        _ => false,
+    }
+}
+
+impl Confirmador for FirmaSsh {
+    fn confirmar(&self, d: &Desafio) -> Veredicto {
+        if !disponible(self.es_windows) {
+            return Veredicto::NoDisponible;
+        }
+        match self.proteccion() {
+            Some(Proteccion::Fido | Proteccion::Frase) => {}
+            Some(Proteccion::SinProteger) => return Veredicto::ClaveSinProteger,
+            None => return Veredicto::Error("sin-clave-de-firma".to_owned()),
+        }
+        let (Some(privada), Some(publica)) = (
+            self.privada.as_deref(),
+            self.privada.as_deref().and_then(publica_de),
+        ) else {
+            return Veredicto::Error("sin-clave-de-firma".to_owned());
+        };
+        let texto = d.texto();
+        match firmar(&self.programa, privada, &texto, NAMESPACE) {
+            Ok(firma) => veredicto_de_firma(&self.programa, &publica, &texto, &firma),
+            Err(_) => Veredicto::Denegada,
+        }
+    }
+}
+
+/// La fuente real: `gh auth token --hostname <host de origin>` (TASK-191: el
+/// token solo va al host de `origin`, [`host_de_origin`] de `dir`) con
+/// `GH_TOKEN` y `GITHUB_TOKEN` quitados, la salida capturada y nunca a disco
+/// ni a log. No honra `TC2_GH` (seria una via de escape para el agente; F1-8
+/// adenda TASK-247, via D).
+#[derive(Debug, Clone, Copy)]
+pub struct GhAuthToken<'a> {
+    /// Puerto Git del repo.
+    pub git: &'a Git,
+    /// Carpeta del repo.
+    pub dir: &'a Path,
+}
+
+impl FuenteToken for GhAuthToken<'_> {
+    fn token_persona(&self) -> Result<Secreto, Informe> {
+        let host = host_de_origin(self.git, self.dir, identidad::NOMBRE)?;
+        let host = host.as_str();
+        let mut c = Command::new("gh");
+        c.args(["auth", "token", "--hostname", host]);
+        for v in [
+            "GH_TOKEN",
+            "GITHUB_TOKEN",
+            "GH_ENTERPRISE_TOKEN",
+            "GITHUB_ENTERPRISE_TOKEN",
+        ] {
+            c.env_remove(v);
+        }
+        let fallo = |e: String| {
+            Informe::nuevo(identidad::NOMBRE, Resultado::Rechazada)
+                .con("motivo", "sin-token-gh")
+                .diagnostico(
+                    Mensaje::nuevo(&txt::SIN_TOKEN_GH)
+                        .con("host", host)
+                        .con("error", e),
+                )
+        };
+        match crate::actualizar_cli::ejecutar_con_limite(c, ESPERA_CORTA) {
+            Ok(Some(s)) if s.status.success() => {
+                let t = String::from_utf8_lossy(&s.stdout).trim().to_owned();
+                if t.is_empty() {
+                    Err(fallo("vacio".to_owned()))
+                } else {
+                    Ok(Secreto::nuevo(t))
+                }
+            }
+            Ok(Some(s)) => Err(fallo(format!("codigo-{}", s.status.code().unwrap_or(-1)))),
+            Ok(None) => Err(fallo("sin-respuesta".to_owned())),
+            Err(e) => Err(fallo(e.to_string())),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// T3.1 (C3): la proteccion de la clave falla cerrado. Las dos `-sk` son
+    /// FIDO; una con frase fuera del agente, `Frase`; sin frase, con la
+    /// frase en el agente o de un tipo desconocido, `SinProteger`.
+    #[test]
+    fn la_proteccion_de_la_clave_falla_cerrado() {
+        for tipo in [
+            "sk-ecdsa-sha2-nistp256@openssh.com",
+            "sk-ssh-ed25519@openssh.com",
+        ] {
+            for (abre, agente) in [(false, false), (true, false), (false, true), (true, true)] {
+                assert_eq!(
+                    proteccion_de(tipo, abre, agente),
+                    Proteccion::Fido,
+                    "{tipo}"
+                );
+            }
+        }
+        assert_eq!(
+            proteccion_de("ssh-ed25519", true, false),
+            Proteccion::SinProteger
+        );
+        assert_eq!(
+            proteccion_de("ssh-ed25519", false, true),
+            Proteccion::SinProteger
+        );
+        assert_eq!(
+            proteccion_de("ssh-ed25519", false, false),
+            Proteccion::Frase
+        );
+        assert_eq!(proteccion_de("ssh-rsa", false, false), Proteccion::Frase);
+        for raro in ["", "ssh-dss", "sk-otra@openssh.com", "x509v3-ssh-rsa"] {
+            assert_eq!(
+                proteccion_de(raro, false, false),
+                Proteccion::SinProteger,
+                "{raro}"
+            );
+        }
+    }
+
+    /// T3.3 (i) (C3, decision 3): sin Windows no hay confirmacion, y el
+    /// firmador real lo dice sin lanzar nada (aqui `programa` no existe).
+    #[test]
+    fn sin_windows_no_hay_confirmacion() {
+        assert!(!disponible(false));
+        assert!(disponible(true));
+        let f = FirmaSsh {
+            programa: PathBuf::from("no-existe-ssh-keygen"),
+            privada: None,
+            es_windows: false,
+        };
+        let d = Desafio::nuevo("approve", "TASK-001", "-").unwrap_or_else(|i| {
+            unreachable!("{}", i.linea());
+        });
+        assert_eq!(f.confirmar(&d), Veredicto::NoDisponible);
+        let i = rechazo_de("approve", "TASK-001", &Veredicto::NoDisponible);
+        assert_eq!(
+            i.linea(),
+            "approve rechazada motivo=confirmacion-no-disponible"
+        );
+    }
+
+    /// `--confirmar so` se separa del resto; otro valor, repetida o con `=`,
+    /// `uso`.
+    #[test]
+    fn sacar_confirmar_solo_admite_so() {
+        let v = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        assert_eq!(
+            sacar_confirmar(&v(&["TASK-001", "--confirmar", "so"])),
+            Ok((v(&["TASK-001"]), true))
+        );
+        assert_eq!(
+            sacar_confirmar(&v(&["TASK-001"])),
+            Ok((v(&["TASK-001"]), false))
+        );
+        for malo in [
+            &["TASK-001", "--confirmar"][..],
+            &["TASK-001", "--confirmar", "si"],
+            &["TASK-001", "--confirmar=so"],
+            &["--confirmar", "so", "TASK-001", "--confirmar", "so"],
+        ] {
+            assert_eq!(
+                sacar_confirmar(&v(malo)),
+                Err("confirmar-invalido"),
+                "{malo:?}"
+            );
+        }
+    }
+
+    /// La version de `approve` es el id del blob de git (el `Plan-Blob`):
+    /// el de `git hash-object` de un texto conocido.
+    #[test]
+    fn version_de_es_el_blob_de_git() {
+        // `printf 'hello\n' | git hash-object --stdin`
+        assert_eq!(
+            version_de(Some("hello\n")),
+            "ce013625030ba8dba906f756967f9e9ca394464a"
+        );
+        assert_eq!(version_de(None), "-");
+        assert_eq!(
+            version_de(Some("")),
+            "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        );
+    }
+}
