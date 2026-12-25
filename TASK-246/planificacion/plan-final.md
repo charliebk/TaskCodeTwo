@@ -131,6 +131,8 @@ Checkpoint humano obligatorio: el plan no vale hasta `tc2 approve` por Carlos.
 
 ## Troceo
 
+**Decision (agente, con lo recomendado para Carlos; revisable al aprobar): no se trocea.** Motivo: la TASK-246 ya es la parte c del troceo de la TASK-223; las cuatro partes de abajo dependen en cadena (b usa el lote de a, c expone b, d documenta a-c) y ninguna aporta valor sola; trocear multiplica por cuatro el coste fijo de cada ciclo (verificacion completa de unos 48 min, revision independiente y cierre por el vigilante) y Carlos pidio ciclos cortos sin tareas eternas. Las partes se usan como orden de commits dentro de la misma rama.
+
 La duración (170 min) pasa de 60, así que se trocea en cuatro partes. Cada una se puede probar por separado y deja develop en verde.
 
 ### Parte a: lote en el hijo (CLI) con un desafío y cerrojo de confirmación
