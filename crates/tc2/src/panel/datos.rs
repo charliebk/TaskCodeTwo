@@ -29,8 +29,12 @@ use crate::tarea::{DESCARTADA, ESTADOS, TERMINADA};
 /// Version del contrato.
 pub const VERSION: u8 = 1;
 
-/// Modo del servidor: F11-2 solo da el de lectura.
+/// Modo del servidor de solo lectura (F11-2).
 pub const MODO_LECTURA: &str = "lectura";
+
+/// Modo del servidor que admite el lote de `approve` por POST
+/// (`tc2 panel --trabajo`, TASK-246).
+pub const MODO_TRABAJO: &str = "trabajo";
 
 /// Formato del proyecto, como lo dice `proyecto.formato`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,6 +74,10 @@ pub struct Entrada<'a> {
     pub cierres: &'a BTreeMap<String, String>,
     /// ID → puerta de la persona en la que espera (`auto::puerta_de`).
     pub puertas: &'a BTreeMap<String, crate::carril::Fase>,
+    /// ID → version del plan de las que esperan `approve`
+    /// ([`crate::presencia::version_del_plan`], la misma que confirma el
+    /// lote; TASK-246).
+    pub versiones: &'a BTreeMap<String, String>,
     /// Personas de la base, para los asignados heredados.
     pub personas: &'a Personas,
     /// Clave `tarifas` de la configuracion (`Config::tarifas`): sustituye,
@@ -125,6 +133,10 @@ pub struct Pendiente {
     pub puerta: &'static str,
     /// Instante de su ultima transicion (UTC), desde cuando espera.
     pub desde: Option<String>,
+    /// En `approve`, la version del plan que se ve (el `Plan-Blob` que se
+    /// sellaria); la manda el lote como version vista (TASK-246). `null` en
+    /// `merge-pr`. Campo aditivo del contrato v1.
+    pub version: Option<String>,
 }
 
 /// `proyecto`.
@@ -512,6 +524,7 @@ pub fn componer(e: &Entrada<'_>) -> Panel {
                 titulo: t.titulo.clone(),
                 puerta: f.nombre(),
                 desde: t.ultima_transicion.clone(),
+                version: e.versiones.get(&t.id).cloned(),
             })
         })
         .collect();

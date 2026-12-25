@@ -371,6 +371,23 @@ fn pendiente_de_ti_lista_exactamente_las_puertas_approve_y_merge_pr() {
     assert_eq!(primera["desde"], tc2::fecha::instante(DESDE_010));
     // Sin transiciones, `desde` es null.
     assert!(p["pendiente_de_ti"][1]["desde"].is_null());
+    // TASK-246: campo aditivo `version`, la version del plan que confirmaria
+    // el lote (el blob de `plan-final.md`); `null` en `merge-pr`.
+    let claves: BTreeSet<&str> = primera
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        claves,
+        BTreeSet::from(["id", "titulo", "puerta", "desde", "version"])
+    );
+    assert_eq!(
+        primera["version"],
+        tc2::presencia::version_de(Some("# Plan redactado\n"))
+    );
+    assert!(p["pendiente_de_ti"][1]["version"].is_null());
 }
 
 /// Sin tareas en puerta (el escenario de siempre), la bandeja sale vacia,

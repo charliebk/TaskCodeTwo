@@ -12,6 +12,7 @@ pub mod accion;
 pub mod datos;
 mod navegador;
 pub mod servidor;
+pub mod trabajo;
 mod vivo;
 pub mod web;
 
@@ -79,7 +80,8 @@ pub fn panel_de(g: &Git, dir: &Path, ahora: u64) -> Result<Panel, Informe> {
     if personas_ilegibles {
         avisos.push(Aviso::nuevo("personas_ilegibles", Vec::new()));
     }
-    let puertas = puertas_de(g, &a, &s, &mut avisos);
+    let mut versiones = BTreeMap::new();
+    let puertas = puertas_de(g, &a, &s, &mut avisos, &mut versiones);
     let (formato, rama_estado, develop) = match a.origen {
         Origen::Rama20 => (
             Formato::V20,
@@ -98,6 +100,7 @@ pub fn panel_de(g: &Git, dir: &Path, ahora: u64) -> Result<Panel, Informe> {
         filas: &filas,
         cierres: &cierres,
         puertas: &puertas,
+        versiones: &versiones,
         personas: &personas,
         tarifas: &config.tarifas,
         avisos,
@@ -107,12 +110,15 @@ pub fn panel_de(g: &Git, dir: &Path, ahora: u64) -> Result<Panel, Informe> {
 /// Las tareas que esperan a la persona y la puerta (`approve` o `merge-pr`),
 /// leidas del estado local sin red: lo que clasifica es
 /// [`crate::auto::puerta_de`], el de `tc2 auto`. Una tarea que no se lee
-/// (formato 1, ilegible) o sin rama local no se cuenta.
+/// (formato 1, ilegible) o sin rama local no se cuenta. De las que esperan
+/// `approve`, en `versiones` la version de su plan
+/// ([`crate::presencia::version_del_plan`], TASK-246).
 fn puertas_de(
     g: &Git,
     a: &fuente::Abierto<'_>,
     s: &situacion::Situacion,
     avisos: &mut Vec<Aviso>,
+    versiones: &mut BTreeMap<String, String>,
 ) -> BTreeMap<String, Fase> {
     let mut puertas = BTreeMap::new();
     if a.origen != Origen::Rama20 {
@@ -157,6 +163,11 @@ fn puertas_de(
                 .and_then(|sha| guardar::informe_del_commit(estado, id, &sha).ok().flatten())
                 .is_some_and(|(_, i)| i.veredicto == Dictamen::Verde);
         if let Some(puerta) = puerta_de(&obs, revision_verde) {
+            if matches!(puerta, Fase::Approve)
+                && let Ok(v) = crate::presencia::version_del_plan(estado, id, NOMBRE)
+            {
+                versiones.insert(id.to_owned(), v);
+            }
             puertas.insert(id.to_owned(), puerta);
         }
     }

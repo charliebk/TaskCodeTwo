@@ -44,8 +44,8 @@ crate::i18n::textos! {
         en: "finish --confirmar so is only allowed with modo_revision: local; with gates (ci) finish waits for CI and merges into develop, and that is run from the person's terminal",
     }
     ACCION_ID_INVALIDO {
-        es: "la accion del panel necesita un ID de tarea (TASK-NNN) y nada mas",
-        en: "the panel action needs a task ID (TASK-NNN) and nothing else",
+        es: "la accion del panel necesita IDs de tarea (TASK-NNN) validos y sin repetir, y finish uno solo",
+        en: "the panel action needs valid task IDs (TASK-NNN) without repeats, and finish only one",
     }
     ACCION_NO_SE_LANZA {
         es: "no se pudo lanzar tc2 {orden} {id}: {error}",
