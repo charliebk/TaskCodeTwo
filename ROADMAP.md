@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-245 (en diseño), TASK-256 (en curso)
+- **En marcha:** TASK-245 (en diseño), TASK-256 (en revisión)
 - **Listas para empezar:** TASK-213
 - **Hitos sin título:** H0
 
@@ -51,11 +51,12 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
 | TASK-245 | F11-9b Confirmacion personal y accion de una tarea desde el panel | — | H11 | TASK-244 |
-| TASK-256 | Fricciones del ciclo halladas en las TASK-236 a 238 | @charliebk | H0 | — |
 
 ## En revisión
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-256 | Fricciones del ciclo halladas en las TASK-236 a 238 | @charliebk | H0 | — |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -161,7 +162,7 @@ flowchart TD
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 267 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
-| 288 | TASK-256 | Fricciones del ciclo halladas en las TASK-236 a 238 | — | en curso | @charliebk |
+| 288 | TASK-256 | Fricciones del ciclo halladas en las TASK-236 a 238 | — | en revisión | @charliebk |
 
 ```mermaid
 flowchart TD
