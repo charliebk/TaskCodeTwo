@@ -1010,5 +1010,6 @@ vieja (`id_ed25519`, sin frase) siguen en la rama de estado. Para que A4
 quede contenida, la vieja tiene que dejar de ser clave de firma en GitHub
 (paso 7 de la parada 1 de TASK-245); antes se anota un `approve` viejo y,
 tras retirarla, se comprueba que sigue `verified: true` (no verificado que
-GitHub lo conserve). **A 2026-12-25 la vieja sigue dada de alta**: pendiente
-de Carlos.
+GitHub lo conserve). **Hecho el 2026-12-25**: Carlos retiró la vieja y en
+GitHub solo queda la `ecdsa-sk` con Hello; el `approve` viejo `bb4035a7`
+sigue `verified: true, reason: valid` tras retirarla.
