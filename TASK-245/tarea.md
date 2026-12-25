@@ -46,7 +46,29 @@ Parte b de la TASK-223 (plan en tareas/TASK-223/planificacion/plan-final.md, Tro
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado `tc2 approve|finish TASK-NNN --confirmar so` (`crates/tc2/src/presencia.rs`, `panel/accion.rs`): antes de leer ningun token, una firma `ssh-keygen -Y sign` con la clave FIDO de `user.signingkey` (ecdsa-sk con Windows Hello) sobre un desafio con la version del plan (Plan-Blob) o la punta de la rama; solo con el gesto concedido se resuelve la identidad (token de `gh`, rol persona) y se escribe. Solo se admiten claves FIDO (`clave-sin-proteger` para claves sin frase, con frase o en ssh-agent); ssh-keygen se lanza con el entorno vaciado y una lista blanca (sin `SSH_ASKPASS`, `SSH_SK_HELPER` ni `SSH_PKCS11_HELPER`); los hijos de git no reciben `TC2_TOKEN_*`; `finish --confirmar so` solo en `modo_revision: local`. Adendas en los ADR F11-1, F1-6 y F1-8.
+
+Criterios:
+- Sin confirmacion concedida no hay commit: tests de `presencia` y `tests/presencia.rs` (cancelada, error, clave sin proteger, version cambiada) y el test de binario `confirmar_so_por_el_binario_va_al_camino_confirmado`. Cumplido.
+- Con identidad de agente se rechaza aunque se conceda: tests de `aprobar` y `terminar` con `motivo=identidad rol=persona`. Cumplido.
+- La confirmacion la emite el SO y el agente no puede producirla: adenda TASK-245 del ADR F11-1; prueba manual abajo. Cumplido con el riesgo aceptado de la cara.
+
+Fase 0 (2026-12-25, con Carlos): clave `id_ecdsa_sk_firma` (sk-ecdsa-sha2-nistp256, huella SHA256:1ZLr8rleZWfoCEq7XDUgHJR8yLVX3upPeAB5g8HwCxU) creada con Windows Hello, dada de alta en GitHub como signing key; commit de prueba 5a6d13a3 `verified: true, valid`. Retirada la signing key vieja ed25519 y reautorizado `gh` sin `admin:ssh_signing_key`.
+
+Prueba manual (parada 2, 2026-12-25, repo charliebk/taskcodetwo-e2e-github, binario de la rama en 76bf28e2, lanzado por el agente sin terminal):
+- `user.signingkey` local a la clave vieja ed25519 sin frase: `approve rechazada motivo=clave-sin-proteger` en 0 s, sin dialogo, rama de estado sin cambios (d6ff1757 antes y despues).
+- TASK-926, 927, 928 y 929: `approve ok` en 18-20 s, commits firmados con la clave Hello; f92f1828 comprobado en GitHub `verified: true, reason: valid`.
+- Intento del agente de contestar el dialogo (TASK-929): UI Automation no ve ningun elemento del proceso CredentialUIBroker (0 elementos) y `SendKeys {ENTER}` no tiene ventana a la que llegar. El agente no produce el gesto.
+- Hallazgo de la prueba: el equipo tiene Windows Hello Face (sensor activo en el registro Biometrics/Operational). Con Carlos delante de la camara, el dialogo se acepta solo en 1-2 s sin pulsar nada (TASK-929: Carlos no toco nada). El gesto garantiza presencia, no intencion. Carlos decide no quitar el reconocimiento facial: riesgo aceptado; seguimiento en tarea aparte (adenda del ADR F11-1 y aviso de `tc2 doctor`).
+- No hechas: cancelar el dialogo y PIN erroneo (con la cara se acepta antes de poder cancelar; el camino de cancelacion lo cubren los tests de `presencia`), caducidad del dialogo, y `finish --confirmar so` (el repo E2E revisa por CI; queda para el primer cierre real en `local` con el binario nuevo).
+
+Revision (modo local, 3 rondas; la 3 como ronda extra autorizada por Carlos):
+- Ronda 1 (794cc641): H1 IMPORTANTE `SSH_ASKPASS` heredado con clave con frase daba Concedida sin gesto; H2 IMPORTANTE despacho de `lib.rs` sin test; H3 MENOR mutante tty en `lib.rs`; H4 MENOR `gh` se busca por PATH.
+- Ronda 2 (535b0765): H1 y H2 cerrados. H5 IMPORTANTE `SSH_SK_HELPER` heredado (reproducido); H6 MENOR `firmar` sin test de `orden_ssh`.
+- Ronda 3 (76bf28e2): H5 y H6 cerrados (entorno vaciado con lista blanca; 4 mutantes muertos). Nuevo M-R3-1 MENOR: el comentario promete que con `-sk` cada firma pide el gesto aunque responda el agente de la tuberia `openssh-ssh-agent`; servicio parado, otro proceso podria ocuparla; sin reproducir. Veredicto verde.
+- No corregidos (MENOR, seguimiento): H3, H4 y M-R3-1.
+
+Divergencias con el plan: la guia no se toco por su tope de 100 lineas; las pruebas manuales de cancelar, PIN, caducidad y finish no se hicieron (motivo arriba).
 
 ## Autorrevision
 
