@@ -28,8 +28,8 @@ crate::i18n::textos! {
         en: "--confirmar only takes the value so, once: {op} TASK-NNN --confirmar so",
     }
     CONFIRMAR_SOLO_TAREA {
-        es: "--confirmar so solo vale con approve TASK-NNN (sin --hito ni --pedir-cambios)",
-        en: "--confirmar so only works with approve TASK-NNN (without --hito or --pedir-cambios)",
+        es: "--confirmar so solo vale con approve TASK-NNN o un lote de IDs (sin --hito ni --pedir-cambios)",
+        en: "--confirmar so only works with approve TASK-NNN or a batch of IDs (without --hito or --pedir-cambios)",
     }
     VERSION_CAMBIADA {
         es: "el plan de {id} cambio entre la confirmacion y el sello: se confirmo {confirmada} y ahora es {actual}; vuelve a lanzar approve para confirmar el plan de ahora",

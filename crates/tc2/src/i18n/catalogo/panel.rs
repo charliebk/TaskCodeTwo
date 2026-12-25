@@ -6,8 +6,8 @@ crate::i18n::textos! {
         en: "usage: panel [--json] [--puerto N] [--sin-navegador] [--trabajo]",
     }
     QUE_PANEL {
-        es: "Sin --json arranca el panel local en 127.0.0.1 (pagina con Dashboard y Planificacion; --puerto fija el puerto y --sin-navegador no lo abre); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). De solo lectura.",
-        en: "Without --json it starts the local panel on 127.0.0.1 (a page with Dashboard and Planning; --puerto sets the port and --sin-navegador does not open the browser); with --json it gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates). Read-only.",
+        es: "Sin --json arranca el panel local en 127.0.0.1 (pagina con Dashboard y Planificacion; --puerto fija el puerto y --sin-navegador no lo abre; --trabajo admite ademas el lote de approve por POST con Origin propio, sin escribir panel.json); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). Sin --trabajo, de solo lectura.",
+        en: "Without --json it starts the local panel on 127.0.0.1 (a page with Dashboard and Planning; --puerto sets the port and --sin-navegador does not open the browser; --trabajo also accepts the approve batch by POST with its own Origin, without writing panel.json); with --json it gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates). Without --trabajo, read-only.",
     }
     URL_PANEL {
         es: "panel en {url} (Ctrl+C para salir)",
