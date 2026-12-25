@@ -1,0 +1,76 @@
+{
+  "version": 3,
+  "tarea": "TASK-256",
+  "pr": 39,
+  "sha": "100c593c9fae4f472946d90eb7ca60d82470616e",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 3,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 3 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 3 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 3 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/toma/operacion.rs",
+        "linea": 124,
+        "descripcion": "Ningun test fija que start decida el candado con la configuracion de la base: con con_config convertido en no-op (siempre el suelo) todos los tests siguen en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        self.config = config;",
+          "mutacion": "        let _ = config;",
+          "test": "en_diseno_sin_plan_aprobado_no_se_empieza / start_sin_plan_aprobado_se_rechaza_sin_cambiar_nada (falta un caso con politica_carriles.fix.plan_aprobado: true en la base)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/mod.rs",
+        "linea": 137,
+        "descripcion": "La regla replanificada del panel (puerta approve para una fix replanificada) no la fija ningun test: anulada, lib y tests/panel.rs siguen en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        ) || replanificada(&cuerpo);",
+          "mutacion": "        ) || (false && replanificada(&cuerpo));",
+          "test": "tests/panel.rs (falta un caso de fix replanificada sin aprobar que muestre la puerta approve)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/plan/mod.rs",
+        "linea": 84,
+        "descripcion": "El comentario dice que los avisos de plan guardar van a stderr, pero con_avisos los escribe en stdout tras la linea de contrato y deja stderr vacio (lo exige el propio test).",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tc2 plan guardar TASK-001 plan-final.md <plan sin ## Reutilizacion (Regla 4D)>, sin --json",
+          "esperado": "texto del aviso en stderr, como dice el comentario",
+          "obtenido": "texto del aviso en stdout tras la linea de contrato y stderr vacio (comun::avisos_persona en plan_guardar_avisa_de_la_reutilizacion_y_de_workflows)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
