@@ -51,6 +51,7 @@ Parte c de la TASK-223 (plan en tareas/TASK-223/planificacion/plan-final.md, Tro
 ## Autorrevision
 
 - 4D — cc6ecf9f: helper buscado (Desafio y quien_confirmado, version_del_plan, paso_aprobar_version, Cerrojo::tomar extendido con tomar_en, MAX_LOTE frente a MAX_HITO, accion::ejecutar, leer_peticion/responder/origin_valido extendidos, con_quien/guardar_plan/preparar_hito extendidos), usos buscados (Desafio::nuevo en plan, terminar y tests; transicion y de_una_tarea en lib.rs; PLAZO y accion::ejecutar; include_str de panel sustituido por read_dir), criterios citados (C1 POST sin Origin 403 y rama sin cambios; C2 un desafio, N commits y parada con informe por tarea; C3 plan cambiado rechazado antes del gesto y al sellar), 9 tests mutados
+- 4D ronda 2 — 2d14bb3c: helper buscado (Bloqueado/terminado/id_de de trabajo::tests, post/contexto de servidor::tests extendido con post_de, Varias de accion::tests, pedir/pedir_con de panel_servidor, tomar_confirmacion reutilizado en terminar.rs, lote_confirmado/blob_de de aprobar.rs), usos buscados (motivos sin-respuesta/sin-linea solo los produce accion::ejecutar; los tres topes MAX_LOTE en accion, post_trabajo y validar_lote; tomar_confirmacion en approve y finish), criterios citados (C1 defensa del POST 413/400/415; C2 tope, no-pendiente, un escritor e informe por tarea con desconocido; plan paso 7 y decisiones 5, 7, 10 y 11 de la adenda), 9 tests mutados
 
 ## Transiciones
 
