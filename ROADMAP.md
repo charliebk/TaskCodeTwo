@@ -164,7 +164,7 @@ flowchart TD
 
 ## H0
 
-107 de 111 terminadas.
+107 de 112 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -172,6 +172,7 @@ flowchart TD
 | 296 | TASK-264 | Panel: tres familias de pestanas Informacion, Trabajo y Accion | TASK-263 | espera a TASK-263 | — |
 | 297 | TASK-265 | Confirmar so en todas las ordenes de persona | TASK-264, TASK-258, TASK-259 | espera a TASK-264, TASK-258, TASK-259 | — |
 | 298 | TASK-266 | Cerrojo de confirmacion por usuario | — | lista para empezar | — |
+| 299 | TASK-267 | Decisiones estructuradas del plan (decisiones.yml y respuestas.yml) | TASK-265, TASK-261 | espera a TASK-265, TASK-261 | — |
 
 ```mermaid
 flowchart TD
@@ -179,15 +180,19 @@ flowchart TD
   T264["TASK-264 · Panel: tres familias de pestanas Informacion, Trabajo y Accion"]:::espera
   T265["TASK-265 · Confirmar so en todas las ordenes de persona"]:::espera
   T266["TASK-266 · Cerrojo de confirmacion por usuario"]:::lista
+  T267["TASK-267 · Decisiones estructuradas del plan (decisiones.yml y respuestas.yml)"]:::espera
   T092["TASK-092"]:::borde
   T258["TASK-258"]:::borde
   T259["TASK-259"]:::borde
+  T261["TASK-261"]:::borde
   T263["TASK-263"]:::borde
   T092 --> T222
   T263 --> T264
   T264 --> T265
   T258 --> T265
   T259 --> T265
+  T265 --> T267
+  T261 --> T267
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
