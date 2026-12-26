@@ -6,15 +6,15 @@ tipo: "feature"
 sprint: 11
 etiquetas: ["panel"]
 complejidad: null
-carril: null
-estado: "planificada"
+carril: "funcionalidad"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "feature/task-263-adr-el-panel-como-puesto-de-trabajo"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M04", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:palabra:identidad", "puertas-seguridad:palabra:seguridad"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
+  implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], senales: ["puertas-seguridad:palabra:identidad", "puertas-seguridad:palabra:seguridad"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
   calculada: "2026-12-26T01:48:53Z"
@@ -52,3 +52,4 @@ Decision de Carlos 2026-12-26: todo se hace desde el dashboard, nada en el termi
 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
+| 2026-12-26T03:18:43Z | plan | automatico | agente | 0.1.0-rc.1 |

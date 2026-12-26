@@ -42,13 +42,15 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-213 (en revisión)
-- **Listas para empezar:** TASK-257, TASK-258, TASK-259, TASK-261, TASK-262, TASK-263
+- **En marcha:** TASK-213 (en revisión), TASK-263 (en diseño)
+- **Listas para empezar:** TASK-257, TASK-258, TASK-259, TASK-261, TASK-262
 - **Hitos sin título:** H0
 
 ## En curso
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-263 | ADR: el panel como puesto de trabajo unico de la persona | — | H11 | — |
 
 ## En revisión
 
@@ -118,7 +120,7 @@ flowchart TD
 | 172 | TASK-260 | Rechazar lotes de mas de una tarea con Windows Hello facial | TASK-246, TASK-257 | espera a TASK-257 | — |
 | 173 | TASK-261 | Orden de tc2 para reescribir criterios de una tarea con permiso de la persona | — | lista para empezar | — |
 | 174 | TASK-262 | Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19 | — | lista para empezar | — |
-| 175 | TASK-263 | ADR: el panel como puesto de trabajo unico de la persona | — | lista para empezar | — |
+| 175 | TASK-263 | ADR: el panel como puesto de trabajo unico de la persona | — | en diseño | — |
 | 186 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-122, TASK-213, TASK-241 | espera a TASK-213 | — |
 | 187 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
 | 188 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 | — |
@@ -133,7 +135,7 @@ flowchart TD
   T260["TASK-260 · Rechazar lotes de mas de una tarea con Windows Hello facial"]:::espera
   T261["TASK-261 · Orden de tc2 para reescribir criterios de una tarea con permiso de la persona"]:::lista
   T262["TASK-262 · Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19"]:::lista
-  T263["TASK-263 · ADR: el panel como puesto de trabajo unico de la persona"]:::lista
+  T263["TASK-263 · ADR: el panel como puesto de trabajo unico de la persona"]:::marcha
   T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::espera
   T135["TASK-135 · F11-7 Proyeccion de fechas por persona con el ritmo medido"]:::espera
   T136["TASK-136 · F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet"]:::espera
