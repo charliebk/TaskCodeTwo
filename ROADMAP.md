@@ -164,7 +164,7 @@ flowchart TD
 
 ## H0
 
-107 de 113 terminadas.
+107 de 114 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -174,6 +174,7 @@ flowchart TD
 | 298 | TASK-266 | Cerrojo de confirmacion por usuario | — | lista para empezar | — |
 | 299 | TASK-267 | Decisiones estructuradas del plan (decisiones.yml y respuestas.yml) | TASK-265, TASK-261 | espera a TASK-265, TASK-261 | — |
 | 300 | TASK-268 | Bandeja de decisiones en Accion | TASK-265, TASK-266, TASK-267 | espera a TASK-265, TASK-266, TASK-267 | — |
+| 301 | TASK-269 | PoC minima de la consola del agente | TASK-263 | espera a TASK-263 | — |
 
 ```mermaid
 flowchart TD
@@ -183,6 +184,7 @@ flowchart TD
   T266["TASK-266 · Cerrojo de confirmacion por usuario"]:::lista
   T267["TASK-267 · Decisiones estructuradas del plan (decisiones.yml y respuestas.yml)"]:::espera
   T268["TASK-268 · Bandeja de decisiones en Accion"]:::espera
+  T269["TASK-269 · PoC minima de la consola del agente"]:::espera
   T092["TASK-092"]:::borde
   T258["TASK-258"]:::borde
   T259["TASK-259"]:::borde
@@ -198,6 +200,7 @@ flowchart TD
   T265 --> T268
   T266 --> T268
   T267 --> T268
+  T263 --> T269
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
