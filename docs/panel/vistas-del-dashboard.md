@@ -261,13 +261,62 @@ Cada vista usa el mismo identificador en este documento, en el prototipo y en el
 | Modelo por fase | `coste.fases[].modelo` | `metricas::coste::de_tarea` | 133 |
 | Previsión | campo de previsión | `estimacion` | 135 |
 | Identidad única | `asignado_a` normalizado | `situacion::quien` | 134 |
-| Hueco de tokens desde 2026-12-19 | diagnóstico, no es un campo | por determinar | tarea de investigación nueva |
+| Hueco de tokens desde 2026-12-19 | diagnóstico, no es un campo | por determinar | TASK-262 |
 
 ## Criterios reescritos de TASK-133, TASK-134 y TASK-135
 
-Pendiente de la elección de la persona sobre el prototipo. Se rellenará con el
-texto literal de los criterios actuales, la tabla cerrada de elección por vista
-(`V-…`, sí / no / cambios, pestaña destino, campo del contrato que exige) y los
-criterios nuevos, cada uno con su `V-…` y su campo. Los huecos pasan como
-criterios («el campo X lo entrega `<dueño>`; la página no calcula»), nunca como
-código.
+### Elección de Carlos
+
+El 2026-12-26, sobre el prototipo publicado como artifact privado (versión
+1798246324-9cd7, datos de TaskCodeTwo `c080d6de`/`7498a2c1` y Topoplanet
+`feff5953`/`19050dc9`), Carlos respondió literalmente: «Todas me gustan mucho y
+son las que quería». Se eligen las diez vistas, sin cambios.
+
+| Vista | Elección | Pestaña destino | Campo del contrato que exige |
+|---|---|---|---|
+| `V-avance-hito` | sí | Dashboard (133) | `hitos[]` (hoy); horas por hito en `metricas[]` |
+| `V-burnup` | sí | Dashboard (133) | `por_dia[]`, `fechas.descarte` |
+| `V-burndown-horas` | sí | Dashboard (133) | `horas[]` |
+| `V-ritmo` | sí | Dashboard (133) y proyección (135) | `ritmo.ventana_7`, `ritmo.ventana_28` |
+| `V-cfd` | sí | Dashboard (133) | `fechas.plan`, `fechas.revision` |
+| `V-ciclo` | sí | Dashboard (133) | `metricas[]` |
+| `V-coste-fase` | sí | Dashboard (133) | `tokens`, `coste.fases[]` (hoy); USD con tarifa y modelo |
+| `V-coste-modelo` | sí | Dashboard (133) | `coste.fases[].modelo` |
+| `V-prevision` | sí | Proyección (135) | campo de previsión |
+| `V-carga` | sí | Planificación (134) | `asignado_a` normalizado |
+
+### Criterios actuales (literales, antes de reescribir)
+
+- TASK-133: «Tarjetas como en Topoplanet: avance, terminadas de total, pendientes, coste total, coste medio por tarea terminada, tokens con desglose diseno/implementacion/revision, ritmo de 7 dias y dias restantes»; «Tareas por estado con lo que esta en marcha, lo siguiente listo y las bloqueadas»; «Por hito en el orden del roadmap: terminadas, progreso, coste, horas plan, horas estimadas, lo que falta y real frente a estimada»; «Tareas y coste por dia, coste por tarea con la persona que la hizo y tokens por fase (ordenable), horas estimadas y reales con su desviacion, y avisos de lectura»; «Filtro por persona y por hito que afecta a toda la pestana»; «Sobre una copia de Topoplanet reproduce las cifras de su panel (test)».
+- TASK-134: «Vista por persona con sus tareas en curso y las siguientes en el orden de tc2 next»; «Cada tarea muestra sus predecesoras y sucesoras y avisa si espera a una tarea de otra persona»; «Grafo de dependencias con el mismo nucleo que tc2 roadmap --grafo y resaltado del camino de una tarea»; «Las tareas sin asignar aparecen aparte».
+- TASK-135: «Fecha estimada de cada tarea pendiente segun el ritmo de su persona (ultimos 7 y 28 dias) y la complejidad»; «Fecha estimada de cierre de cada hito»; «Sin datos de ritmo lo dice en lugar de inventar una fecha (test)».
+
+### Criterios nuevos
+
+Se suman a los actuales, que siguen en pie. Regla común: cada campo lo entrega
+su módulo dueño en Rust por el contrato v1 de forma aditiva; la página no
+calcula (decisión 2 del ADR F11-1). Cada vista muestra su cobertura «con dato:
+N de M» y, por debajo de los umbrales de la decisión P6 del plan (80 % de
+cobertura de coste; 30 cierres y 28 días para la previsión), dice «sin datos
+suficientes» en lugar de pintar.
+
+TASK-133 (pestaña Dashboard):
+
+- `V-avance-hito`, `V-burnup`, `V-ritmo`, `V-cfd`, `V-ciclo` y `V-coste-fase` se pintan con los campos `por_dia[]`, `fechas.descarte`, `ritmo.ventana_7`/`ventana_28`, `fechas.plan`/`fechas.revision` y `metricas[]`, que entregan `panel::datos` y `metricas::fila::Fila` (test por campo con fixture).
+- `V-burndown-horas` se pinta con `horas[]`, que entrega `estimacion`; sin estimación en una tarea, la vista la cuenta como «sin estimar» y no la suma (test).
+- `V-coste-modelo` se pinta con `coste.fases[].modelo`, que entrega `metricas::coste::de_tarea`; `V-coste-fase` muestra USD solo cuando hay tarifa y modelo, y si no, tokens rotulados «equivalente API» (test).
+- La paridad con Topoplanet se comprueba sobre la copia de la TASK-130, con las mismas cifras que el prototipo de la TASK-213 para la misma foto (test).
+
+TASK-134 (pestaña Planificación):
+
+- `V-carga` agrupa por persona con `asignado_a` normalizado por `situacion::quien` (correo y `@login` de la misma persona cuentan una vez; el agente aparte); con una sola persona lo dice en lugar de pintar (test).
+
+TASK-135 (proyección):
+
+- `V-prevision` muestra la fecha de fin con mediana y p80 desde un campo de previsión que entrega `estimacion` reutilizando `cuantil` y `suma_remuestreada`, con el aviso de F1-17 de que el p80 se queda corto; con menos de 30 cierres o 28 días de historia dice «sin datos para prever» (test).
+- `V-ritmo` de 28 días comparte el campo `ritmo.ventana_28` con la TASK-133.
+
+Vía de aplicación (decisión P2 del plan): `tc2` no tiene orden para reescribir
+los criterios de otra tarea, así que estos criterios se copian al `tarea.md` de
+cada tarea cuando se planifique (`tc2 plan`), y quedan fijados aquí y en el
+`## Resultado` de la TASK-213. La fricción va a la TASK-261.
