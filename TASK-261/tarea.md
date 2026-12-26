@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-261-orden-de-tc2-para-reescribir-criterios"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ Friccion de la TASK-213 (hallazgo 44): tc2 no tiene orden para cambiar los crite
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-26T09:54:52Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-26T10:06:43Z | approve | automatico | persona | 0.1.0-rc.1 |
