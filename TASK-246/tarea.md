@@ -46,7 +46,27 @@ Parte c de la TASK-223 (plan en tareas/TASK-223/planificacion/plan-final.md, Tro
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado el lote de approve desde el panel con una confirmacion (parte c de la TASK-223), en cuatro commits por partes mas los de clippy y la ronda 2:
+- a: `tc2 approve TASK-a TASK-b ... --confirmar so --vistas TASK-a=<v>,...` en un solo proceso: un desafio firmado con la lista (id, version), `MAX_LOTE` = 5, revalidacion de versiones antes del gesto y al sellar, N commits (uno por tarea), parada en el primer fallo con informe por tarea (`no-tocada` en las restantes) y cerrojo del SO `confirmacion.lock`, que tambien toman el `--confirmar so` suelto y `finish --confirmar so`.
+- b: la bandeja `pendiente_de_ti` lleva la version del plan; `accion::ejecutar` admite lotes con plazo que crece con N; `panel/trabajo.rs` con trabajo asincrono en memoria, 409 si hay otro en marcha y `desconocido` si el hijo muere tras lanzarse.
+- c: `POST /api/v1/trabajos` y `GET /api/v1/trabajos/<id>` solo en `tc2 panel --trabajo`; `Origin` obligatorio y exacto en todo lo que no sea GET/HEAD (403), cuerpo `application/json` (415) de 8 KiB como maximo (413), sin `Transfer-Encoding` (400); el modo trabajo no escribe `panel.json` ni reutiliza un panel vivo.
+- d: adenda TASK-246 al ADR F11-1 (11 decisiones con alternativas y motivo, riesgo aceptado de Hello con la cara, guion manual del lote) y referencia regenerada.
+
+Criterios:
+- POST sin Origin propio da 403 y la rama no cambia: tests `post_sin_origin_da_403_y_no_lanza_nada` y `post_como_curl_da_403_con_el_servidor_real` (refs iguales con for-each-ref). Cumplido.
+- Un lote de N pide una confirmacion y deja N commits; con fallo en una para e informa por tarea: `lote_de_tres_pide_un_desafio_y_deja_tres_commits` y `lote_que_falla_en_la_del_medio_para_e_informa_por_tarea`. Cumplido; nota: "una confirmacion" es un desafio, pero Windows Hello muestra 1+N dialogos porque cada commit se firma (decision por defecto documentada en la adenda).
+- Plan cambiado entre la bandeja y la confirmacion se rechaza: `plan_cambiado_tras_la_bandeja_rechaza_el_lote_entero` y `la_version_confirmada_es_la_que_sella_el_hijo`. Cumplido.
+
+Decisiones por defecto tomadas con lo recomendado (revisables por Carlos): lote solo de approve (finish fuera por irreversible), tope 5, no se trocea (motivo en el plan).
+
+Revision (modo local, 2 rondas):
+- Ronda 1 (cc6ecf9f): H1 IMPORTANTE el hijo muerto por plazo o sin linea dejaba todas las tareas en "error" aunque pudo publicar (reproducido); H2 MENOR 413/400/415 sin test; H3 MENOR sin test del borde de 5; H4 MENOR `no-pendiente` sin test; H5 MENOR el cerrojo de finish sin test.
+- Ronda 2 (2d14bb3c): H1 cerrado (3 mutantes en rojo); H2-H5 con tests nuevos y sus 10 mutantes en rojo. Nuevo N1 MENOR (trabajo.rs:212): si `try_wait` falla tras lanzar el hijo, las tareas salen "error" en vez de "desconocido"; razonado, no reproducido, ruta rara. Veredicto verde.
+- No corregidos (MENOR): N1, a seguimiento.
+
+Seguimientos dados de alta: TASK-258 (finish por POST con N=1 y punta de rama exigida), TASK-259 (trailers Origen y Lote), TASK-260 (rechazar lotes con Hello facial).
+
+Divergencias con el plan: el bucle del lote vive en `plan::aprobar_lote_confirmado` (solo approve); formato de lineas dentro del contrato F1-4 (`approve rechazada ... motivo=no-tocada` y cierre `approve <resultado> lote=N hechas=k`); `finish` con varios IDs sigue en `argumentos-de-mas`. El guion manual del lote (contar dialogos reales con Hello) no se ha ejecutado: necesita a Carlos delante del equipo; queda para el primer uso real del panel en modo trabajo.
 
 ## Autorrevision
 
