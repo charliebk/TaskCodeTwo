@@ -164,7 +164,7 @@ flowchart TD
 
 ## H0
 
-107 de 119 terminadas.
+107 de 120 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -180,6 +180,7 @@ flowchart TD
 | 304 | TASK-272 | Nueva tarea por intencion desde el panel | TASK-270 | espera a TASK-270 | — |
 | 305 | TASK-273 | Reparto en cadenas por persona (modulo reparto) | TASK-263 | espera a TASK-263 | — |
 | 306 | TASK-274 | Campo papel en personas.yml (solo esquema) | TASK-263 | espera a TASK-263 | — |
+| 307 | TASK-275 | Accion > Asignar: propuesta y confirmacion del responsable | TASK-265, TASK-273, TASK-274, TASK-134 | espera a TASK-265, TASK-273, TASK-274, TASK-134 | — |
 
 ```mermaid
 flowchart TD
@@ -195,7 +196,9 @@ flowchart TD
   T272["TASK-272 · Nueva tarea por intencion desde el panel"]:::espera
   T273["TASK-273 · Reparto en cadenas por persona (modulo reparto)"]:::espera
   T274["TASK-274 · Campo papel en personas.yml (solo esquema)"]:::espera
+  T275["TASK-275 · Accion #gt; Asignar: propuesta y confirmacion del responsable"]:::espera
   T092["TASK-092"]:::borde
+  T134["TASK-134"]:::borde
   T258["TASK-258"]:::borde
   T259["TASK-259"]:::borde
   T261["TASK-261"]:::borde
@@ -218,6 +221,10 @@ flowchart TD
   T270 --> T272
   T263 --> T273
   T263 --> T274
+  T265 --> T275
+  T273 --> T275
+  T274 --> T275
+  T134 --> T275
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
