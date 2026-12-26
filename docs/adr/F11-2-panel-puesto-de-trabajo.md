@@ -392,9 +392,18 @@ Hasta migrar, el panel de solo lectura de F11-1 sigue sirviendo el proyecto 0.16
 
 ## Tareas que lo construyen
 
-Nombres provisionales N1…N17; el `## Resultado` de la TASK-263 recoge los IDs
-reales al darlas de alta (las da de alta el agente tras el `finish`, con
-`tc2 import` y un fichero fuera del repo). El grafo no tiene ciclos.
+Dadas de alta con `tc2 new` el 2026-12-26, durante la TASK-263. N1…N17 se
+corresponden con estos IDs reales; las dependencias de cada tarea ya apuntan a
+ellos. El grafo no tiene ciclos.
+
+| N | ID | N | ID | N | ID |
+|---|---|---|---|---|---|
+| N1 | TASK-264 | N7 | TASK-270 | N13 | TASK-276 |
+| N2 | TASK-265 | N8 | TASK-271 | N14 | TASK-277 |
+| N3 | TASK-266 | N9 | TASK-272 | N15 | TASK-278 |
+| N4 | TASK-267 | N10 | TASK-273 | N16 | TASK-279 |
+| N5 | TASK-268 | N11 | TASK-275 | N17 | TASK-280 |
+| N6 | TASK-269 | N12 | TASK-274 | | |
 
 **Antes de la 2.0.0 (núcleo de una persona; la TASK-092 debe poder hacerse
 desde el panel):**
@@ -512,8 +521,9 @@ comprobaron leyendo `develop` el 2026-12-26.
 
 ## Consecuencias
 
-- Se dan de alta N1-N17 (tras el `finish` de la TASK-263) y se reescriben los
-  criterios de las TASK-133, 134, 136, 260, 261 y 092 como dice «Cómo cambian».
+- N1-N17 quedan dadas de alta como TASK-264…TASK-280 (tabla de «Tareas que lo
+  construyen»). Los
+  criterios de las TASK-133, 134, 136, 260, 261 y 092 se reescriben como dice «Cómo cambian».
 - Adendas de un párrafo en F11-1, F1-6, F1-9 y F1-13 que remiten aquí; la
   decisión vive solo en este ADR (Regla 4D, Duplicación).
 - El seguimiento «`finish` exige persona siempre» de la adenda TASK-245 pasa a
