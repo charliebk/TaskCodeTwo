@@ -1,0 +1,273 @@
+# Vistas del dashboard del panel (TASK-213)
+
+Estudio de qué mostrar en el dashboard del panel antes de escribir Vue. No es un
+ADR: el ADR [`F11-1-panel-web`](../adr/F11-1-panel-web.md) decide la
+arquitectura y el contrato; este documento decide **qué vistas** y deja claro
+**qué dato les falta**. El contrato de referencia es el v1 de `tc2 panel --json`
+(TASK-129 y TASK-130).
+
+Regla rectora, del ADR F11-1 (decisión 2): el panel **no recalcula**. Si una
+vista necesita un campo que el contrato no entrega, se pide como campo aditivo
+con dueño en Rust; la página no lo calcula. El prototipo sí calcula esos campos,
+pero dentro de un bloque `derivar` que es andamio y no se porta.
+
+## Cómo se ha medido
+
+Datos reales de dos proyectos, siempre sobre copias (el original de Topoplanet
+solo se lee con `git clone`):
+
+| Proyecto | develop (sha) | rama de estado (sha) | tareas | terminadas | formato |
+|---|---|---|---|---|---|
+| Topoplanet | `feff5953` | `19050dc9` | 1200 | 69 | 2.0 |
+| TaskCodeTwo | `c080d6de` | `7498a2c1` | 302 | 276 | 2.0 |
+
+Binario: `tc2 0.1.0-rc.1` instalado en la máquina (no construido desde
+`c080d6de`; el JSON trae `coste` y `pendiente_de_ti`, comprobado). Órdenes:
+`tc2 panel --json` y `tc2 metricas --json --repo <copia>`. Instante de las
+fotos: 2026-12-26 hacia las 00:43 UTC. Las cifras de este documento son de esas
+fotos.
+
+Zona horaria: el dato va en UTC y los cubos diarios de las vistas son por día de
+Europe/Madrid. En los bordes del día una cifra puede no coincidir con el panel de
+Topoplanet.
+
+## Hechos medidos que condicionan las vistas
+
+| Hecho | Topoplanet | TaskCodeTwo |
+|---|---|---|
+| Tareas con `coste.usd_micro` no nulo | 0 de 1200 | 0 de 302 |
+| Causa en `coste.avisos` | `sin-tarifa:sonnet` (60), `sin-modelo` en diseño (51) y revisión (68) | `sin-tarifa:sonnet` (235), `sin-modelo` en diseño (193) y revisión (226) |
+| Terminadas sin ningún token | 1 de 69 | 38 de 276, todas cerradas del 2026-12-19 en adelante |
+| Altas el mismo día | 1149 de 1200 el 2026-11-27 | 93 de 302 el 2026-11-14 |
+| Estimaciones en `tarea.md` (fuera del contrato) | 0 de 1200 | 49 de 302 |
+| Tareas descartadas (sin fecha de descarte) | 0 | 10 |
+| Terminadas sin `fechas.cierre` | 0 | 2 (`TASK-067b`, `TASK-068a`, partes de un troceo) |
+| Identificadores de parte (`NNNx`) | 32 | 97 |
+| Identidad de `asignado_a` | 69 correo, 1131 sin asignar | 224 correo, 40 `@login`, 14 agente, 24 sin asignar |
+| Tareas en pausa / bloqueadas abiertas | 0 / 5 | 0 / 12 |
+
+Dos correcciones a cifras previas del plan: el hueco de tokens de TaskCodeTwo es
+de **38** terminadas (no 41) y empieza el **2026-12-19** (no el 12-06). En el
+contrato no hay ninguna cifra de USD, así que las vistas de coste muestran
+tokens.
+
+## Mapa de vistas contra el contrato
+
+| Vista | Estado del dato | Qué falta (aditivo) | Dueño | Tarea destino |
+|---|---|---|---|---|
+| `V-avance-hito` | contrato hoy (`hitos[]`) | horas por hito: `metricas[]` reservado | `metricas::fila::Fila` | 133 |
+| `V-burnup` | derivable | `por_dia[]` reservado; fecha de descarte | `panel::datos`; `Fila` para el descarte | 133 |
+| `V-burndown-horas` | necesita campo nuevo | estimación por tarea: `horas[]` reservado | `estimacion` | 133 o descartar |
+| `V-ritmo` | derivable | `ritmo` reservado y `ventana_28` | `panel::datos` | 133 y 135 |
+| `V-cfd` | derivable, 3 bandas | `fechas.plan` y `fechas.revision` | `Fila` | 133 |
+| `V-ciclo` | derivable | `metricas[]` para el cycle sin pausas | `Fila` | 133 |
+| `V-coste-fase` | contrato hoy (`tokens`, `coste.fases[]`), USD vacío | USD real: tarifa y modelo registrados | `metricas::coste` | 133 |
+| `V-coste-modelo` | necesita campo nuevo | `coste.fases[].modelo` | `metricas::coste::de_tarea` | 133 |
+| `V-prevision` | necesita campo nuevo | campo de previsión que reutilice `cuantil` y `suma_remuestreada` | `estimacion` | 135 |
+| `V-carga` | contrato hoy (`asignado_a`, `en_marcha`, `listas`) | normalizar correo y `@login` | `situacion::quien` | 134 |
+
+Comprobado sobre los dos JSON reales: las claves `por_dia`, `ritmo`, `metricas`,
+`horas`, `estimacion`, `modelo`, `fechas.plan`, `fechas.revision`, `prevision` y
+`ventana_28` **no existen** en el contrato de hoy; las marcadas «contrato hoy»
+sí.
+
+## Las diez vistas
+
+Cada vista usa el mismo identificador en este documento, en el prototipo y en el
+`## Resultado` de la tarea. Cada sección tiene los mismos seis apartados.
+
+### V-avance-hito: avance por hito
+
+1. **Pregunta.** ¿Cuánto falta de cada hito?
+2. **Campos del contrato.** `hitos[].codigo`, `hitos[].terminadas`,
+   `hitos[].total`, `hitos[].titulo`.
+3. **Derivación.** Ninguna para las barras. Las horas por hito suman
+   `total_min` de `metricas[]` (reservado) por `hito`; las calcularía `Fila`.
+4. **Por qué esta gráfica.** Barras horizontales de terminadas sobre total:
+   comparan hitos de un vistazo y la longitud es lo que mejor se lee. Un
+   porcentaje suelto esconde el tamaño del hito.
+5. **Estado del dato.** Contrato v1 hoy; horas: derivable (campo reservado
+   `metricas[]`, dueño `Fila`).
+6. **Cobertura y sesgos.** Con dato: 2 de 25 hitos con alguna terminada en
+   Topoplanet; 11 de 11 en TaskCodeTwo. Horas: 69 de 69 y 274 de 276 terminadas
+   con `total_min`. En un proyecto 0.16 `cerrada_por` y las horas pueden venir
+   `null` y la columna de horas se omite.
+
+### V-burnup: burn-up del proyecto
+
+1. **Pregunta.** ¿Cuánto trabajo hay, cuánto se ha terminado y cómo crece el
+   alcance?
+2. **Campos del contrato.** `tareas[].fechas.alta`, `tareas[].fechas.cierre`,
+   `tareas[].estado`.
+3. **Derivación.** Acumulado diario de altas (alcance) y de cierres. Lo
+   entregaría el campo reservado `por_dia[]`, calculado en `panel::datos`.
+4. **Por qué esta gráfica.** El burn-up separa el trabajo hecho del alcance. Un
+   burn-down esconde que el alcance sube; aquí sube y se ve.
+5. **Estado del dato.** Derivable (`por_dia[]` reservado, dueño `panel::datos`).
+   Hueco real: una tarea descartada no tiene fecha de descarte y desaparece de
+   toda la serie; haría falta una fecha de descarte (dueño `Fila`, que ya recorre
+   `## Transiciones`).
+6. **Cobertura y sesgos.** Con dato: 69 de 69 terminadas con cierre en Topoplanet
+   y 274 de 276 en TaskCodeTwo, con 10 descartadas fuera. Salto de +1149 altas el
+   2026-11-27 en Topoplanet (alta en bloque) y de +93 el 2026-11-14 en
+   TaskCodeTwo; los troceos heredan el alta del padre y producen saltos
+   parecidos. El prototipo los anota en la gráfica. En Topoplanet el alcance
+   (1200) aplasta la serie de terminadas (69).
+
+### V-burndown-horas: burn-down de horas
+
+1. **Pregunta.** ¿Cuántas horas estimadas quedan por quemar?
+2. **Campos del contrato.** Ninguno: la estimación vive en `tarea.md`
+   (`estimacion.total`) y no sale en `tc2 panel --json`.
+3. **Derivación.** Suma de la estimación de las tareas abiertas menos lo
+   consumido. Necesita `horas[]` (reservado), con dueño `estimacion`.
+4. **Por qué esta gráfica.** Es la gráfica clásica de horas restantes; solo vale
+   si hay estimación en casi todas las tareas.
+5. **Estado del dato.** Necesita campo nuevo: `horas[]`, dueño `estimacion`.
+6. **Cobertura y sesgos.** Con dato en el contrato: 0 de 1200 y 0 de 302. Medido
+   leyendo `tarea.md`: 0 de 1200 en Topoplanet y 49 de 302 en TaskCodeTwo. Con
+   esa cobertura no se dibuja: el prototipo muestra la tarjeta «sin datos
+   suficientes». Candidata a descartar.
+
+### V-ritmo: ritmo de 7 y 28 días
+
+1. **Pregunta.** ¿A qué velocidad se cierra trabajo ahora?
+2. **Campos del contrato.** `tareas[].fechas.cierre`, `tareas[].id`.
+3. **Derivación.** Cierres en las ventanas de 7 y 28 días y tareas raíz
+   distintas (las partes `NNNx` cuentan como una). Lo entregaría `ritmo`
+   (reservado) con `ventana_7` y `ventana_28`, dueño `panel::datos`.
+4. **Por qué esta gráfica.** Barras diarias con dos números grandes: el ritmo es
+   un conteo, y la barra por día enseña su irregularidad. Hay dos series porque
+   un troceo infla los cierres sin aumentar el trabajo.
+5. **Estado del dato.** Derivable (`ritmo` reservado; la ventana de 28 días no
+   existe y la pide la tarea 135).
+6. **Cobertura y sesgos.** Con dato en la ventana de 28 días: 50 de 69
+   terminadas en Topoplanet y 168 de 274 en TaskCodeTwo. En Topoplanet los
+   últimos 7 días tienen 0 cierres.
+
+### V-cfd: flujo acumulado
+
+1. **Pregunta.** ¿Dónde se acumula el trabajo: pendiente, en curso o terminado?
+2. **Campos del contrato.** `fechas.alta`, `fechas.inicio`, `fechas.cierre`.
+3. **Derivación.** Recuento diario por banda. Tres bandas salen del contrato; las
+   bandas completas (plan, implementación, revisión) necesitarían `fechas.plan` y
+   `fechas.revision`, dueño `Fila`.
+4. **Por qué esta gráfica.** Áreas apiladas: el grosor de cada banda es el trabajo
+   en esa fase y su ensanchamiento delata un cuello de botella. El pendiente va
+   en un eje propio porque con un alta en bloque aplasta el resto.
+5. **Estado del dato.** Derivable, aproximado (3 bandas). Campos aditivos:
+   `fechas.plan`, `fechas.revision`.
+6. **Cobertura y sesgos.** Con dato: 1200 de 1200 tareas en Topoplanet y 292 de
+   302 en TaskCodeTwo (10 descartadas fuera). Dos terminadas sin cierre quedan
+   «en curso» para siempre en TaskCodeTwo. En Topoplanet la banda pendiente es
+   de 1131.
+
+### V-ciclo: cycle time y lead time
+
+1. **Pregunta.** ¿Cuánto tarda una tarea desde que empieza (o desde el alta) hasta
+   cerrarse?
+2. **Campos del contrato.** `fechas.alta`, `fechas.inicio`, `fechas.cierre`.
+3. **Derivación.** Cycle = cierre menos inicio; lead = cierre menos alta. Sin
+   pausas saldría de `curso_min` en `metricas[]` (reservado, dueño `Fila`).
+4. **Por qué esta gráfica.** Histograma con mediana y p80: la media engaña con
+   colas largas. Cycle por defecto porque el alta en bloque de Topoplanet
+   convierte el lead time en tiempo de cola.
+5. **Estado del dato.** Derivable; hoy con campos del contrato, la versión sin
+   pausas usa `metricas[]`.
+6. **Cobertura y sesgos.** Con dato: 69 de 69 y 274 de 276 terminadas con inicio
+   y cierre. Cycle del prototipo: mediana 0,4 h en Topoplanet y 2,0 h en
+   TaskCodeTwo (incluye pausas). Con el lead time de Topoplanet el prototipo
+   avisa del alta en bloque.
+
+### V-coste-fase: consumo por fase (equivalente API)
+
+1. **Pregunta.** ¿En qué fases se consume más y con qué cobertura?
+2. **Campos del contrato.** `tareas[].tokens` (cinco fases),
+   `tareas[].coste.fases[]`, `coste.usd_micro`, `coste.equivalente_api`.
+3. **Derivación.** Suma diaria de tokens por fase en el día de cierre; medias
+   por tarea con dato.
+4. **Por qué esta gráfica.** Columnas apiladas por día con banda gris «sin medir»:
+   un hueco de medición se ve como hueco, nunca como cero.
+5. **Estado del dato.** Contrato hoy para tokens. El USD existe en el contrato
+   pero sale vacío (`usd_micro` nulo en todas las tareas por falta de tarifa del
+   modelo o de modelo registrado), así que la vista muestra tokens y se rotula
+   «equivalente API», nunca «gasto».
+6. **Cobertura y sesgos.** Con dato de tokens: 68 de 69 en Topoplanet (99 %) y
+   236 de 274 terminadas con cierre en TaskCodeTwo (86 %, con 8 días bajo el 80 %
+   marcados «sin medir»). USD: 0 de 1200 y 0 de 302. Pregunta abierta que esta
+   tarea no resuelve: por qué no se registran tokens desde el 2026-12-19.
+
+### V-coste-modelo: consumo por modelo
+
+1. **Pregunta.** ¿Qué modelos concentran el consumo?
+2. **Campos del contrato.** Ninguno: `coste.fases[]` trae `fase`, `usd_micro`,
+   `exacto` y `estimado`, sin el modelo.
+3. **Derivación.** Agrupar `fases[].modelo`. El modelo ya lo resuelve
+   `metricas::coste::de_tarea` desde la elección de rol de la tarea, así que
+   exponerlo es barato.
+4. **Por qué esta gráfica.** Barras horizontales ordenadas por consumo: pocas
+   categorías, comparación directa.
+5. **Estado del dato.** Necesita campo nuevo: `coste.fases[].modelo`, dueño
+   `metricas::coste::de_tarea`. Se descarta aproximarlo con
+   `tc2 metricas --acierto` por no ser el contrato.
+6. **Cobertura y sesgos.** Con dato: 0 de 179 fases en Topoplanet y 0 de 654 en
+   TaskCodeTwo. Aun con el campo, sin tarifa del modelo el USD seguiría vacío.
+
+### V-prevision: previsión de fin con intervalo
+
+1. **Pregunta.** ¿Cuándo se acaba lo pendiente, con qué rango?
+2. **Campos del contrato.** `fechas.cierre`, `estado`, `en_pausa`, `falta`.
+3. **Derivación.** Remuestreo de los días de los últimos 28 con semilla fija,
+   hasta vaciar la cola; mediana (p50) y p80. Imita la forma de
+   `estimacion::Rango {mediana, p80}`; la tarea 135 debe reutilizar `cuantil` y
+   `suma_remuestreada` en `estimacion`, no abrir un segundo remuestreador en
+   `panel::datos`.
+4. **Por qué esta gráfica.** Histograma de resultados simulados con p50 y p80
+   marcados: enseña un rango, no una fecha única.
+5. **Estado del dato.** Necesita campo nuevo (previsión, dueño `estimacion`,
+   tarea 135).
+6. **Cobertura y sesgos.** Umbral: al menos 30 cierres en 28 días; si no, no se
+   da fecha. Siempre «sobre N cierres en D días». Cola sin las tareas en pausa o
+   bloqueadas. Aviso de F1-17: en ToolsaWeb el p80 cubrió solo el 46,2 %. En el
+   prototipo: Topoplanet con 50 cierres en 28 días y cola de 1126 da un p50 de
+   unos 630 días, y TaskCodeTwo con 168 cierres y cola de 4 (12 bloqueadas)
+   da 1 o 2 días: son órdenes de magnitud, no compromisos. Las partes futuras de
+   un troceo no existen aún y no entran en la cola.
+
+### V-carga: carga por persona
+
+1. **Pregunta.** ¿Quién lleva qué y cuánto queda sin asignar?
+2. **Campos del contrato.** `tareas[].asignado_a`, `en_marcha`, `listas`.
+3. **Derivación.** Recuento por persona de terminadas y abiertas. La identidad
+   canónica debe normalizarla el productor (`situacion::quien`), no la página.
+4. **Por qué esta gráfica.** Barras horizontales por persona con «sin asignar»
+   como barra propia: el trabajo sin dueño es la señal más útil.
+5. **Estado del dato.** Contrato hoy, con identidad doble: la misma persona sale
+   como correo y como `@login`.
+6. **Cobertura y sesgos.** Con dato: 69 de 1200 en Topoplanet (una sola persona,
+   la vista no informa y el prototipo lo dice) y 278 de 292 en TaskCodeTwo. En
+   TaskCodeTwo, 224 tareas con correo y 40 con `@login` son la misma persona.
+
+## Huecos del contrato: campo aditivo, dueño y tarea
+
+| Hueco | Campo aditivo | Módulo dueño | Tarea |
+|---|---|---|---|
+| Serie diaria | `por_dia[]` | `panel::datos` | 133 |
+| Fecha de descarte | `fechas.descarte` | `Fila` | 133 |
+| Ritmo | `ritmo.ventana_7`, `ritmo.ventana_28` | `panel::datos` | 133 y 135 |
+| CFD con todas las fases | `fechas.plan`, `fechas.revision` | `Fila` | 133 |
+| Horas y cycle sin pausas | `metricas[]` | `Fila` | 133 |
+| Estimación | `horas[]` | `estimacion` | 133 o descartar |
+| Modelo por fase | `coste.fases[].modelo` | `metricas::coste::de_tarea` | 133 |
+| Previsión | campo de previsión | `estimacion` | 135 |
+| Identidad única | `asignado_a` normalizado | `situacion::quien` | 134 |
+| Hueco de tokens desde 2026-12-19 | diagnóstico, no es un campo | por determinar | tarea de investigación nueva |
+
+## Criterios reescritos de TASK-133, TASK-134 y TASK-135
+
+Pendiente de la elección de la persona sobre el prototipo. Se rellenará con el
+texto literal de los criterios actuales, la tabla cerrada de elección por vista
+(`V-…`, sí / no / cambios, pestaña destino, campo del contrato que exige) y los
+criterios nuevos, cada uno con su `V-…` y su campo. Los huecos pasan como
+criterios («el campo X lo entrega `<dueño>`; la página no calcula»), nunca como
+código.
