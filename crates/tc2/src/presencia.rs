@@ -59,54 +59,110 @@ pub const SSH_KEYGEN_SISTEMA: &str = r"C:\Windows\System32\OpenSSH\ssh-keygen.ex
 /// ([`orden_ssh_con`]), como [`SSH_KEYGEN_SISTEMA`]: no sale del entorno.
 pub const PROGRAMDATA_SISTEMA: &str = r"C:\ProgramData";
 
-/// Lo que se espera al gesto de la persona (Windows Hello o la frase).
-const ESPERA_GESTO: Duration = Duration::from_secs(180);
+/// Lo que se espera al gesto de la persona (Windows Hello o la frase). La
+/// accion del panel suma uno por tarea a su plazo (TASK-246).
+pub const ESPERA_GESTO: Duration = Duration::from_secs(180);
 
 /// Lo que se espera a `gh auth token` y a las comprobaciones de la clave.
 const ESPERA_CORTA: Duration = Duration::from_secs(30);
 
-/// Lo que se confirma: la orden, la tarea, la version que se va a escribir
-/// (el `Plan-Blob` en `approve`, la punta de la rama en `finish`) y un
-/// `nonce` de [`crate::panel::aleatorio_hex`]. Lo construye el propio
-/// proceso que hace la operacion, leyendo la rama de estado (regla 4 de la
-/// seccion TASK-223 de F11-1).
+/// Tope de tareas de un lote de `approve --confirmar so` (TASK-246,
+/// decision por defecto 3): limita lo que vale un gesto de presencia y los
+/// dialogos que ve la persona (1 + N). No es [`crate::plan::aprobar::MAX_HITO`]:
+/// alli es un commit todo o nada, aqui N commits firmados. El panel usa esta
+/// misma constante.
+pub const MAX_LOTE: usize = 5;
+
+/// Fichero del cerrojo de la confirmacion personal en la carpeta propia de
+/// la comun (TASK-246): uno solo por clon para todo `--confirmar so`. No es
+/// el de la rama de estado (`estado.lock`), que bloquearia los commits del
+/// propio lote.
+pub const FICHERO_CONFIRMACION: &str = "confirmacion.lock";
+
+/// Lo que se confirma: la orden, las tareas con la version que se va a
+/// escribir de cada una (el `Plan-Blob` en `approve`, la punta de la rama en
+/// `finish`) y un `nonce` de [`crate::panel::aleatorio_hex`]. Lo construye
+/// el propio proceso que hace la operacion, leyendo la rama de estado (regla
+/// 4 de la seccion TASK-223 de F11-1). Un lote de `approve` (TASK-246) es un
+/// solo desafio con la lista entera; una tarea es un lote de 1.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Desafio {
     /// Orden (`approve` o `finish`).
     pub verbo: String,
-    /// ID de la tarea.
-    pub id: String,
-    /// Version que se confirma.
-    pub version: String,
+    /// `(id, version)` de cada tarea, en el orden del lote.
+    pub tareas: Vec<(String, String)>,
     /// Azar de un solo uso.
     pub nonce: String,
 }
 
 impl Desafio {
-    /// Desafio de `verbo` sobre `id` en `version`, con un `nonce` nuevo. Sin
-    /// azar del sistema, `error` (no se firma nada predecible).
-    pub fn nuevo(verbo: &str, id: &str, version: &str) -> Paso<Self> {
+    /// Desafio de `verbo` sobre `tareas` (`(id, version)`), con un `nonce`
+    /// nuevo. Sin azar del sistema, `error` (no se firma nada predecible).
+    pub fn nuevo(verbo: &str, tareas: &[(&str, &str)]) -> Paso<Self> {
+        let tareas: Vec<(String, String)> = tareas
+            .iter()
+            .map(|(id, v)| ((*id).to_owned(), (*v).to_owned()))
+            .collect();
         let Some(nonce) = crate::panel::aleatorio_hex(16) else {
             return Err(rechazo_de(
                 verbo,
-                id,
+                &ids_de(&tareas),
                 &Veredicto::Error("sin-azar".to_owned()),
             ));
         };
         Ok(Self {
             verbo: verbo.to_owned(),
-            id: id.to_owned(),
-            version: version.to_owned(),
+            tareas,
             nonce,
         })
     }
 
-    /// El texto fijo que se firma.
+    /// Los IDs separados por comas (para los mensajes).
+    pub fn ids(&self) -> String {
+        ids_de(&self.tareas)
+    }
+
+    /// El texto fijo que se firma: una linea `tarea=<id> version=<v>` por
+    /// tarea.
     pub fn texto(&self) -> String {
-        format!(
-            "{NAMESPACE}\nverbo={}\nid={}\nversion={}\nnonce={}\n",
-            self.verbo, self.id, self.version, self.nonce
-        )
+        let mut s = format!("{NAMESPACE}\nverbo={}\n", self.verbo);
+        for (id, v) in &self.tareas {
+            s.push_str(&format!("tarea={id} version={v}\n"));
+        }
+        s.push_str(&format!("nonce={}\n", self.nonce));
+        s
+    }
+}
+
+fn ids_de(tareas: &[(String, String)]) -> String {
+    tareas
+        .iter()
+        .map(|(id, _)| id.as_str())
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+/// Toma el cerrojo de la confirmacion personal del clon de `dir`
+/// ([`FICHERO_CONFIRMACION`]) sin esperar: lo toma todo `--confirmar so`
+/// (una tarea o un lote) antes de pedir ningun gesto, y lo suelta al acabar.
+/// Ocupado: `rechazada motivo=confirmacion-ocupada` de `op` sobre `ids`
+/// (riesgos C1.3 y R1 del plan de TASK-246: un segundo dialogo no se cuela
+/// durante un lote).
+pub fn tomar_confirmacion(g: &Git, dir: &Path, op: &str, ids: &str) -> Paso<estado::Cerrojo> {
+    let comun = git::estado::dir_comun(g, dir, op)?;
+    match estado::Cerrojo::tomar_en(&comun, FICHERO_CONFIRMACION, Duration::ZERO) {
+        Ok(c) => Ok(c),
+        Err(estado::ErrorCerrojo::Ocupado) => Err(Informe::nuevo(op, Resultado::Rechazada)
+            .con("motivo", "confirmacion-ocupada")
+            .diagnostico(
+                Mensaje::nuevo(&txt::CONFIRMACION_OCUPADA)
+                    .con("op", op)
+                    .con("id", ids),
+            )),
+        Err(estado::ErrorCerrojo::Io(e)) => Err(Informe::nuevo(op, Resultado::Error).diagnostico(
+            Mensaje::nuevo(&crate::i18n::catalogo::estado::CERROJO_ERROR)
+                .con("error", e.to_string()),
+        )),
     }
 }
 
@@ -238,7 +294,7 @@ pub fn quien_confirmado(
     c: &Confirmacion<'_>,
 ) -> Paso<Quien> {
     let v = c.confirmador.confirmar(d);
-    if let Some(i) = rechazo(op, &d.id, &v) {
+    if let Some(i) = rechazo(op, &d.ids(), &v) {
         return Err(i);
     }
     let quien = c
@@ -293,6 +349,16 @@ pub fn version_de(texto: Option<&str>) -> String {
     datos.extend_from_slice(t.as_bytes());
     let d = ring::digest::digest(&ring::digest::SHA1_FOR_LEGACY_USE_ONLY, &datos);
     d.as_ref().iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Si `v` tiene la forma de una version de [`version_de`]: el id de un blob
+/// (40 cifras hexadecimales en minuscula) o `-` (sin plan). Lo usan
+/// `--vistas` (TASK-246) y el panel antes de lanzar nada.
+pub fn version_valida(v: &str) -> bool {
+    v == "-"
+        || (v.len() == 40
+            && v.bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)))
 }
 
 /// La version de `approve` de `id`: [`version_de`] de su `plan-final.md` en
@@ -787,7 +853,7 @@ mod tests {
             privada: None,
             es_windows: false,
         };
-        let d = Desafio::nuevo("approve", "TASK-001", "-").unwrap_or_else(|i| {
+        let d = Desafio::nuevo("approve", &[("TASK-001", "-")]).unwrap_or_else(|i| {
             unreachable!("{}", i.linea());
         });
         assert_eq!(f.confirmar(&d), Veredicto::NoDisponible);

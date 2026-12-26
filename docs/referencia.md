@@ -8,7 +8,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 |---|---|
 | [`actualizar`](#actualizar) | Con --cli, actualiza el propio tc2 a la ultima version o a la indicada. Con --simular y --plan <hash> migra el proyecto: de la 0.16 a la 2.0, o la config 2.x a un formato nuevo en un commit de la rama local actualizar/cadena (sin publicar: el PR lo abres tu), y --deshacer la descarta antes del merge. Rechazos propios de la cadena: migracion-pendiente (migracion de la 0.16 sin terminar), rama-cadena-previa, tabla-mal-formada, salto-no-soportado y paso-fallido; de --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso y rama-previa-ausente. Si el cambio de rama falla sale vuelta-atras=hecha o vuelta-atras=parada con lo que hacer a mano. |
 | [`actualizar-rama`](#actualizar-rama) | Trae a la rama de la tarea lo nuevo de su base. |
-| [`approve`](#approve) | Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger. |
+| [`approve`](#approve) | Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger. Con varios IDs y --vistas (la version vista de cada plan), un lote de hasta 5 con un solo desafio y un commit por tarea: se rechaza entero antes del gesto si un plan cambio (motivo=version-cambiada) y se para en el primer fallo (una linea por tarea y la de cierre lote=N hechas=k). |
 | [`auto`](#auto) | Lleva una tarea por su ciclo entero en modo automatico y para en las puertas humanas. |
 | [`autorrevision`](#autorrevision) | Anota una linea de la autorrevision 4D en ## Autorrevision de una tarea en curso o en revision. |
 | [`ayuda`](#ayuda) | Lista las ordenes de tc2 o explica una; es lo mismo que docs/referencia.md. |
@@ -34,7 +34,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`modelos`](#modelos) | Anota en ## Modelos el modelo que uso cada agente y sesion de ## Coste, leido de su transcripcion. |
 | [`new`](#new) | Da de alta una tarea con su titulo, objetivo y criterios. |
 | [`next`](#next) | Dice que tarea esta lista para empezar, por dependencias y prioridad. |
-| [`panel`](#panel) | Sin --json arranca el panel local en 127.0.0.1 (pagina con Dashboard y Planificacion; --puerto fija el puerto y --sin-navegador no lo abre); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). De solo lectura. |
+| [`panel`](#panel) | Sin --json arranca el panel local en 127.0.0.1 (pagina con Dashboard y Planificacion; --puerto fija el puerto y --sin-navegador no lo abre; --trabajo admite ademas el lote de approve por POST con Origin propio, sin escribir panel.json); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). Sin --trabajo, de solo lectura. |
 | [`pausa`](#pausa) | Pausa una tarea en curso y guarda una nota para retomarla. |
 | [`plan`](#plan) | Abre la fase de diseno de una tarea y guarda su plan; antes, tc2 identidad con TC2_TOKEN_PERSONA, en tu terminal, fuera del agente. |
 | [`reanudar`](#reanudar) | Retoma una tarea pausada. |
@@ -69,10 +69,10 @@ tc2 actualizar-rama [--json]
 
 ## approve
 
-Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger.
+Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger. Con varios IDs y --vistas (la version vista de cada plan), un lote de hasta 5 con un solo desafio y un commit por tarea: se rechaza entero antes del gesto si un plan cambio (motivo=version-cambiada) y se para en el primer fallo (una linea por tarea y la de cierre lote=N hechas=k).
 
 ```text
-tc2 approve [--json] TASK-NNN [--pedir-cambios <fichero> | --confirmar so] | approve [--json] --hito <n>
+tc2 approve [--json] TASK-NNN [--pedir-cambios <fichero> | --confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>
 ```
 
 ## auto
@@ -277,10 +277,10 @@ tc2 next [--json]
 
 ## panel
 
-Sin --json arranca el panel local en 127.0.0.1 (pagina con Dashboard y Planificacion; --puerto fija el puerto y --sin-navegador no lo abre); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). De solo lectura.
+Sin --json arranca el panel local en 127.0.0.1 (pagina con Dashboard y Planificacion; --puerto fija el puerto y --sin-navegador no lo abre; --trabajo admite ademas el lote de approve por POST con Origin propio, sin escribir panel.json); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). Sin --trabajo, de solo lectura.
 
 ```text
-tc2 panel [--json] [--puerto N] [--sin-navegador]
+tc2 panel [--json] [--puerto N] [--sin-navegador] [--trabajo]
 ```
 
 ## pausa

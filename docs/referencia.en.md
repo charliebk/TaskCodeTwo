@@ -8,7 +8,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 |---|---|
 | [`actualizar`](#actualizar) | With --cli, updates tc2 itself to the latest or to the given version. With --simular and --plan <hash> it migrates the project: from 0.16 to 2.0, or the 2.x config to a new format in a commit on the local branch actualizar/cadena (unpublished: you open the PR), and --deshacer discards it before the merge. Chain rejections: migracion-pendiente (an unfinished 0.16 migration), rama-cadena-previa, tabla-mal-formada, salto-no-soportado and paso-fallido; for --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso and rama-previa-ausente. If the branch switch fails it ends with vuelta-atras=hecha or vuelta-atras=parada with what to do by hand. |
 | [`actualizar-rama`](#actualizar-rama) | Brings the new changes of its base into the task branch. |
-| [`approve`](#approve) | Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger. |
+| [`approve`](#approve) | Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger. With several IDs and --vistas (the seen version of each plan), a batch of up to 5 with a single challenge and one commit per task: it is rejected whole before the gesture if a plan changed (motivo=version-cambiada) and it stops at the first failure (one line per task and the closing line lote=N hechas=k). |
 | [`auto`](#auto) | Takes a task through its whole cycle in automatic mode, stopping at the human gates. |
 | [`autorrevision`](#autorrevision) | Adds a 4D self-review line to ## Autorrevision of a task in progress or under review. |
 | [`ayuda`](#ayuda) | Lists the tc2 commands or explains one; it is the same as docs/referencia.en.md. |
@@ -34,7 +34,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`modelos`](#modelos) | Records in ## Modelos the model each agent and session of ## Coste used, read from its transcript. |
 | [`new`](#new) | Creates a task with its title, goal and criteria. |
 | [`next`](#next) | Says which task is ready to start, by dependencies and priority. |
-| [`panel`](#panel) | Without --json it starts the local panel on 127.0.0.1 (a page with Dashboard and Planning; --puerto sets the port and --sin-navegador does not open the browser); with --json it gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates). Read-only. |
+| [`panel`](#panel) | Without --json it starts the local panel on 127.0.0.1 (a page with Dashboard and Planning; --puerto sets the port and --sin-navegador does not open the browser; --trabajo also accepts the approve batch by POST with its own Origin, without writing panel.json); with --json it gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates). Without --trabajo, read-only. |
 | [`pausa`](#pausa) | Pauses a task in progress and saves a note to resume it. |
 | [`plan`](#plan) | Opens the design phase of a task and saves its plan; first, tc2 identidad with TC2_TOKEN_PERSONA, in your terminal, outside the agent. |
 | [`reanudar`](#reanudar) | Resumes a paused task. |
@@ -69,10 +69,10 @@ tc2 actualizar-rama [--json]
 
 ## approve
 
-Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger.
+Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger. With several IDs and --vistas (the seen version of each plan), a batch of up to 5 with a single challenge and one commit per task: it is rejected whole before the gesture if a plan changed (motivo=version-cambiada) and it stops at the first failure (one line per task and the closing line lote=N hechas=k).
 
 ```text
-tc2 approve [--json] TASK-NNN [--pedir-cambios <file> | --confirmar so] | approve [--json] --hito <n>
+tc2 approve [--json] TASK-NNN [--pedir-cambios <file> | --confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>
 ```
 
 ## auto
@@ -277,10 +277,10 @@ tc2 next [--json]
 
 ## panel
 
-Without --json it starts the local panel on 127.0.0.1 (a page with Dashboard and Planning; --puerto sets the port and --sin-navegador does not open the browser); with --json it gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates). Read-only.
+Without --json it starts the local panel on 127.0.0.1 (a page with Dashboard and Planning; --puerto sets the port and --sin-navegador does not open the browser; --trabajo also accepts the approve batch by POST with its own Origin, without writing panel.json); with --json it gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates). Without --trabajo, read-only.
 
 ```text
-tc2 panel [--json] [--puerto N] [--sin-navegador]
+tc2 panel [--json] [--puerto N] [--sin-navegador] [--trabajo]
 ```
 
 ## pausa

@@ -67,12 +67,12 @@ crate::i18n::textos! {
         en: "{ruta} is larger than {max} bytes: it is not published",
     }
     USO_APPROVE {
-        es: "uso: approve [--json] TASK-NNN [--pedir-cambios <fichero> | --confirmar so] | approve [--json] --hito <n>",
-        en: "usage: approve [--json] TASK-NNN [--pedir-cambios <file> | --confirmar so] | approve [--json] --hito <n>",
+        es: "uso: approve [--json] TASK-NNN [--pedir-cambios <fichero> | --confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>",
+        en: "usage: approve [--json] TASK-NNN [--pedir-cambios <file> | --confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>",
     }
     QUE_APPROVE {
-        es: "Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger.",
-        en: "Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger.",
+        es: "Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger. Con varios IDs y --vistas (la version vista de cada plan), un lote de hasta 5 con un solo desafio y un commit por tarea: se rechaza entero antes del gesto si un plan cambio (motivo=version-cambiada) y se para en el primer fallo (una linea por tarea y la de cierre lote=N hechas=k).",
+        en: "Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger. With several IDs and --vistas (the seen version of each plan), a batch of up to 5 with a single challenge and one commit per task: it is rejected whole before the gesture if a plan changed (motivo=version-cambiada) and it stops at the first failure (one line per task and the closing line lote=N hechas=k).",
     }
     HITO_VACIO {
         es: "el hito {hito} no tiene ninguna tarea abierta: comprueba el numero con tc2 roadmap",

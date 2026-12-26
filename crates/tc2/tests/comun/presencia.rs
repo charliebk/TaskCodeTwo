@@ -16,8 +16,9 @@ pub const TOKEN_PERSONA: &str = "tok-persona";
 /// Token de `gh` que el resolver de prueba da por el agente.
 pub const TOKEN_AGENTE: &str = "tok-agente";
 
-/// Lo que se pidio, en orden: `confirmar <verbo> <id> <version>`, `token` y
-/// `resolver`.
+/// Lo que se pidio, en orden: `confirmar <verbo> <id> <version>` (en un
+/// lote de TASK-246, `<id> <version>` por cada tarea en la misma linea),
+/// `token` y `resolver`.
 #[derive(Default)]
 pub struct Registro(RefCell<Vec<String>>);
 
@@ -42,7 +43,11 @@ impl Registro {
 }
 
 fn confirmar_en(r: &Registro, d: &Desafio) {
-    r.apuntar(format!("confirmar {} {} {}", d.verbo, d.id, d.version));
+    let mut l = format!("confirmar {}", d.verbo);
+    for (id, v) in &d.tareas {
+        l.push_str(&format!(" {id} {v}"));
+    }
+    r.apuntar(l);
 }
 
 /// Confirmador que da siempre `veredicto` (construido explicito por el

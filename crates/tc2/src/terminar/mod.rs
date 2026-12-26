@@ -150,13 +150,17 @@ fn terminar_confirmado_con_tokens(
     c: &presencia::Confirmacion<'_>,
 ) -> (Informe, Option<Resumen>) {
     let (g, dir) = (e.base.git, e.base.dir);
+    // TASK-246: el cerrojo de la confirmacion, antes de pedir el gesto y
+    // hasta el final (mientras dura un lote del panel, `confirmacion-ocupada`).
     let quien = (|| {
+        let cerrojo = presencia::tomar_confirmacion(g, dir, NOMBRE, id)?;
         let vista = estado::leer(g, dir)?;
         let version = presencia::version_de_la_rama(g, dir, &vista, id);
-        let d = presencia::Desafio::nuevo(NOMBRE, id, &version)?;
+        let d = presencia::Desafio::nuevo(NOMBRE, &[(id, version.as_str())])?;
         presencia::quien_confirmado(NOMBRE, &txt_presencia::FINISH_SIN_PERSONA, &d, c)
+            .map(|q| (q, cerrojo))
     })();
-    let quien = match quien {
+    let (quien, _cerrojo) = match quien {
         Ok(q) => q,
         Err(i) => return (como_orden(i, NOMBRE, "id", id), None),
     };

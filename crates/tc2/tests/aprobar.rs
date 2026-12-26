@@ -817,4 +817,367 @@ fn confirmar_so_por_el_binario_va_al_camino_confirmado() {
         (c, out.as_str()),
         (Some(2), "approve uso motivo=confirmar-invalido")
     );
+    // TASK-246: `--vistas` solo con `--confirmar so`; un lote sin ella, o con
+    // una que no casa con los IDs, `uso`; `finish` no hace lotes.
+    let v1 = format!("TASK-001={}", "a".repeat(40));
+    for (args, linea) in [
+        (
+            vec!["approve", "TASK-001", "--vistas", v1.as_str()],
+            "approve uso motivo=argumentos-de-mas",
+        ),
+        (
+            vec!["approve", "TASK-001", "TASK-002", "--confirmar", "so"],
+            "approve uso motivo=sin-vistas",
+        ),
+        (
+            vec![
+                "approve",
+                "TASK-001",
+                "TASK-002",
+                "--confirmar",
+                "so",
+                "--vistas",
+                v1.as_str(),
+            ],
+            "approve uso motivo=vistas-invalidas",
+        ),
+        (
+            vec![
+                "approve",
+                "TASK-001",
+                "--confirmar",
+                "so",
+                "--vistas",
+                "TASK-001=x",
+            ],
+            "approve uso motivo=vistas-invalidas",
+        ),
+        (
+            vec!["finish", "TASK-001", "TASK-002", "--confirmar", "so"],
+            "finish uso motivo=argumentos-de-mas",
+        ),
+    ] {
+        let (c, out, _) = tc2_con(&a, f.entorno_ssh(), &args);
+        assert_eq!((c, out.as_str()), (Some(2), linea), "{args:?}");
+    }
+    // Un lote por el binario: una linea por tarea y la de cierre, con el
+    // codigo del cierre. La vista de TASK-001 no es la de ahora: se rechaza
+    // el lote entero antes del gesto.
+    let (c, out, _) = correr(
+        &a,
+        con_firma(f.entorno_ssh(), &clave),
+        &[
+            "approve",
+            "TASK-001",
+            "TASK-002",
+            "--confirmar",
+            "so",
+            "--vistas",
+            "TASK-001=-,TASK-002=-",
+        ],
+    );
+    assert_eq!(c, Some(3), "{out}");
+    assert_eq!(
+        out.lines().collect::<Vec<_>>(),
+        [
+            "approve rechazada id=TASK-001 motivo=version-cambiada",
+            "approve rechazada id=TASK-002 motivo=no-tocada",
+            "approve rechazada lote=2 hechas=0 motivo=version-cambiada",
+        ]
+    );
+    assert_eq!(f.huella(&bare, &a), antes);
+}
+
+// --- TASK-246 (F11-9c): el lote de `approve --confirmar so` ---
+
+/// El blob del `plan-final.md` de `id` publicado en `bare` (su version).
+fn blob_de(f: &Fixture, bare: &Path, id: &str) -> String {
+    f.crudo(
+        bare,
+        &[
+            "rev-parse",
+            &format!("{RAMA_ESTADO}:{id}/planificacion/plan-final.md"),
+        ],
+    )
+    .trim()
+    .to_owned()
+}
+
+/// El lote confirmado de `tareas` (ID y version vista) en `a` con `c`: sus
+/// lineas de contrato.
+fn lote_confirmado(
+    a: &Path,
+    e: Vec<(OsString, OsString)>,
+    tareas: &[(&str, &str)],
+    c: &tc2::presencia::Confirmacion<'_>,
+) -> Vec<String> {
+    let t: Vec<tc2::plan::TareaVista> = tareas
+        .iter()
+        .map(|(id, v)| ((*id).to_owned(), Some((*v).to_owned())))
+        .collect();
+    comun::remoto::con_quien_de(a, e, &agente, tc2::fecha::ahora(), |e| {
+        tc2::plan::aprobar_lote_confirmado(e, &t, c)
+    })
+    .iter()
+    .map(tc2::contrato::Informe::linea)
+    .collect()
+}
+
+/// Los commits de `bare` entre `antes` y la punta, del mas viejo al nuevo.
+fn commits_desde(f: &Fixture, bare: &Path, antes: &str) -> Vec<String> {
+    let punta = f.punta(bare);
+    f.crudo(
+        bare,
+        &["rev-list", "--reverse", &format!("{antes}..{punta}")],
+    )
+    .lines()
+    .map(str::to_owned)
+    .collect()
+}
+
+/// P2.1 (criterio 2 de TASK-246): un lote de tres pide **un** desafio (una
+/// sola linea `confirmar` con las tres `(id, version)`) y deja tres commits
+/// firmados en el remoto, cada uno con el `Plan-Blob` de su tarea; una linea
+/// `ok` por tarea y el cierre `lote=3 hechas=3`. Antes, con el cerrojo de la
+/// confirmacion tomado por otro (un lote en marcha), `confirmacion-ocupada`
+/// sin pedir nada ni escribir.
+#[test]
+fn lote_de_tres_pide_un_desafio_y_deja_tres_commits() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("approve-246-p21");
+    let (bare, a) = comun::remoto::preparar_hito(&f, 3);
+    let clave = f.clave_ssh();
+    let ids = ["TASK-001", "TASK-002", "TASK-003"];
+    let blobs: Vec<String> = ids.iter().map(|id| blob_de(&f, &bare, id)).collect();
+    let vistas: Vec<(&str, &str)> = ids
+        .iter()
+        .zip(&blobs)
+        .map(|(id, b)| (*id, b.as_str()))
+        .collect();
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+    };
+    let firma = con_firma(f.entorno_ssh(), &clave);
+
+    // Con otra confirmacion en marcha en el clon: nada se pide ni se escribe.
+    let antes = f.huella(&bare, &a);
+    let g = tc2::git::Git::nuevo().con_entorno(f.entorno_ssh());
+    let tomado = tc2::presencia::tomar_confirmacion(&g, &a, "approve", "TASK-001")
+        .unwrap_or_else(|i| panic!("{}", i.linea()));
+    let out = lote_confirmado(&a, firma.clone(), &vistas[..1], &c);
+    assert_eq!(
+        out,
+        ["approve rechazada id=TASK-001 motivo=confirmacion-ocupada"]
+    );
+    assert!(r.lineas().is_empty(), "{:?}", r.lineas());
+    assert_eq!(f.huella(&bare, &a), antes);
+    drop(tomado);
+
+    let base = f.punta(&bare);
+    let out = lote_confirmado(&a, firma, &vistas, &c);
+    assert_eq!(out.len(), 4, "{out:?}");
+    for (linea, id) in out.iter().zip(ids) {
+        assert!(
+            linea.starts_with(&format!("approve ok id={id} commit=")),
+            "{out:?}"
+        );
+    }
+    assert_eq!(out[3], "approve ok lote=3 hechas=3");
+    assert_eq!(r.cuantas("confirmar"), 1, "{:?}", r.lineas());
+    assert_eq!(
+        r.lineas()[0],
+        format!(
+            "confirmar approve TASK-001 {} TASK-002 {} TASK-003 {}",
+            blobs[0], blobs[1], blobs[2]
+        )
+    );
+    let commits = commits_desde(&f, &bare, &base);
+    assert_eq!(commits.len(), 3, "{commits:?}");
+    for ((sha, blob), linea) in commits.iter().zip(&blobs).zip(&out) {
+        assert_eq!(valor(linea, "commit"), sha.get(..12), "{linea}");
+        verificar_firma(&f, &bare, &clave, sha);
+        let trailer = f.crudo(
+            &bare,
+            &[
+                "log",
+                "-1",
+                "--format=%(trailers:key=Plan-Blob,valueonly)",
+                sha,
+            ],
+        );
+        assert_eq!(trailer.trim(), blob);
+    }
+    // H4 de la ronda 1: un lote con tareas ya aprobadas se rechaza entero
+    // antes del gesto (`no-pendiente`), sin otro desafio ni commit.
+    let punta = f.punta(&bare);
+    let out = lote_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &vistas[..2], &c);
+    assert_eq!(
+        out,
+        [
+            "approve rechazada id=TASK-001 motivo=no-pendiente",
+            "approve rechazada id=TASK-002 motivo=no-tocada",
+            "approve rechazada lote=2 hechas=0 motivo=no-pendiente",
+        ]
+    );
+    assert_eq!(r.cuantas("confirmar"), 1, "{:?}", r.lineas());
+    assert_eq!(f.punta(&bare), punta);
+}
+
+/// P2.2 (criterio 2): si TASK-002 falla de verdad (su plan es el esqueleto),
+/// el lote se para: queda el commit de TASK-001 y el informe por tarea dice
+/// `ok`, el motivo de TASK-002 y `no-tocada` para TASK-003, con el cierre
+/// `hechas=1`. El esqueleto pasa la revalidacion previa (su version es la
+/// vista): el fallo llega en el paso, tras el desafio.
+#[test]
+fn lote_que_falla_en_la_del_medio_para_e_informa_por_tarea() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("approve-246-p22");
+    let (bare, a) = comun::remoto::preparar_hito_con(&f, 3, |i| i != 2);
+    let clave = f.clave_ssh();
+    let ids = ["TASK-001", "TASK-002", "TASK-003"];
+    let blobs: Vec<String> = ids.iter().map(|id| blob_de(&f, &bare, id)).collect();
+    let vistas: Vec<(&str, &str)> = ids
+        .iter()
+        .zip(&blobs)
+        .map(|(id, b)| (*id, b.as_str()))
+        .collect();
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+    };
+    let base = f.punta(&bare);
+    let out = lote_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &vistas, &c);
+    assert!(
+        out[0].starts_with("approve ok id=TASK-001 commit="),
+        "{out:?}"
+    );
+    assert_eq!(
+        out[1..],
+        [
+            "approve rechazada id=TASK-002 motivo=plan-esqueleto",
+            "approve rechazada id=TASK-003 motivo=no-tocada",
+            "approve rechazada lote=3 hechas=1 motivo=plan-esqueleto",
+        ]
+    );
+    assert_eq!(r.cuantas("confirmar"), 1);
+    let commits = commits_desde(&f, &bare, &base);
+    assert_eq!(commits.len(), 1, "{commits:?}");
+    assert_eq!(valor(&out[0], "commit"), commits[0].get(..12));
+    let md = f.crudo(
+        &bare,
+        &["show", &format!("{RAMA_ESTADO}:TASK-003/tarea.md")],
+    );
+    assert!(md.contains("\nplan_aprobado: false\n"), "{md}");
+}
+
+/// P3.1 (criterio 3): un plan cambiado entre la bandeja y la confirmacion
+/// (un v2 de TASK-002, la del medio, publicado tras leer las versiones)
+/// rechaza el lote entero **antes** del gesto: ningun desafio, ningun commit
+/// de `approve`, `version-cambiada` en TASK-002 y `no-tocada` en las demas.
+#[test]
+fn plan_cambiado_tras_la_bandeja_rechaza_el_lote_entero() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("approve-246-p31");
+    let (bare, a) = comun::remoto::preparar_hito(&f, 3);
+    let clave = f.clave_ssh();
+    let ids = ["TASK-001", "TASK-002", "TASK-003"];
+    let blobs: Vec<String> = ids.iter().map(|id| blob_de(&f, &bare, id)).collect();
+    comun::remoto::guardar_plan_de(
+        &f,
+        &a,
+        f.entorno_ssh(),
+        "TASK-002",
+        &format!("# Plan 2\n\nv2\n\n{}", comun::remoto::REUTILIZACION),
+    );
+    assert_ne!(blob_de(&f, &bare, "TASK-002"), blobs[1]);
+    let vistas: Vec<(&str, &str)> = ids
+        .iter()
+        .zip(&blobs)
+        .map(|(id, b)| (*id, b.as_str()))
+        .collect();
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+    };
+    let antes = f.huella(&bare, &a);
+    let out = lote_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &vistas, &c);
+    assert_eq!(
+        out,
+        [
+            "approve rechazada id=TASK-001 motivo=no-tocada",
+            "approve rechazada id=TASK-002 motivo=version-cambiada",
+            "approve rechazada id=TASK-003 motivo=no-tocada",
+            "approve rechazada lote=3 hechas=0 motivo=version-cambiada",
+        ]
+    );
+    assert!(r.lineas().is_empty(), "{:?}", r.lineas());
+    assert_eq!(f.huella(&bare, &a), antes);
+}
+
+/// P3.2 (criterio 3): la version confirmada es la que sella el hijo. Si el
+/// v2 de TASK-001 se publica entre la revalidacion previa y el sello
+/// (mientras la persona confirma), `version-cambiada` y ningun commit de
+/// `approve`.
+#[test]
+fn la_version_confirmada_es_la_que_sella_el_hijo() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("approve-246-p32");
+    let (bare, a) = comun::remoto::preparar_hito(&f, 2);
+    let clave = f.clave_ssh();
+    let ids = ["TASK-001", "TASK-002"];
+    let blobs: Vec<String> = ids.iter().map(|id| blob_de(&f, &bare, id)).collect();
+    let vistas: Vec<(&str, &str)> = ids
+        .iter()
+        .zip(&blobs)
+        .map(|(id, b)| (*id, b.as_str()))
+        .collect();
+    let r = Registro::default();
+    let mut confirmador = Fijo::nuevo(concedida(), &r);
+    confirmador.durante = Box::new(|| {
+        comun::remoto::guardar_plan_de(
+            &f,
+            &a,
+            f.entorno_ssh(),
+            "TASK-001",
+            &format!("# Plan 1\n\nv2\n\n{}", comun::remoto::REUTILIZACION),
+        );
+    });
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+    };
+    let base = f.punta(&bare);
+    let out = lote_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &vistas, &c);
+    assert_eq!(
+        out,
+        [
+            "approve rechazada id=TASK-001 motivo=version-cambiada",
+            "approve rechazada id=TASK-002 motivo=no-tocada",
+            "approve rechazada lote=2 hechas=0 motivo=version-cambiada",
+        ]
+    );
+    assert_eq!(r.cuantas("confirmar"), 1);
+    let commits = commits_desde(&f, &bare, &base);
+    assert_eq!(commits.len(), 1, "solo el v2: {commits:?}");
+    let asunto = f.crudo(&bare, &["log", "-1", "--format=%s", &commits[0]]);
+    assert!(!asunto.contains("approve"), "{asunto}");
 }
