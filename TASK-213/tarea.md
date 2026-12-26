@@ -7,16 +7,22 @@ sprint: 11
 etiquetas: ["panel", "vue"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-213-estudio-y-prototipo-del-dashboard-del-pa"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
-estimacion: null
+estimacion:
+  calculada: "2026-12-26T00:42:05Z"
+  nivel: "carril+complejidad+tamano"
+  n: 5
+  por_fase: {implementacion: [70, 90], rondas: [0, 0], cierre: [58, 60]}
+  total: [130, 132]
+  agente: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
@@ -42,3 +48,4 @@ Antes de construir el panel en Vue, estudiar como mostrar los datos del proyecto
 |---|---|---|---|---|
 | 2026-12-26T00:13:14Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-26T00:28:12Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-26T00:42:05Z | start | automatico | agente | 0.1.0-rc.1 |
