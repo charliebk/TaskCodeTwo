@@ -1,0 +1,179 @@
+{
+  "version": 3,
+  "tarea": "TASK-213",
+  "pr": 42,
+  "sha": "e49aceee843a00f0d5d772d481ec1aebd2ad969c",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 3,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 4,
+  "nuevos": 4,
+  "persisten": 0,
+  "cerrados": 4,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 3 (incremental): 4 nuevos, 0 persisten, 4 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 4 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 4 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R3-1",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 305,
+        "descripcion": "La frontera solo admite agrupar, sumar, contar y apilar como pintar y declara calcular todo lo demas, pero el documento deja a la pagina divisiones y restas sin campo: medias por tarea de V-coste-fase, lead time por tarea de V-ciclo y el coste medio, progreso y desviacion de los criterios actuales de la 133.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "V-coste-fase, derivacion 'medias por tarea con dato' (suma de tokens / tareas con dato) con la frontera de las lineas 301-307",
+          "esperado": "la media es pintar segun la frontera, o tiene campo y dueno en Rust en la tabla de huecos",
+          "obtenido": "la division no esta en pintar, cae en 'todo lo que no se obtiene asi' (calcular) y no tiene campo ni dueno"
+        }
+      },
+      "ronda": 3,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R3-2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 309,
+        "descripcion": "Atribuye a la decision P6 del plan el 80 % de horas y estimacion y el minimo de dos personas para la carga; la P6 de plan-final.md:434 solo fija 80 % de coste y 30 cierres en 28 dias, y deja el valor final a la eleccion de Carlos, que no los fijo.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "abrir tareas/TASK-213/planificacion/plan-final.md linea 434 (P6)",
+            "comparar con las lineas 308-311 de docs/panel/vistas-del-dashboard.md"
+          ],
+          "fallo_esperado": "P6 no menciona horas, estimacion ni dos personas, aunque el documento se los atribuye"
+        }
+      },
+      "ronda": 3,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R3-3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 285,
+        "descripcion": "La tabla de eleccion ya exige ciclo/espera y cobertura, pero el Mapa de vistas (lineas 56-67) sigue con V-ciclo solo de Fila, sin cobertura ni sin_estimar, y la linea 85 dice que la suma por hito la calcularia Fila; la 4D de la ronda afirma mapa con los campos nuevos.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer la fila V-ciclo de la tabla de eleccion (linea 285)",
+            "leer la fila V-ciclo del Mapa de vistas (linea 63) y buscar 'cobertura' en las lineas 56-67"
+          ],
+          "fallo_esperado": "el mapa no nombra ciclo{mediana,p80}, metricas::agregado ni cobertura, al contrario que la tabla de eleccion"
+        }
+      },
+      "ronda": 3,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R3-4",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 264,
+        "descripcion": "Cada vista debe mostrar su veredicto de cobertura con test en el umbral, pero solo hay umbral para coste, horas/estimacion, prevision y carga; V-burnup, V-cfd, V-ciclo y V-ritmo no tienen umbral y su suficiente queda sin definir.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "cobertura de V-cfd segun la linea 264",
+          "esperado": "un umbral definido (o 'siempre suficiente') que el test de panel::datos pueda fijar en el umbral y a cada lado",
+          "obtenido": "ningun umbral para V-cfd; suficiente indefinido"
+        }
+      },
+      "ronda": 3,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "N1",
+        "severidad": "IMPORTANTE",
+        "clase": "contrato",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 301,
+        "descripcion": "La regla endurecida prohibe a la pagina recuentos y sumas, pero V-coste-fase (tokens por fase y dia, medias), V-avance-hito (horas por hito), V-carga (recuento por persona y veredicto de una sola persona) y V-cfd (recuento diario por banda) siguen necesitandolos y no tienen campo ni dueno en la tabla de huecos; tampoco hay umbral de suficiente para V-burndown-horas ni V-carga.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer la linea 301: la pagina no calcula ni siquiera recuentos ni percentiles",
+            "leer las lineas 84-85, 152, 187-188 y 241: horas por hito, recuento diario por banda, suma diaria de tokens por fase y medias, recuento por persona",
+            "buscar esos resumenes en la tabla de huecos (lineas 253-267) y en docs/adr/F11-1-panel-web.md:97-102 (por_dia[] es cerradas y coste por dia)",
+            "leer la linea 305: suficiente solo tiene umbral para coste y prevision"
+          ],
+          "fallo_esperado": "Ningun campo con dueno entrega tokens por fase y dia, horas por hito, carga por persona ni bandas diarias: la 133 y la 134 no pueden cumplir la regla comun sin pedir campos que el documento no pide"
+        }
+      },
+      "ronda": 2,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "N2",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 265,
+        "descripcion": "El dueno de los resumenes ciclo y espera es Fila, que es una fila por tarea; el agregado entre tareas con mediana y p80 ya vive en metricas::agregado (Calibracion, que usa cuantil y P80), y asignarlo a Fila empuja a un segundo agregador.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "dueno del resumen ciclo{mediana, p80} sobre todas las terminadas",
+          "esperado": "metricas::agregado (agregado.rs:19 importa cuantil y P80; Calibracion {mediana, p80} en :46-52)",
+          "obtenido": "Fila con estimacion::cuantil (metricas/fila.rs:51, struct por tarea)"
+        }
+      },
+      "ronda": 2,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "N3",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 313,
+        "descripcion": "La paridad remite a la tabla de Hechos medidos, que no trae ninguna cifra de los campos nuevos (ritmo, ciclo, cobertura y prevision estan en los apartados 6 de cada vista), y no fija el instante de la foto ni la copia, de los que dependen las ventanas de 7 y 28 dias.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "valores esperados de ritmo.ventana_28 y ciclo.mediana para Topoplanet segun la linea 313",
+          "esperado": "cifras en la seccion citada (50 de 69 en 28 dias, mediana 0,4 h) con instante de referencia 2026-12-26T00:43Z y copia fijada a feff5953/19050dc9",
+          "obtenido": "la tabla Hechos medidos (lineas 36-47) no las trae, el criterio no da instante y panel.rs:565 toma cualquier copia de TC2_COPIA_TOPOPLANET"
+        }
+      },
+      "ronda": 2,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "N4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 266,
+        "descripcion": "Los campos nuevos (ciclo, espera, sin_estimar, cobertura) estan en la tabla de huecos y en los criterios pero no en la tabla de eleccion ni en el mapa de vistas, que siguen pidiendo solo metricas[] para V-ciclo y horas[] para V-burndown-horas.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "columna Campo del contrato que exige de V-ciclo y V-burndown-horas (lineas 282 y 285)",
+          "esperado": "metricas[], ciclo{mediana, p80}, espera{mediana, p80}, cobertura; horas[], sin_estimar, cobertura",
+          "obtenido": "metricas[]; horas[]"
+        }
+      },
+      "ronda": 2,
+      "estado": "cerrado"
+    }
+  ],
+  "origen": "local"
+}
