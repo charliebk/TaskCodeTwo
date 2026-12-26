@@ -164,7 +164,7 @@ flowchart TD
 
 ## H0
 
-107 de 117 terminadas.
+107 de 118 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -178,6 +178,7 @@ flowchart TD
 | 302 | TASK-270 | Editor del plan en Accion | TASK-264, TASK-268 | espera a TASK-264, TASK-268 | — |
 | 303 | TASK-271 | Consola del agente embebida (solo si la PoC N6 da entra) | TASK-264, TASK-269 | espera a TASK-264, TASK-269 | — |
 | 304 | TASK-272 | Nueva tarea por intencion desde el panel | TASK-270 | espera a TASK-270 | — |
+| 305 | TASK-273 | Reparto en cadenas por persona (modulo reparto) | TASK-263 | espera a TASK-263 | — |
 
 ```mermaid
 flowchart TD
@@ -191,6 +192,7 @@ flowchart TD
   T270["TASK-270 · Editor del plan en Accion"]:::espera
   T271["TASK-271 · Consola del agente embebida (solo si la PoC N6 da entra)"]:::espera
   T272["TASK-272 · Nueva tarea por intencion desde el panel"]:::espera
+  T273["TASK-273 · Reparto en cadenas por persona (modulo reparto)"]:::espera
   T092["TASK-092"]:::borde
   T258["TASK-258"]:::borde
   T259["TASK-259"]:::borde
@@ -212,6 +214,7 @@ flowchart TD
   T264 --> T271
   T269 --> T271
   T270 --> T272
+  T263 --> T273
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
