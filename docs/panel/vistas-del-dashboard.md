@@ -261,8 +261,8 @@ Cada vista usa el mismo identificador en este documento, en el prototipo y en el
 | Modelo por fase | `coste.fases[].modelo` | `metricas::coste::de_tarea` | 133 |
 | Previsión | campo de previsión | `estimacion` | 135 |
 | Identidad única | `asignado_a` normalizado | `situacion::quien` | 134 |
-| Cobertura por vista | `cobertura{con_dato, total, suficiente}` por vista y por día (umbrales del 80 % y de 30 cierres y 28 días aplicados en Rust) | `panel::datos` | 133 y 135 |
-| Mediana y p80 de cycle y lead time | resumen `ciclo{mediana, p80}` y `espera{mediana, p80}` | `Fila` con `estimacion::cuantil` | 133 |
+| Cobertura por vista | `cobertura{con_dato, total, suficiente}` por vista y por día (umbrales en Rust: 80 % de tareas con dato para coste, horas y estimación; 30 cierres y 28 días para la previsión; dos personas para la carga) | `panel::datos` | 133, 134 y 135 |
+| Mediana y p80 de cycle y lead time | resumen `ciclo{mediana, p80}` y `espera{mediana, p80}` | `metricas::agregado` (el agregado entre tareas que ya usa `Calibracion`), sobre las filas de `Fila` | 133 |
 | Tareas sin estimar | resumen `sin_estimar` de `horas[]` | `estimacion` | 133 |
 | Hueco de tokens desde 2026-12-19 | diagnóstico, no es un campo | por determinar | TASK-262 |
 
@@ -277,16 +277,16 @@ son las que quería». Se eligen las diez vistas, sin cambios.
 
 | Vista | Elección | Pestaña destino | Campo del contrato que exige |
 |---|---|---|---|
-| `V-avance-hito` | sí | Dashboard (133) | `hitos[]` (hoy); horas por hito en `metricas[]` |
-| `V-burnup` | sí | Dashboard (133) | `por_dia[]`, `fechas.descarte` |
-| `V-burndown-horas` | sí | Dashboard (133) | `horas[]` |
-| `V-ritmo` | sí | Dashboard (133) y proyección (135) | `ritmo.ventana_7`, `ritmo.ventana_28` |
-| `V-cfd` | sí | Dashboard (133) | `fechas.plan`, `fechas.revision` |
-| `V-ciclo` | sí | Dashboard (133) | `metricas[]` |
-| `V-coste-fase` | sí | Dashboard (133) | `tokens`, `coste.fases[]` (hoy); USD con tarifa y modelo |
-| `V-coste-modelo` | sí | Dashboard (133) | `coste.fases[].modelo` |
-| `V-prevision` | sí | Proyección (135) | campo de previsión |
-| `V-carga` | sí | Planificación (134) | `asignado_a` normalizado |
+| `V-avance-hito` | sí | Dashboard (133) | `hitos[]` (hoy); horas por hito en `metricas[]`; `cobertura` |
+| `V-burnup` | sí | Dashboard (133) | `por_dia[]`, `fechas.descarte`; `cobertura` |
+| `V-burndown-horas` | sí | Dashboard (133) | `horas[]`, `sin_estimar`; `cobertura` |
+| `V-ritmo` | sí | Dashboard (133) y proyección (135) | `ritmo.ventana_7`, `ritmo.ventana_28`; `cobertura` |
+| `V-cfd` | sí | Dashboard (133) | `fechas.plan`, `fechas.revision`; `cobertura` |
+| `V-ciclo` | sí | Dashboard (133) | `metricas[]`, `ciclo{mediana, p80}`, `espera{mediana, p80}`; `cobertura` |
+| `V-coste-fase` | sí | Dashboard (133) | `tokens`, `coste.fases[]` (hoy); USD con tarifa y modelo; `cobertura` |
+| `V-coste-modelo` | sí | Dashboard (133) | `coste.fases[].modelo`; `cobertura` |
+| `V-prevision` | sí | Proyección (135) | campo de previsión; `cobertura` |
+| `V-carga` | sí | Planificación (134) | `asignado_a` normalizado; `cobertura` |
 
 ### Criterios actuales (literales, antes de reescribir)
 
@@ -298,19 +298,25 @@ son las que quería». Se eligen las diez vistas, sin cambios.
 
 Se suman a los actuales, que siguen en pie. Regla común: cada campo lo entrega
 su módulo dueño en Rust por el contrato v1 de forma aditiva; la página no
-calcula (decisión 2 del ADR F11-1), ni siquiera recuentos ni percentiles: solo
-pinta campos. Cada vista muestra su cobertura «con dato: N de M» y su veredicto
-desde el campo `cobertura`, que calcula `panel::datos` con los umbrales de la
-decisión P6 del plan (80 % de cobertura de coste; 30 cierres y 28 días para la
-previsión); sin `suficiente`, la vista dice «sin datos suficientes» en lugar de
-pintar (test de `panel::datos` en el umbral y a cada lado).
+calcula (decisión 2 del ADR F11-1). Frontera: **pintar** incluye agrupar,
+sumar, contar y apilar por día, por fase, por hito o por persona campos que el
+contrato ya entrega (la página puede sumar los tokens de `coste.fases[]` del
+día o contar las tareas de una persona); **calcular**, que queda en Rust, es
+todo lo que no se obtiene así: percentiles, ritmo y ventanas, previsiones,
+umbrales y veredictos de suficiencia, normalización de identidades y fechas que
+el contrato no trae. Cada vista muestra su cobertura «con dato: N de M» y su
+veredicto desde el campo `cobertura`, que calcula `panel::datos` con los
+umbrales de la decisión P6 del plan (80 % de tareas con dato para coste, horas
+y estimación; 30 cierres y 28 días para la previsión; al menos dos personas
+para la carga); sin `suficiente`, la vista dice «sin datos suficientes» en
+lugar de pintar (test de `panel::datos` en el umbral y a cada lado).
 
 TASK-133 (pestaña Dashboard):
 
-- `V-avance-hito`, `V-burnup`, `V-ritmo`, `V-cfd`, `V-ciclo` y `V-coste-fase` se pintan con los campos `por_dia[]`, `fechas.descarte`, `ritmo.ventana_7`/`ventana_28`, `fechas.plan`/`fechas.revision`, `metricas[]` y los resúmenes `ciclo{mediana, p80}` y `espera{mediana, p80}`, que entregan `panel::datos` y `metricas::fila::Fila` (con `estimacion::cuantil` para los percentiles) (test por campo con fixture).
+- `V-avance-hito`, `V-burnup`, `V-ritmo`, `V-cfd`, `V-ciclo` y `V-coste-fase` se pintan con los campos `por_dia[]`, `fechas.descarte`, `ritmo.ventana_7`/`ventana_28`, `fechas.plan`/`fechas.revision`, `metricas[]` y los resúmenes `ciclo{mediana, p80}` y `espera{mediana, p80}`, que entregan `panel::datos`, `metricas::fila::Fila` y `metricas::agregado` (test por campo con fixture).
 - `V-burndown-horas` se pinta con `horas[]` y su resumen `sin_estimar`, que entrega `estimacion`; una tarea sin estimación no se suma y cuenta en `sin_estimar` (test de `estimacion`).
 - `V-coste-modelo` se pinta con `coste.fases[].modelo`, que entrega `metricas::coste::de_tarea`; `V-coste-fase` muestra USD solo cuando hay tarifa y modelo, y si no, tokens rotulados «equivalente API» (test).
-- La paridad con Topoplanet se comprueba sobre la copia de la TASK-130: para la foto `feff5953`/`19050dc9`, los campos nuevos dan las cifras de «Hechos medidos que condicionan las vistas» de este documento, que el test fija como valores esperados en su propio fixture; no lee el prototipo, que está fuera del repo (test). Concreta el criterio 6 actual de la TASK-133, que sigue en pie para las cifras de `herramientas/panel`.
+- La paridad con Topoplanet se comprueba sobre la copia de la TASK-130: el test usa la copia que nombra `TC2_COPIA_TOPOPLANET`, fijada en la foto `feff5953`/`19050dc9`, y un instante de referencia explícito para las ventanas de 7 y 28 días (el de la extracción de esta tarea, 2026-12-26T00:43Z, en hora de Madrid como el resto del documento). Los valores esperados de los campos nuevos los calcula la TASK-133 una vez sobre esa foto y ese instante, se contrastan a mano con los recuentos de «Hechos medidos que condicionan las vistas» donde coinciden (cierres, cobertura, cola) y quedan escritos en el fixture del test; no lee el prototipo, que está fuera del repo (test). Concreta el criterio 6 actual de la TASK-133, que sigue en pie para las cifras de `herramientas/panel`.
 
 TASK-134 (pestaña Planificación):
 
