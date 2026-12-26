@@ -201,7 +201,7 @@ Cada vista usa el mismo identificador en este documento, en el prototipo y en el
 
 1. **Pregunta.** ¿Qué modelos concentran el consumo?
 2. **Campos del contrato.** Ninguno: `coste.fases[]` trae `fase`, `usd_micro`,
-   `exacto` y `estimado`, sin el modelo.
+   `exacto`, `estimado`, `avisos` y `fuente_tarifa`, sin el modelo.
 3. **Derivación.** Agrupar `fases[].modelo`. El modelo ya lo resuelve
    `metricas::coste::de_tarea` desde la elección de rol de la tarea, así que
    exponerlo es barato.
@@ -261,6 +261,9 @@ Cada vista usa el mismo identificador en este documento, en el prototipo y en el
 | Modelo por fase | `coste.fases[].modelo` | `metricas::coste::de_tarea` | 133 |
 | Previsión | campo de previsión | `estimacion` | 135 |
 | Identidad única | `asignado_a` normalizado | `situacion::quien` | 134 |
+| Cobertura por vista | `cobertura{con_dato, total, suficiente}` por vista y por día (umbrales del 80 % y de 30 cierres y 28 días aplicados en Rust) | `panel::datos` | 133 y 135 |
+| Mediana y p80 de cycle y lead time | resumen `ciclo{mediana, p80}` y `espera{mediana, p80}` | `Fila` con `estimacion::cuantil` | 133 |
+| Tareas sin estimar | resumen `sin_estimar` de `horas[]` | `estimacion` | 133 |
 | Hueco de tokens desde 2026-12-19 | diagnóstico, no es un campo | por determinar | TASK-262 |
 
 ## Criterios reescritos de TASK-133, TASK-134 y TASK-135
@@ -295,17 +298,19 @@ son las que quería». Se eligen las diez vistas, sin cambios.
 
 Se suman a los actuales, que siguen en pie. Regla común: cada campo lo entrega
 su módulo dueño en Rust por el contrato v1 de forma aditiva; la página no
-calcula (decisión 2 del ADR F11-1). Cada vista muestra su cobertura «con dato:
-N de M» y, por debajo de los umbrales de la decisión P6 del plan (80 % de
-cobertura de coste; 30 cierres y 28 días para la previsión), dice «sin datos
-suficientes» en lugar de pintar.
+calcula (decisión 2 del ADR F11-1), ni siquiera recuentos ni percentiles: solo
+pinta campos. Cada vista muestra su cobertura «con dato: N de M» y su veredicto
+desde el campo `cobertura`, que calcula `panel::datos` con los umbrales de la
+decisión P6 del plan (80 % de cobertura de coste; 30 cierres y 28 días para la
+previsión); sin `suficiente`, la vista dice «sin datos suficientes» en lugar de
+pintar (test de `panel::datos` en el umbral y a cada lado).
 
 TASK-133 (pestaña Dashboard):
 
-- `V-avance-hito`, `V-burnup`, `V-ritmo`, `V-cfd`, `V-ciclo` y `V-coste-fase` se pintan con los campos `por_dia[]`, `fechas.descarte`, `ritmo.ventana_7`/`ventana_28`, `fechas.plan`/`fechas.revision` y `metricas[]`, que entregan `panel::datos` y `metricas::fila::Fila` (test por campo con fixture).
-- `V-burndown-horas` se pinta con `horas[]`, que entrega `estimacion`; sin estimación en una tarea, la vista la cuenta como «sin estimar» y no la suma (test).
+- `V-avance-hito`, `V-burnup`, `V-ritmo`, `V-cfd`, `V-ciclo` y `V-coste-fase` se pintan con los campos `por_dia[]`, `fechas.descarte`, `ritmo.ventana_7`/`ventana_28`, `fechas.plan`/`fechas.revision`, `metricas[]` y los resúmenes `ciclo{mediana, p80}` y `espera{mediana, p80}`, que entregan `panel::datos` y `metricas::fila::Fila` (con `estimacion::cuantil` para los percentiles) (test por campo con fixture).
+- `V-burndown-horas` se pinta con `horas[]` y su resumen `sin_estimar`, que entrega `estimacion`; una tarea sin estimación no se suma y cuenta en `sin_estimar` (test de `estimacion`).
 - `V-coste-modelo` se pinta con `coste.fases[].modelo`, que entrega `metricas::coste::de_tarea`; `V-coste-fase` muestra USD solo cuando hay tarifa y modelo, y si no, tokens rotulados «equivalente API» (test).
-- La paridad con Topoplanet se comprueba sobre la copia de la TASK-130, con las mismas cifras que el prototipo de la TASK-213 para la misma foto (test).
+- La paridad con Topoplanet se comprueba sobre la copia de la TASK-130: para la foto `feff5953`/`19050dc9`, los campos nuevos dan las cifras de «Hechos medidos que condicionan las vistas» de este documento, que el test fija como valores esperados en su propio fixture; no lee el prototipo, que está fuera del repo (test). Concreta el criterio 6 actual de la TASK-133, que sigue en pie para las cifras de `herramientas/panel`.
 
 TASK-134 (pestaña Planificación):
 
@@ -315,6 +320,10 @@ TASK-135 (proyección):
 
 - `V-prevision` muestra la fecha de fin con mediana y p80 desde un campo de previsión que entrega `estimacion` reutilizando `cuantil` y `suma_remuestreada`, con el aviso de F1-17 de que el p80 se queda corto; con menos de 30 cierres o 28 días de historia dice «sin datos para prever» (test).
 - `V-ritmo` de 28 días comparte el campo `ritmo.ventana_28` con la TASK-133.
+
+TASK-136 (E2E y paridad):
+
+- Su criterio 2 («Con una copia de Topoplanet, mismas cifras que su panel») se amplía a las diez vistas: la suite E2E abre la pestaña Dashboard sobre la copia y comprueba que cada vista pinta los valores del fixture de la TASK-133 y el veredicto de su campo `cobertura` (test).
 
 Vía de aplicación (decisión P2 del plan): `tc2` no tiene orden para reescribir
 los criterios de otra tarea, así que estos criterios se copian al `tarea.md` de
