@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel", "vue"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-213-estudio-y-prototipo-del-dashboard-del-pa"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "opus", skills: ["taskcodetwo:code-quality-reviewer"], regla: null, reglas: ["M05", "S09", "S12", "S14", "S16"], avisos: ["no-instalado:taskcodetwo:code-quality-reviewer"]}
 estimacion:
   calculada: "2026-12-26T00:42:05Z"
   nivel: "carril+complejidad+tamano"
@@ -53,3 +53,4 @@ Antes de construir el panel en Vue, estudiar como mostrar los datos del proyecto
 | 2026-12-26T00:13:14Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-26T00:28:12Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-26T00:42:05Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-26T01:49:20Z | review | automatico | agente | 0.1.0-rc.1 |
