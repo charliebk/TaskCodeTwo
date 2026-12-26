@@ -1,0 +1,163 @@
+{
+  "version": 3,
+  "tarea": "TASK-213",
+  "pr": 42,
+  "sha": "23a64258e1caa41de6c9ea9f111fac386adb2ef0",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 2,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 3,
+  "nuevos": 4,
+  "persisten": 0,
+  "cerrados": 3,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 2 (incremental): 4 nuevos, 0 persisten, 3 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 3 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 4 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "N1",
+        "severidad": "IMPORTANTE",
+        "clase": "contrato",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 301,
+        "descripcion": "La regla endurecida prohibe a la pagina recuentos y sumas, pero V-coste-fase (tokens por fase y dia, medias), V-avance-hito (horas por hito), V-carga (recuento por persona y veredicto de una sola persona) y V-cfd (recuento diario por banda) siguen necesitandolos y no tienen campo ni dueno en la tabla de huecos; tampoco hay umbral de suficiente para V-burndown-horas ni V-carga.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer la linea 301: la pagina no calcula ni siquiera recuentos ni percentiles",
+            "leer las lineas 84-85, 152, 187-188 y 241: horas por hito, recuento diario por banda, suma diaria de tokens por fase y medias, recuento por persona",
+            "buscar esos resumenes en la tabla de huecos (lineas 253-267) y en docs/adr/F11-1-panel-web.md:97-102 (por_dia[] es cerradas y coste por dia)",
+            "leer la linea 305: suficiente solo tiene umbral para coste y prevision"
+          ],
+          "fallo_esperado": "Ningun campo con dueno entrega tokens por fase y dia, horas por hito, carga por persona ni bandas diarias: la 133 y la 134 no pueden cumplir la regla comun sin pedir campos que el documento no pide"
+        }
+      },
+      "ronda": 2,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "N2",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 265,
+        "descripcion": "El dueno de los resumenes ciclo y espera es Fila, que es una fila por tarea; el agregado entre tareas con mediana y p80 ya vive en metricas::agregado (Calibracion, que usa cuantil y P80), y asignarlo a Fila empuja a un segundo agregador.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "dueno del resumen ciclo{mediana, p80} sobre todas las terminadas",
+          "esperado": "metricas::agregado (agregado.rs:19 importa cuantil y P80; Calibracion {mediana, p80} en :46-52)",
+          "obtenido": "Fila con estimacion::cuantil (metricas/fila.rs:51, struct por tarea)"
+        }
+      },
+      "ronda": 2,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "N3",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 313,
+        "descripcion": "La paridad remite a la tabla de Hechos medidos, que no trae ninguna cifra de los campos nuevos (ritmo, ciclo, cobertura y prevision estan en los apartados 6 de cada vista), y no fija el instante de la foto ni la copia, de los que dependen las ventanas de 7 y 28 dias.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "valores esperados de ritmo.ventana_28 y ciclo.mediana para Topoplanet segun la linea 313",
+          "esperado": "cifras en la seccion citada (50 de 69 en 28 dias, mediana 0,4 h) con instante de referencia 2026-12-26T00:43Z y copia fijada a feff5953/19050dc9",
+          "obtenido": "la tabla Hechos medidos (lineas 36-47) no las trae, el criterio no da instante y panel.rs:565 toma cualquier copia de TC2_COPIA_TOPOPLANET"
+        }
+      },
+      "ronda": 2,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "N4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 266,
+        "descripcion": "Los campos nuevos (ciclo, espera, sin_estimar, cobertura) estan en la tabla de huecos y en los criterios pero no en la tabla de eleccion ni en el mapa de vistas, que siguen pidiendo solo metricas[] para V-ciclo y horas[] para V-burndown-horas.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "columna Campo del contrato que exige de V-ciclo y V-burndown-horas (lineas 282 y 285)",
+          "esperado": "metricas[], ciclo{mediana, p80}, espera{mediana, p80}, cobertura; horas[], sin_estimar, cobertura",
+          "obtenido": "metricas[]; horas[]"
+        }
+      },
+      "ronda": 2,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "contrato",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 306,
+        "descripcion": "Los criterios nuevos dicen que la pagina no calcula (decision 2 del ADR F11-1), pero le dejan contar «sin estimar», la cobertura «con dato: N de M», el umbral del 80 % por dia y la mediana y el p80 del ciclo, sin ningun campo ni dueno en la tabla de huecos. La 133 no se puede cumplir sin incumplir el ADR o sin pedir un campo que el documento no pide.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer la linea 297-298 del documento: «la página no calcula (decisión 2 del ADR F11-1)»",
+            "leer la linea 306: «la vista la cuenta como «sin estimar» y no la suma»",
+            "leer las lineas 298-301: cobertura «con dato: N de M» y umbral del 80 % por vista",
+            "buscar en la tabla de huecos (lineas 253-264) un campo de cobertura o de cuantiles del ciclo, y en docs/adr/F11-1-panel-web.md:97-102"
+          ],
+          "fallo_esperado": "No existe ningun campo de cobertura ni de cuantiles del ciclo con dueno en Rust: esos calculos quedan en la pagina, en contra de la regla que el propio criterio declara"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 308,
+        "descripcion": "El criterio de paridad compara con las cifras del prototipo, que no esta en el repo (carpeta de pruebas temporal o artifact privado), asi que un test no puede leerlas. Ademas no reformula el criterio 6 de la 133 ni la paridad de la 136, como pedian el paso 3 y P4 del plan.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "buscar el prototipo en el clon: no hay ningun index.html del prototipo ni fixture con sus cifras",
+            "leer el paso 3 y P4 del plan-final.md: reformular la paridad de la 133 (criterio 6) y de la 136",
+            "leer la linea 296 del documento («que siguen en pie») y buscar «136»: no aparece"
+          ],
+          "fallo_esperado": "Un test de la 133 no puede obtener «las mismas cifras que el prototipo» desde el repo, y la 136 se queda sin reformular"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 203,
+        "descripcion": "La lista de campos de coste.fases[] esta incompleta: los JSON reales traen tambien avisos y fuente_tarifa. La conclusion de que no hay modelo si es cierta.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "claves de tareas[].coste.fases[] en panel-taskcodetwo.json y panel-topoplanet.json",
+          "esperado": "fase, usd_micro, exacto, estimado (lo que dice el documento)",
+          "obtenido": "avisos, estimado, exacto, fase, fuente_tarifa, usd_micro"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    }
+  ],
+  "origen": "local"
+}
