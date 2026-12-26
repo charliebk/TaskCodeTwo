@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-263-adr-el-panel-como-puesto-de-trabajo"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Decision de Carlos 2026-12-26: todo se hace desde el dashboard, nada en el termi
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-26T03:18:43Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-26T03:32:19Z | approve | automatico | persona | 0.1.0-rc.1 |
