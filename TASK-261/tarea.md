@@ -6,15 +6,15 @@ tipo: "feature"
 sprint: 11
 etiquetas: []
 complejidad: null
-carril: null
-estado: "planificada"
+carril: "funcionalidad"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "feature/task-261-orden-de-tc2-para-reescribir-criterios"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M04", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:palabra:firma"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
+  implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], senales: ["puertas-seguridad:palabra:firma"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
   calculada: "2026-12-26T00:59:25Z"
@@ -51,3 +51,4 @@ Friccion de la TASK-213 (hallazgo 44): tc2 no tiene orden para cambiar los crite
 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
+| 2026-12-26T09:54:52Z | plan | automatico | agente | 0.1.0-rc.1 |

@@ -42,14 +42,15 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-263 (en curso)
-- **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-261, TASK-262, TASK-134, TASK-266
+- **En marcha:** TASK-261 (en diseño), TASK-263 (en curso)
+- **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-262, TASK-134, TASK-266
 - **Hitos sin título:** H0
 
 ## En curso
 
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
+| TASK-261 | Orden de tc2 para reescribir criterios de una tarea con permiso de la persona | — | H11 | — |
 | TASK-263 | ADR: el panel como puesto de trabajo unico de la persona | @charliebk | H11 | — |
 
 ## En revisión
@@ -115,7 +116,7 @@ flowchart TD
 | 170 | TASK-258 | finish por POST del panel con una tarea y la punta de la rama exigida | TASK-246 | lista para empezar | — |
 | 171 | TASK-259 | Trailers Origen y Lote en los commits del lote de approve | TASK-246 | lista para empezar | — |
 | 172 | TASK-260 | Rechazar lotes de mas de una tarea con Windows Hello facial | TASK-246, TASK-257 | espera a TASK-257 | — |
-| 173 | TASK-261 | Orden de tc2 para reescribir criterios de una tarea con permiso de la persona | — | lista para empezar | — |
+| 173 | TASK-261 | Orden de tc2 para reescribir criterios de una tarea con permiso de la persona | — | en diseño | — |
 | 174 | TASK-262 | Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19 | — | lista para empezar | — |
 | 175 | TASK-263 | ADR: el panel como puesto de trabajo unico de la persona | — | en curso | @charliebk |
 | 186 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-122, TASK-213, TASK-241 | lista para empezar | — |
@@ -129,7 +130,7 @@ flowchart TD
   T258["TASK-258 · finish por POST del panel con una tarea y la punta de la rama exigida"]:::lista
   T259["TASK-259 · Trailers Origen y Lote en los commits del lote de approve"]:::lista
   T260["TASK-260 · Rechazar lotes de mas de una tarea con Windows Hello facial"]:::espera
-  T261["TASK-261 · Orden de tc2 para reescribir criterios de una tarea con permiso de la persona"]:::lista
+  T261["TASK-261 · Orden de tc2 para reescribir criterios de una tarea con permiso de la persona"]:::marcha
   T262["TASK-262 · Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19"]:::lista
   T263["TASK-263 · ADR: el panel como puesto de trabajo unico de la persona"]:::marcha
   T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::lista
