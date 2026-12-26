@@ -45,6 +45,7 @@ Antes de construir el panel en Vue, estudiar como mostrar los datos del proyecto
 ## Autorrevision
 
 - 4D — 5280bf07: helper buscado (contrato v1 panel::datos::componer, Fechas, CosteDeFase, metricas::fila::Fila, estimacion::cuantil y Rango, suma_remuestreada, situacion::quien, paridad_con_topoplanet), usos buscados (el prototipo lee solo tc2 panel --json y tc2 metricas --json; derivaciones aisladas en el bloque derivar con su dueno en Rust; criterios nuevos citan cada campo y su modulo), criterios citados (C1 documento por vista, C2 prototipo con datos reales como artifact privado, C3 eleccion literal de Carlos y criterios de 133, 134 y 135), 0 tests mutados
+- 4D ronda 2 — 23a64258: helper buscado (estimacion::cuantil para los percentiles, panel::datos como dueno de la cobertura, tabla de huecos existente ampliada), usos buscados (todos los calculos que los criterios dejaban a la pagina: cobertura, umbrales, sin_estimar, mediana y p80 de ciclo; paridad de 133 criterio 6 y 136 criterio 2), criterios citados (H1 decision 2 del ADR F11-1, H2 paso 3 y P4 del plan, H3 campos reales de coste.fases), 0 tests mutados
 
 ## Transiciones
 
