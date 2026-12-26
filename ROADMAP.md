@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-246 (en revisión)
-- **Listas para empezar:** TASK-213, TASK-257
+- **En marcha:** ninguna
+- **Listas para empezar:** TASK-213, TASK-257, TASK-258, TASK-259
 - **Hitos sin título:** H0
 
 ## En curso
@@ -52,9 +52,7 @@ Ninguna.
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-246 | F11-9c Lote de aprobar y cerrar por POST desde el panel | @charliebk | H11 | TASK-245 |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -106,17 +104,16 @@ flowchart TD
 
 ## H11 — Panel web: dashboard y planificación
 
-8 de 18 terminadas.
+9 de 18 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 160 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | lista para empezar | — |
 | 165 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-213, TASK-243, TASK-241 | espera a TASK-213 | — |
-| 168 | TASK-246 | F11-9c Lote de aprobar y cerrar por POST desde el panel | TASK-245 | en revisión | @charliebk |
 | 169 | TASK-257 | Windows Hello con la cara: presencia sin intencion en --confirmar so | — | lista para empezar | — |
-| 170 | TASK-258 | finish por POST del panel con una tarea y la punta de la rama exigida | TASK-246 | espera a TASK-246 | — |
-| 171 | TASK-259 | Trailers Origen y Lote en los commits del lote de approve | TASK-246 | espera a TASK-246 | — |
-| 172 | TASK-260 | Rechazar lotes de mas de una tarea con Windows Hello facial | TASK-246, TASK-257 | espera a TASK-246, TASK-257 | — |
+| 170 | TASK-258 | finish por POST del panel con una tarea y la punta de la rama exigida | TASK-246 | lista para empezar | — |
+| 171 | TASK-259 | Trailers Origen y Lote en los commits del lote de approve | TASK-246 | lista para empezar | — |
+| 172 | TASK-260 | Rechazar lotes de mas de una tarea con Windows Hello facial | TASK-246, TASK-257 | espera a TASK-257 | — |
 | 183 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-122, TASK-213, TASK-241 | espera a TASK-213 | — |
 | 184 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
 | 185 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 | — |
@@ -125,10 +122,9 @@ flowchart TD
 flowchart TD
   T213["TASK-213 · Estudio y prototipo del dashboard del panel con datos reales"]:::lista
   T133["TASK-133 · F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea"]:::espera
-  T246["TASK-246 · F11-9c Lote de aprobar y cerrar por POST desde el panel"]:::marcha
   T257["TASK-257 · Windows Hello con la cara: presencia sin intencion en --confirmar so"]:::lista
-  T258["TASK-258 · finish por POST del panel con una tarea y la punta de la rama exigida"]:::espera
-  T259["TASK-259 · Trailers Origen y Lote en los commits del lote de approve"]:::espera
+  T258["TASK-258 · finish por POST del panel con una tarea y la punta de la rama exigida"]:::lista
+  T259["TASK-259 · Trailers Origen y Lote en los commits del lote de approve"]:::lista
   T260["TASK-260 · Rechazar lotes de mas de una tarea con Windows Hello facial"]:::espera
   T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::espera
   T135["TASK-135 · F11-7 Proyeccion de fechas por persona con el ritmo medido"]:::espera
@@ -138,12 +134,11 @@ flowchart TD
   T130["TASK-130"]:::terminada
   T241["TASK-241"]:::terminada
   T243["TASK-243"]:::terminada
-  T245["TASK-245"]:::terminada
+  T246["TASK-246"]:::terminada
   T129 --> T213
   T213 --> T133
   T243 --> T133
   T241 --> T133
-  T245 --> T246
   T246 --> T258
   T246 --> T259
   T246 --> T260
@@ -157,7 +152,6 @@ flowchart TD
   T134 --> T136
   T135 --> T136
   classDef lista fill:#d4f7d4,stroke:#2e7d32
-  classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
 ```
@@ -181,7 +175,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 275.
+Total: 276.
 
 <details>
 <summary>Ver la lista</summary>
@@ -453,6 +447,7 @@ Total: 275.
 - TASK-243 — F11-3b Coste por tarea en tc2 panel --json (H11)
 - TASK-244 — F11-9a Bandeja Pendiente de ti en tc2 panel --json (H11)
 - TASK-245 — F11-9b Confirmacion personal y accion de una tarea desde el panel (H11)
+- TASK-246 — F11-9c Lote de aprobar y cerrar por POST desde el panel (H11)
 - TASK-248 — Confiar exige a la persona (parte a de TASK-247) (H0)
 - TASK-249 — Aviso del hook y adenda F1-8 de quien confia (parte b de TASK-247) (H0)
 - TASK-251 — grafo comparte el detector de ciclos (parte a de TASK-250) (H0)

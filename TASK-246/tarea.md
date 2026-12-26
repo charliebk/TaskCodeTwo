@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel", "seguridad"]
 complejidad: "alta"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-246-f11-9c-lote-de-aprobar-y-cerrar-por-post"
@@ -27,7 +27,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-21"
-actualizado: "2026-12-25"
+actualizado: "2026-12-26"
 dependencias: ["TASK-245"]
 ---
 ## Objetivo
@@ -73,6 +73,15 @@ Divergencias con el plan: el bucle del lote vive en `plan::aprobar_lote_confirma
 - 4D — cc6ecf9f: helper buscado (Desafio y quien_confirmado, version_del_plan, paso_aprobar_version, Cerrojo::tomar extendido con tomar_en, MAX_LOTE frente a MAX_HITO, accion::ejecutar, leer_peticion/responder/origin_valido extendidos, con_quien/guardar_plan/preparar_hito extendidos), usos buscados (Desafio::nuevo en plan, terminar y tests; transicion y de_una_tarea en lib.rs; PLAZO y accion::ejecutar; include_str de panel sustituido por read_dir), criterios citados (C1 POST sin Origin 403 y rama sin cambios; C2 un desafio, N commits y parada con informe por tarea; C3 plan cambiado rechazado antes del gesto y al sellar), 9 tests mutados
 - 4D ronda 2 — 2d14bb3c: helper buscado (Bloqueado/terminado/id_de de trabajo::tests, post/contexto de servidor::tests extendido con post_de, Varias de accion::tests, pedir/pedir_con de panel_servidor, tomar_confirmacion reutilizado en terminar.rs, lote_confirmado/blob_de de aprobar.rs), usos buscados (motivos sin-respuesta/sin-linea solo los produce accion::ejecutar; los tres topes MAX_LOTE en accion, post_trabajo y validar_lote; tomar_confirmacion en approve y finish), criterios citados (C1 defensa del POST 413/400/415; C2 tope, no-pendiente, un escritor e informe por tarea con desconocido; plan paso 7 y decisiones 5, 7, 10 y 11 de la adenda), 9 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 72 | 81 | 9 | 0.11 | 0.89 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 54 | 76 | 22 | 0.29 | 0.71 |
+| total | 131 | 157 | 26 | 0.16 | 0.84 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -81,3 +90,4 @@ Divergencias con el plan: el bucle del lote vive en `plan::aprobar_lote_confirma
 | 2026-12-25T20:02:37Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-25T21:14:59Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-25T22:41:40Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-26T00:11:58Z | finish | automatico | persona | 0.1.0-rc.1 |
