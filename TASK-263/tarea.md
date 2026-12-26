@@ -7,21 +7,21 @@ sprint: 11
 etiquetas: ["panel"]
 complejidad: null
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-263-adr-el-panel-como-puesto-de-trabajo"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M04", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:palabra:identidad", "puertas-seguridad:palabra:seguridad"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], senales: ["puertas-seguridad:palabra:identidad", "puertas-seguridad:palabra:seguridad"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-26T01:48:53Z"
-  nivel: "repo"
-  n: 274
-  por_fase: {implementacion: [45, 74], rondas: [0, 41], cierre: [37, 64]}
-  total: [99, 154]
+  calculada: "2026-12-26T09:30:38Z"
+  nivel: "carril"
+  n: 18
+  por_fase: {implementacion: [72, 135], rondas: [0, 0], cierre: [57, 91]}
+  total: [131, 213]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -54,3 +54,4 @@ Decision de Carlos 2026-12-26: todo se hace desde el dashboard, nada en el termi
 |---|---|---|---|---|
 | 2026-12-26T03:18:43Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-26T03:32:19Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-26T09:30:38Z | start | automatico | agente | 0.1.0-rc.1 |
