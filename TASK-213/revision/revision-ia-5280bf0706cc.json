@@ -1,0 +1,83 @@
+{
+  "version": 3,
+  "tarea": "TASK-213",
+  "pr": 42,
+  "sha": "5280bf0706ccc03066d831233507a87aa0100b9d",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 2,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 3 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 3 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "contrato",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 306,
+        "descripcion": "Los criterios nuevos dicen que la pagina no calcula (decision 2 del ADR F11-1), pero le dejan contar «sin estimar», la cobertura «con dato: N de M», el umbral del 80 % por dia y la mediana y el p80 del ciclo, sin ningun campo ni dueno en la tabla de huecos. La 133 no se puede cumplir sin incumplir el ADR o sin pedir un campo que el documento no pide.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer la linea 297-298 del documento: «la página no calcula (decisión 2 del ADR F11-1)»",
+            "leer la linea 306: «la vista la cuenta como «sin estimar» y no la suma»",
+            "leer las lineas 298-301: cobertura «con dato: N de M» y umbral del 80 % por vista",
+            "buscar en la tabla de huecos (lineas 253-264) un campo de cobertura o de cuantiles del ciclo, y en docs/adr/F11-1-panel-web.md:97-102"
+          ],
+          "fallo_esperado": "No existe ningun campo de cobertura ni de cuantiles del ciclo con dueno en Rust: esos calculos quedan en la pagina, en contra de la regla que el propio criterio declara"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 308,
+        "descripcion": "El criterio de paridad compara con las cifras del prototipo, que no esta en el repo (carpeta de pruebas temporal o artifact privado), asi que un test no puede leerlas. Ademas no reformula el criterio 6 de la 133 ni la paridad de la 136, como pedian el paso 3 y P4 del plan.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "buscar el prototipo en el clon: no hay ningun index.html del prototipo ni fixture con sus cifras",
+            "leer el paso 3 y P4 del plan-final.md: reformular la paridad de la 133 (criterio 6) y de la 136",
+            "leer la linea 296 del documento («que siguen en pie») y buscar «136»: no aparece"
+          ],
+          "fallo_esperado": "Un test de la 133 no puede obtener «las mismas cifras que el prototipo» desde el repo, y la 136 se queda sin reformular"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/panel/vistas-del-dashboard.md",
+        "linea": 203,
+        "descripcion": "La lista de campos de coste.fases[] esta incompleta: los JSON reales traen tambien avisos y fuente_tarifa. La conclusion de que no hay modelo si es cierta.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "claves de tareas[].coste.fases[] en panel-taskcodetwo.json y panel-topoplanet.json",
+          "esperado": "fase, usd_micro, exacto, estimado (lo que dice el documento)",
+          "obtenido": "avisos, estimado, exacto, fase, fuente_tarifa, usd_micro"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
