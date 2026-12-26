@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel", "vue"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-213-estudio-y-prototipo-del-dashboard-del-pa"
@@ -73,6 +73,15 @@ Revision (modo local, 3 rondas; la 3 como ronda extra autorizada por Carlos el 2
 
 Decisiones posteriores de Carlos (2026-12-26) que no cambian esta tarea pero si el panel: todo se hara desde el dashboard, con pestanas separadas en Informacion, Trabajo y Accion; van al ADR de la TASK-263.
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 70 | 63 | 7 | 0.12 | 1.12 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 58 | 56 | 2 | 0.04 | 1.04 |
+| total | 130 | 118 | 12 | 0.10 | 1.10 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -81,3 +90,4 @@ Decisiones posteriores de Carlos (2026-12-26) que no cambian esta tarea pero si 
 | 2026-12-26T00:28:12Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-26T00:42:05Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-26T01:49:20Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-26T03:19:06Z | finish | automatico | persona | 0.1.0-rc.1 |

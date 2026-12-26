@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-213 (en revisión), TASK-263 (en diseño)
-- **Listas para empezar:** TASK-257, TASK-258, TASK-259, TASK-261, TASK-262
+- **En marcha:** TASK-263 (en diseño)
+- **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-261, TASK-262, TASK-134
 - **Hitos sin título:** H0
 
 ## En curso
@@ -54,9 +54,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | @charliebk | H11 | TASK-129 |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -108,12 +106,11 @@ flowchart TD
 
 ## H11 — Panel web: dashboard y planificación
 
-9 de 21 terminadas.
+10 de 21 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 160 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | en revisión | @charliebk |
-| 165 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-213, TASK-243, TASK-241 | espera a TASK-213 | — |
+| 165 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-213, TASK-243, TASK-241 | lista para empezar | — |
 | 169 | TASK-257 | Windows Hello con la cara: presencia sin intencion en --confirmar so | — | lista para empezar | — |
 | 170 | TASK-258 | finish por POST del panel con una tarea y la punta de la rama exigida | TASK-246 | lista para empezar | — |
 | 171 | TASK-259 | Trailers Origen y Lote en los commits del lote de approve | TASK-246 | lista para empezar | — |
@@ -121,14 +118,13 @@ flowchart TD
 | 173 | TASK-261 | Orden de tc2 para reescribir criterios de una tarea con permiso de la persona | — | lista para empezar | — |
 | 174 | TASK-262 | Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19 | — | lista para empezar | — |
 | 175 | TASK-263 | ADR: el panel como puesto de trabajo unico de la persona | — | en diseño | — |
-| 186 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-122, TASK-213, TASK-241 | espera a TASK-213 | — |
+| 186 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-122, TASK-213, TASK-241 | lista para empezar | — |
 | 187 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
 | 188 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 | — |
 
 ```mermaid
 flowchart TD
-  T213["TASK-213 · Estudio y prototipo del dashboard del panel con datos reales"]:::marcha
-  T133["TASK-133 · F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea"]:::espera
+  T133["TASK-133 · F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea"]:::lista
   T257["TASK-257 · Windows Hello con la cara: presencia sin intencion en --confirmar so"]:::lista
   T258["TASK-258 · finish por POST del panel con una tarea y la punta de la rama exigida"]:::lista
   T259["TASK-259 · Trailers Origen y Lote en los commits del lote de approve"]:::lista
@@ -136,16 +132,15 @@ flowchart TD
   T261["TASK-261 · Orden de tc2 para reescribir criterios de una tarea con permiso de la persona"]:::lista
   T262["TASK-262 · Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19"]:::lista
   T263["TASK-263 · ADR: el panel como puesto de trabajo unico de la persona"]:::marcha
-  T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::espera
+  T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::lista
   T135["TASK-135 · F11-7 Proyeccion de fechas por persona con el ritmo medido"]:::espera
   T136["TASK-136 · F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet"]:::espera
   T122["TASK-122"]:::terminada
-  T129["TASK-129"]:::terminada
   T130["TASK-130"]:::terminada
+  T213["TASK-213"]:::terminada
   T241["TASK-241"]:::terminada
   T243["TASK-243"]:::terminada
   T246["TASK-246"]:::terminada
-  T129 --> T213
   T213 --> T133
   T243 --> T133
   T241 --> T133
@@ -186,7 +181,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 276.
+Total: 277.
 
 <details>
 <summary>Ver la lista</summary>
@@ -430,6 +425,7 @@ Total: 276.
 - TASK-212b — plan e historia (120 min) (parte b de TASK-212) (H9)
 - TASK-212c — informe (120 min) (parte c de TASK-212) (H9)
 - TASK-212d — recuperación (parte d de TASK-212) (H9)
+- TASK-213 — Estudio y prototipo del dashboard del panel con datos reales (H11)
 - TASK-214 — GitLab: finish lee el status revision-ia tras un merge a mano (H0)
 - TASK-215 — Ensayo de recuperacion del legado en una copia de Topoplanet (H9)
 - TASK-216 — actualizar --informe tiene en cuenta las recuperaciones del legado (H9)
