@@ -52,6 +52,27 @@ Antes de construir el panel en Vue, estudiar como mostrar los datos del proyecto
 
 - Ronda 3: autorizada por Carlos el 2026-12-26 (RF-33, salida ronda-extra; comprueba la correccion de N1 de la ronda 2)
 
+## Resultado
+
+Estudio y prototipo del dashboard del panel:
+- `docs/panel/vistas-del-dashboard.md`: diez vistas con ID estable (`V-avance-hito`, `V-burnup`, `V-burndown-horas`, `V-ritmo`, `V-cfd`, `V-ciclo`, `V-coste-fase`, `V-coste-modelo`, `V-prevision`, `V-carga`), cada una con su pregunta, campos del contrato v1 (TASK-129), derivacion con dueno en Rust, motivo de la grafica, estado del dato y cobertura medida; mapa de vistas, tabla de huecos del contrato (campo aditivo, modulo dueno, tarea) y hechos medidos.
+- Prototipo navegable (HTML unico, SVG a mano, fuera del repo) con datos reales de TaskCodeTwo (`c080d6de`/`7498a2c1`) y Topoplanet (`feff5953`/`19050dc9`, extraidos de un clon; el original sin cambios), creado como artifact privado de Carlos (slug 3a32ede0-f03b-492b-9a9a-5eb3001e593b, version 1798246324-9cd7). Privacidad: lista blanca de campos, personas como persona-N, titulos de Topoplanet sustituidos por su ID; barrido del HTML con 0 coincidencias de correos, logins, rutas, URL y tokens (lo repitio el revisor).
+
+Criterios:
+- Documento por vista con pregunta, datos y motivo: cumplido.
+- Prototipo con datos reales como artifact privado: cumplido.
+- Eleccion de Carlos anotada y criterios reescritos: el 2026-12-26 Carlos respondio literalmente «Todas me gustan mucho y son las que quería»: se eligen las diez vistas. Los criterios nuevos de las TASK-133, 134, 135 y 136 quedan fijados en el documento (seccion «Criterios reescritos») con los criterios actuales copiados literalmente; tc2 no tiene orden para reescribir criterios de otra tarea, asi que se copian al tarea.md de cada una al planificarla (decision P2; friccion dada de alta como TASK-261, hallazgo 44).
+
+Hechos medidos que cambian el plan: usd_micro nulo en las 1502 tareas de los dos proyectos (el coste se muestra en tokens «equivalente API»); hueco de tokens en 38 de 276 terminadas de TaskCodeTwo desde el 2026-12-19 (diagnostico en la TASK-262); alta en bloque de 1149 tareas de Topoplanet el 2026-11-27; correo y @login de la misma persona sin normalizar.
+
+Revision (modo local, 3 rondas; la 3 como ronda extra autorizada por Carlos el 2026-12-26):
+- Ronda 1 (5280bf07): H1 IMPORTANTE los criterios dejaban calculos a la pagina (cobertura, umbrales, sin estimar, percentiles) contra la decision 2 del ADR F11-1; H2 MENOR paridad contra el prototipo fuera del repo; H3 MENOR campos de coste.fases incompletos.
+- Ronda 2 (23a64258): H1-H3 cerrados. N1 IMPORTANTE (introducido por la correccion): la regla prohibia hasta los recuentos y cuatro vistas quedaban sin campo; N2-N4 MENOR (dueno de ciclo/espera, foto e instante de la paridad, tablas incompletas).
+- Ronda 3 (e49aceee): N1 cerrado con la frontera «pintar = agrupar, sumar, contar y apilar campos entregados; calcular (percentiles, ritmo, previsiones, umbrales, normalizacion) en Rust»; N2 y N3 cerrados. Veredicto verde.
+- No corregidos (MENOR, se resuelven al planificar la TASK-133): R3-1 la frontera no dice si dividir y restar es pintar (medias, progreso, desviacion); R3-2 los umbrales de horas, estimacion y carga se atribuyen a la P6, que solo fija coste y prevision: son decision por defecto revisable por Carlos; R3-3 el mapa de vistas no recoge ciclo, espera, cobertura ni sin_estimar; R3-4 V-burnup, V-cfd, V-ciclo y V-ritmo sin umbral de cobertura.
+
+Decisiones posteriores de Carlos (2026-12-26) que no cambian esta tarea pero si el panel: todo se hara desde el dashboard, con pestanas separadas en Informacion, Trabajo y Accion; van al ADR de la TASK-263.
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
