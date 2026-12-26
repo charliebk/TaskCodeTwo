@@ -557,3 +557,7 @@ En el repo E2E o en uno de prueba, con una tarea en `approve` y otra mergeada en
 - `finish` por `POST` con N=1 y la punta de la rama exigida justo antes de `integrar`, rechazando `-` (decisión 1).
 - Trailers `Origen: panel` y `Lote: <id> k/N` en los commits del lote, tras comprobar que los lectores (`AnotacionConDueno::leer`, la detección de `Plan-Blob`) ignoran un trailer desconocido.
 - Rechazo de un lote de más de una tarea si `tc2 doctor` detecta un sensor facial (lo define la TASK-257).
+
+## Adenda TASK-263 (2026-12-26) — el panel como puesto de trabajo
+
+La sección «Dirección: el panel como gestor de tareas» y el modo trabajo acotado a `approve` y `finish` los continúa el [ADR F11-2](F11-2-panel-puesto-de-trabajo.md): tres familias de pestañas (Información, Trabajo y Acción, esta solo con `--trabajo`), bandeja de decisiones que generaliza `pendiente_de_ti[]` en `decisiones[]`, editor del plan, consola del agente embebida condicionada a la PoC N6 (con `Origin` exacto también en `GET` y autenticación que no depende solo de la cookie), y la lanzadora: `tc2 panel` sin proyecto abre «Inicio» en vez de fallar, lo que cambia el comportamiento descrito en «Arranque en un directorio sin proyecto» cuando entre la N13. Las rutas nuevas y sus garantías se deciden allí; aquí no se repiten.

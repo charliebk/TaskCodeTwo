@@ -768,3 +768,7 @@ sigue en el trait, para una plataforma que no las implemente.
   merge que se reanuda y cierra) y el E2E `#[ignore]`
   `pr_mergeado_y_leer_revision_con_un_mr_mergeado`, ejecutado contra
   gitlab.com.
+
+## Adenda (TASK-263, 2026-12-26) — cinco operaciones nuevas para el puesto de trabajo
+
+El [ADR F11-2](F11-2-panel-puesto-de-trabajo.md) necesita cinco operaciones nuevas del puerto `Plataforma`, en GitHub y en GitLab: `crear-repo` (privado por defecto; N15), `invitar-colaborador` y `quitar-colaborador` (N16), `leer-invitaciones` y `aceptar-invitacion` (N17). La lista de operaciones sigue cerrada: cada una entra con su tarea, su fila en la tabla de garantías con el tier comprobado en GitLab y la misma batería contra los dos adaptadores, como las adendas anteriores. La decisión de por qué existen vive en F11-2.

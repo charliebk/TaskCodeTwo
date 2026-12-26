@@ -1013,3 +1013,7 @@ tras retirarla, se comprueba que sigue `verified: true` (no verificado que
 GitHub lo conserve). **Hecho el 2026-12-25**: Carlos retiró la vieja y en
 GitHub solo queda la `ecdsa-sk` con Hello; el `approve` viejo `bb4035a7`
 sigue `verified: true, reason: valid` tras retirarla.
+
+## Adenda (TASK-263, 2026-12-26) — `--confirmar so` en todas las órdenes de persona, `papel` y operaciones nuevas
+
+El [ADR F11-2](F11-2-panel-puesto-de-trabajo.md) extiende el camino de la persona sin terminal de la adenda TASK-245 a todas las órdenes de persona (`approve --pedir-cambios`, `reasignar`, `liberar`, `dependencias`, `confiar`, `init`, `actualizar --plan`; tarea N2), añade el campo `papel: responsable | miembro` a `personas.yml` con CODEOWNERS de `.taskcode/` solo para responsables (N12), fija que la asignación es operación de persona firmada que el agente nunca hace, y anuncia cinco operaciones de plataforma nuevas (`crear-repo`, `invitar-colaborador`, `quitar-colaborador`, `leer-invitaciones`, `aceptar-invitacion`) cuya identidad y permisos fijarán N15-N17 con su propia adenda. Con la consola embebida, el seguimiento «`finish` exige persona siempre» de la adenda TASK-245 pasa a bloqueante. La decisión vive en F11-2.

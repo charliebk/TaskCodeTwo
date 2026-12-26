@@ -607,3 +607,7 @@ Evidencia: los unitarios `autorrevision_4d_toma_la_ultima_linea`
 (`tarea/cuerpo.rs`), `review_exige_la_autorrevision_4d` y
 `aprobada_antes_del_umbral_no_se_bloquea` (`revision/operacion.rs`) y
 `contiene_el_sha_de_la_rama_y_no_el_de_la_base` (`revision/mod.rs`).
+
+## Adenda (TASK-263, 2026-12-26) — `decisiones.yml`, `respuestas.yml` y `zonas`
+
+El [ADR F11-2](F11-2-panel-puesto-de-trabajo.md) anuncia dos ficheros nuevos de la carpeta de planificación de una tarea: `decisiones.yml` (elecciones y troceo que propone el plan) y `respuestas.yml` (lo que la persona responde dentro del mismo `approve`, firmado como `(id, versión, hash de respuestas)`; tarea N4), y la declaración de `zonas` en el plan que usa el reparto en cadenas por persona (N10, sobre las zonas de F1-17). Su esquema exacto lo fijan N4 y N10 con adenda aquí; la decisión de por qué existen vive en F11-2.
