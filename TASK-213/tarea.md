@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-213-estudio-y-prototipo-del-dashboard-del-pa"
 asignado_a: null
 roles:
@@ -41,3 +41,4 @@ Antes de construir el panel en Vue, estudiar como mostrar los datos del proyecto
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-26T00:13:14Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-26T00:28:12Z | approve | automatico | persona | 0.1.0-rc.1 |
