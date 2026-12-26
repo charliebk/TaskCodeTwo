@@ -164,7 +164,7 @@ flowchart TD
 
 ## H0
 
-107 de 122 terminadas.
+107 de 123 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -183,6 +183,7 @@ flowchart TD
 | 307 | TASK-275 | Accion > Asignar: propuesta y confirmacion del responsable | TASK-265, TASK-273, TASK-274, TASK-134 | espera a TASK-265, TASK-273, TASK-274, TASK-134 | — |
 | 308 | TASK-276 | Lanzadora Inicio y registro de proyectos | TASK-264 | espera a TASK-264 | — |
 | 309 | TASK-277 | Entradas de proyecto existente y migracion desde la lanzadora | TASK-265, TASK-272, TASK-276 | espera a TASK-265, TASK-272, TASK-276 | — |
+| 310 | TASK-278 | Entrada de proyecto nuevo con tc2 proyecto crear | TASK-277 | espera a TASK-277 | — |
 
 ```mermaid
 flowchart TD
@@ -201,6 +202,7 @@ flowchart TD
   T275["TASK-275 · Accion #gt; Asignar: propuesta y confirmacion del responsable"]:::espera
   T276["TASK-276 · Lanzadora Inicio y registro de proyectos"]:::espera
   T277["TASK-277 · Entradas de proyecto existente y migracion desde la lanzadora"]:::espera
+  T278["TASK-278 · Entrada de proyecto nuevo con tc2 proyecto crear"]:::espera
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T258["TASK-258"]:::borde
@@ -233,6 +235,7 @@ flowchart TD
   T265 --> T277
   T272 --> T277
   T276 --> T277
+  T277 --> T278
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
