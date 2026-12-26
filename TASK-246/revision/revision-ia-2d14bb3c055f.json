@@ -1,0 +1,136 @@
+{
+  "version": 3,
+  "tarea": "TASK-246",
+  "pr": 41,
+  "sha": "2d14bb3c055f8bb0bf5879e03115c03d105b02cf",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 2,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 2,
+  "nuevos": 1,
+  "persisten": 1,
+  "cerrados": 4,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 2 (incremental): 1 nuevos, 1 persisten, 4 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 1 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "N1",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/panel/trabajo.rs",
+        "linea": 212,
+        "descripcion": "Solo sin-respuesta y sin-linea se tratan como hijo ya lanzado, pero no-se-lanza tambien sale tras el spawn cuando try_wait falla en esperar_con_plazo (se mata al hijo): las tareas quedan error aunque el hijo pudo publicar; el comentario dice que los demas Err son de antes de lanzar.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "ejecutar_con_limite lanza el hijo y esperar_con_plazo devuelve Err porque try_wait falla tras el spawn; ejecutar da Err con motivo=no-se-lanza",
+          "esperado": "cada tarea del trabajo con resultado desconocido (el hijo ya corria y pudo publicar)",
+          "obtenido": "cada tarea del trabajo con resultado error"
+        }
+      },
+      "ronda": 2,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/panel/trabajo.rs",
+        "linea": 210,
+        "descripcion": "Con Err de la accion (sin-respuesta por plazo o sin-linea) todas las tareas del trabajo salen resultado=error, aunque el hijo pudo publicar commits antes de morir; el plan (paso 7) y la decision 11 de la adenda piden desconocido.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "En panel::trabajo::tests, lanzar un trabajo de TASK-001 y TASK-002 con el doble Bloqueado",
+            "Enviar Err(Informe::nuevo(\"approve\", Resultado::Error).con(\"motivo\", \"sin-respuesta\")) por el canal",
+            "Esperar a terminado y leer tareas[0].resultado"
+          ],
+          "fallo_esperado": "resultado es \"error\" (motivo sin-respuesta) en las dos tareas en vez de \"desconocido\"; reproducido en cc6ecf9f con el test rev1_sin_respuesta_sale_desconocido"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H5",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/terminar/mod.rs",
+        "linea": 156,
+        "descripcion": "Que finish --confirmar so tome confirmacion.lock no tiene test: quitarlo deja los 34 tests de terminar.rs en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "let cerrojo = presencia::tomar_confirmacion(g, dir, NOMBRE, id)?;",
+          "mutacion": "let cerrojo = ();",
+          "test": "t1_finish_confirmado_solo_cierra_con_la_confirmacion"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/servidor.rs",
+        "linea": 394,
+        "descripcion": "El tope de 8 KiB del cuerpo (413) no tiene test; tampoco el 400 por Transfer-Encoding (linea 388) ni el 415 (linea 609): sus mutantes sobreviven a lib y panel_servidor.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "Ok(n) if n > MAX_CUERPO => {",
+          "mutacion": "Ok(n) if n > MAX_CUERPO * 1000 => {",
+          "test": "post_sin_origin_da_403_y_no_lanza_nada"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/accion.rs",
+        "linea": 164,
+        "descripcion": "Ningun test prueba un lote de exactamente MAX_LOTE (5): el cambio de > a >= aqui, en post_trabajo y en validar_lote sobrevive y rechazaria lotes de 5.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "if ids.len() > presencia::MAX_LOTE {",
+          "mutacion": "if ids.len() >= presencia::MAX_LOTE {",
+          "test": "un_lote_lanza_un_solo_hijo_con_las_vistas"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H4",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/plan/mod.rs",
+        "linea": 495,
+        "descripcion": "El rechazo no-pendiente del lote antes del gesto (decision 5 de la adenda) no tiene test: anularlo deja todo en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "pendiente(&vista, id).map_err(de)?;",
+          "mutacion": "let _ = pendiente(&vista, id);",
+          "test": "lote_de_tres_pide_un_desafio_y_deja_tres_commits"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    }
+  ],
+  "origen": "local"
+}
