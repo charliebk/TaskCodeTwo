@@ -6,22 +6,22 @@ tipo: "feature"
 sprint: 11
 etiquetas: ["panel", "vue"]
 complejidad: "media"
-carril: null
-estado: "planificada"
+carril: "funcionalidad"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "feature/task-213-estudio-y-prototipo-del-dashboard-del-pa"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
+  implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion: null
 tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-17"
-actualizado: "2026-12-17"
+actualizado: "2026-12-26"
 dependencias: ["TASK-129"]
 legado:
   ultimo_commit_revisado: null
@@ -35,3 +35,9 @@ Antes de construir el panel en Vue, estudiar como mostrar los datos del proyecto
 - [ ] Documento en docs/ con cada vista propuesta: que pregunta responde, de que datos sale (contrato de la TASK-129) y por que esa grafica
 - [ ] Prototipo navegable con datos reales de Topoplanet y TaskCodeTwo, publicado como artifact privado para que Carlos lo revise
 - [ ] Eleccion de Carlos anotada y criterios de TASK-133 y TASK-134 reescritos con ella
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
+| 2026-12-26T00:13:14Z | plan | automatico | agente | 0.1.0-rc.1 |

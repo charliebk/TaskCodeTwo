@@ -42,13 +42,15 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-213, TASK-257, TASK-258, TASK-259
+- **En marcha:** TASK-213 (en diseño)
+- **Listas para empezar:** TASK-257, TASK-258, TASK-259
 - **Hitos sin título:** H0
 
 ## En curso
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | — | H11 | TASK-129 |
 
 ## En revisión
 
@@ -108,7 +110,7 @@ flowchart TD
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 160 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | lista para empezar | — |
+| 160 | TASK-213 | Estudio y prototipo del dashboard del panel con datos reales | TASK-129 | en diseño | — |
 | 165 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-213, TASK-243, TASK-241 | espera a TASK-213 | — |
 | 169 | TASK-257 | Windows Hello con la cara: presencia sin intencion en --confirmar so | — | lista para empezar | — |
 | 170 | TASK-258 | finish por POST del panel con una tarea y la punta de la rama exigida | TASK-246 | lista para empezar | — |
@@ -120,7 +122,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  T213["TASK-213 · Estudio y prototipo del dashboard del panel con datos reales"]:::lista
+  T213["TASK-213 · Estudio y prototipo del dashboard del panel con datos reales"]:::marcha
   T133["TASK-133 · F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea"]:::espera
   T257["TASK-257 · Windows Hello con la cara: presencia sin intencion en --confirmar so"]:::lista
   T258["TASK-258 · finish por POST del panel con una tarea y la punta de la rama exigida"]:::lista
@@ -152,6 +154,7 @@ flowchart TD
   T134 --> T136
   T135 --> T136
   classDef lista fill:#d4f7d4,stroke:#2e7d32
+  classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
 ```
