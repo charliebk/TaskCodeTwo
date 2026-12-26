@@ -164,17 +164,21 @@ flowchart TD
 
 ## H0
 
-107 de 108 terminadas.
+107 de 109 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 274 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
+| 296 | TASK-264 | Panel: tres familias de pestanas Informacion, Trabajo y Accion | TASK-263 | espera a TASK-263 | — |
 
 ```mermaid
 flowchart TD
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
+  T264["TASK-264 · Panel: tres familias de pestanas Informacion, Trabajo y Accion"]:::espera
   T092["TASK-092"]:::borde
+  T263["TASK-263"]:::borde
   T092 --> T222
+  T263 --> T264
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
 ```
