@@ -164,7 +164,7 @@ flowchart TD
 
 ## H0
 
-107 de 123 terminadas.
+107 de 124 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -184,6 +184,7 @@ flowchart TD
 | 308 | TASK-276 | Lanzadora Inicio y registro de proyectos | TASK-264 | espera a TASK-264 | — |
 | 309 | TASK-277 | Entradas de proyecto existente y migracion desde la lanzadora | TASK-265, TASK-272, TASK-276 | espera a TASK-265, TASK-272, TASK-276 | — |
 | 310 | TASK-278 | Entrada de proyecto nuevo con tc2 proyecto crear | TASK-277 | espera a TASK-277 | — |
+| 311 | TASK-279 | tc2 personas invitar, baja y listar, y Accion > Proyecto | TASK-265, TASK-274 | espera a TASK-265, TASK-274 | — |
 
 ```mermaid
 flowchart TD
@@ -203,6 +204,7 @@ flowchart TD
   T276["TASK-276 · Lanzadora Inicio y registro de proyectos"]:::espera
   T277["TASK-277 · Entradas de proyecto existente y migracion desde la lanzadora"]:::espera
   T278["TASK-278 · Entrada de proyecto nuevo con tc2 proyecto crear"]:::espera
+  T279["TASK-279 · tc2 personas invitar, baja y listar, y Accion #gt; Proyecto"]:::espera
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T258["TASK-258"]:::borde
@@ -236,6 +238,8 @@ flowchart TD
   T272 --> T277
   T276 --> T277
   T277 --> T278
+  T265 --> T279
+  T274 --> T279
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
