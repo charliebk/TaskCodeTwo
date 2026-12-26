@@ -1,0 +1,54 @@
+---
+formato: 2
+id: "TASK-263"
+titulo: "ADR: el panel como puesto de trabajo unico de la persona"
+tipo: "feature"
+sprint: 11
+etiquetas: ["panel"]
+complejidad: null
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "feature/task-263-adr-el-panel-como-puesto-de-trabajo"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-26T01:48:53Z"
+  nivel: "repo"
+  n: 274
+  por_fase: {implementacion: [45, 74], rondas: [0, 41], cierre: [37, 64]}
+  total: [99, 154]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-26"
+actualizado: "2026-12-26"
+dependencias: []
+---
+## Objetivo
+
+Decision de Carlos 2026-12-26: todo se hace desde el dashboard, nada en el terminal. La persona decide y supervisa; el agente ejecuta los pasos deterministas. Fijar en un ADR: bandeja de decisiones (aprobar o pedir cambios en planes, elecciones, troceo, ronda extra, cerrar) con Windows Hello; editor del plan; consola del agente embebida en el panel (como se lanza el agente, coste sin gasto extra, seguridad del POST de la TASK-246); alta de tareas por intencion; asignacion de personas en la vista de planificacion; y las tres entradas de proyecto desde el panel: proyecto nuevo (git init, remoto, tc2 init, identidad), proyecto existente sin tc2 (tc2 init e importar backlog) y proyecto en TaskCode legacy (tc2 actualizar --simular y --plan). Sale la lista de tareas que lo construyen y como cambian las TASK-133, 134, 136, 223 y la 2.0.0.
+
+## Criterios de aceptacion
+
+- [ ] ADR en docs/adr/ con alternativas, decision y motivo para cada pieza (bandeja, editor de plan, consola embebida, asignacion, tres entradas de proyecto)
+- [ ] Recorrido de la persona de punta a punta para cada una de las tres entradas, sin abrir un terminal
+- [ ] Lista de tareas nuevas dadas de alta y criterios de las TASK-133, 134, 136 y 223 a reescribir, con el orden respecto a la 2.0.0
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
