@@ -1,0 +1,232 @@
+{
+  "version": 3,
+  "tarea": "TASK-263",
+  "pr": 43,
+  "sha": "748b28a6fed7027f3dc6e5a594715aad167f60a5",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 2,
+  "criticos": 0,
+  "importantes": 2,
+  "menores": 1,
+  "nuevos": 2,
+  "persisten": 1,
+  "cerrados": 8,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 2 (incremental): 2 nuevos, 1 persisten, 8 cerrados.\n\nAbiertos: 0 CRITICO, 2 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 2 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 431,
+        "descripcion": "El ADR afirma que la columna Depende de es la lista real de dependencias, pero N8, N11 y N14 declaran N19, N20 y N18 y TASK-271, TASK-275 y TASK-277 no las tienen: las aristas en que se apoya la correccion de I1-I3 no existen en el grafo.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "dependencias de tareas/TASK-271, TASK-275 y TASK-277 en taskcodetwo/tareas (bce644c1) frente a las filas N8, N11 y N14",
+          "esperado": "TASK-271 con TASK-285, TASK-275 con TASK-286 y TASK-277 con TASK-284, o el ADR diciendo que esas aristas las pone la persona",
+          "obtenido": "TASK-271 [TASK-264, TASK-269]; TASK-275 [TASK-265, TASK-273, TASK-274, TASK-134]; TASK-277 [TASK-265, TASK-272, TASK-276]"
+        }
+      },
+      "ronda": 2,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 464,
+        "descripcion": "N18 exige firma de persona y requiere-persona tambien para tc2 hito proponer, que en F1-18 (D4a) solo escribe la propuesta fuera del repo y no firma; la firma es de abrir y no-necesario.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tc2 hito proponer lanzado por el agente segun el criterio de N18 / TASK-284",
+          "esperado": "permitido: escribe la propuesta fuera del repo (F1-18 D4a, l. 55 y 575)",
+          "obtenido": "rechazado con requiere-persona (lanzadas por el agente, requiere-persona)"
+        }
+      },
+      "ronda": 2,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "I1",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 368,
+        "descripcion": "El paso del hito de decisiones de F1-18 usa tc2 approve --hito <n>, que en el codigo es la aprobacion de un hito del roadmap (F4-3, plan/mod.rs:213); F1-18 firma con tc2 hito abrir/no-necesario, que no existe y ninguna N1..N17 construye. Igual en el recorrido (c) paso 5.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Recorrido (b) paso 7: tc2 approve --hito 4 --confirmar so para cerrar el hito de decisiones de F1-18",
+          "esperado": "Una orden que firma la lista de hito-decisiones.yml (tc2 hito abrir --desde <propuesta> o tc2 hito no-necesario, segun F1-18 D4a)",
+          "obtenido": "approve --hito aprueba todos los planes del hito H4 del roadmap (orden_approve_hito, F4-3) y no toca hito-decisiones.yml"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "I2",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 182,
+        "descripcion": "La contencion C1 declara bloqueante el seguimiento finish exige persona siempre, pero no hay ninguna tarea con ese seguimiento y la N8 (TASK-271) depende solo de TASK-264 y TASK-269: el bloqueo no existe en el grafo.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "buscar 'persona siempre' en tareas/*/tarea.md: sin resultados",
+            "leer dependencias de tareas/TASK-271/tarea.md: [TASK-264, TASK-269]"
+          ],
+          "fallo_esperado": "tc2 start TASK-271 se permite con TASK-264 y TASK-269 integradas aunque finish por terminal no exija aun persona siempre"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "I3",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 263,
+        "descripcion": "El ADR afirma que el agente nunca asigna, pero ciclo/liberar.rs:7 permite al agente del dueno reasignar su tarea a otra persona y ninguna N quita ese camino de terminal; contradice la decision 6 de Carlos sin decirlo.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tc2 reasignar TASK-001 beto lanzado por el agente de ana, duena de TASK-001",
+          "esperado": "rechazada: el agente nunca asigna (decision 6 de Carlos)",
+          "obtenido": "asignado_a pasa a beto con fila de transicion reasignar decidida por agente (test de Reasignar en liberar.rs:566-577)"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M1",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 275,
+        "descripcion": "La lanzadora Inicio se abre con tc2 panel sin exigir --trabajo y tiene acciones (nuevo, unirme, gestos) fuera de la familia Accion, y la decision 8 de Carlos dice que los botones que cambian algo solo viven en Accion y solo con --trabajo.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tc2 panel (sin --trabajo) en una carpeta sin proyecto",
+          "esperado": "Inicio sin ningun control que cambie estado, o Inicio solo con --trabajo",
+          "obtenido": "Inicio con Proyecto nuevo, Unirme y asistentes con gesto, sin regla sobre el modo"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M2",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 126,
+        "descripcion": "El lote se limita a approve y elegir, pero elegir no es una orden ni un verbo de tc2; las elecciones son approve --elecciones.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "3. **Lote solo en `approve` y `elegir`**, con tope `MAX_LOTE = 5`; N=1 en el",
+          "mutacion": "3. **Lote solo en `approve` (con o sin `--elecciones`)**, con tope `MAX_LOTE = 5`; N=1 en el",
+          "test": "criterio de la N5 'lote solo en approve/elegir, tope 5' no puede probarse contra una orden elegir que no existe"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 418,
+        "descripcion": "N6, N10 y N12 ponen '—' en Depende de, pero TASK-269, 273 y 274 dependen de TASK-263, y N1 si la lista: la tabla no sigue un criterio.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Fila N6 de la tabla frente a tareas/TASK-269/tarea.md",
+          "esperado": "Depende de: TASK-263 (como en la fila N1)",
+          "obtenido": "Depende de: —"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M4",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 264,
+        "descripcion": "F1-17 (l. 50) fija next --personas N con repartir y reclama el reparto como contrato suyo; F11-2 lo cambia a reparto::proponer sin adenda en F1-17, aunque si la anade en F1-6, F1-9, F1-13 y F11-1.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer docs/adr/F1-17-progreso-y-estimacion.md linea 50",
+            "buscar 'TASK-263' en F1-17"
+          ],
+          "fallo_esperado": "F1-17 sigue diciendo 'con repartir' y no tiene adenda que remita a F11-2"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M5",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 526,
+        "descripcion": "Los criterios y dependencias de 133, 134, 136, 260, 261 y 092 se reescriben sin dueno ni fecha; hoy TASK-092 depende de [TASK-040b, TASK-136] y puede arrancar sin N1-N15, contra el orden declarado respecto a la 2.0.0.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "dependencias de tareas/TASK-092/tarea.md tras la TASK-263",
+          "esperado": "TASK-092 depende de N1-N15 (TASK-264..278) y de TASK-136, o una tarea con dueno que lo aplique",
+          "obtenido": "dependencias: [TASK-040b, TASK-136]"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M6",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 414,
+        "descripcion": "La N2 presenta 'Desafio con verbo' y 'el desafio nombra el verbo' como novedad, pero presencia.rs ya tiene Desafio.verbo y texto() firma verbo=...; lo nuevo es ampliar los verbos.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Desafio::nuevo(\"approve\", &[(\"TASK-001\", \"v\")]).texto() en develop",
+          "esperado": "segun la N2, un desafio todavia sin verbo",
+          "obtenido": "el texto firmado ya contiene la linea verbo=approve (presencia.rs:128)"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    }
+  ],
+  "origen": "local"
+}
