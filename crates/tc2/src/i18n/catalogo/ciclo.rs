@@ -175,4 +175,44 @@ crate::i18n::textos! {
         es: "el informe de la ultima ronda de la revision IA de la tarea {id} no trae la seccion ## Regla 4D con una linea por cada D: vuelve a lanzar tc2 review {id} para republicarlo y despues tc2 finish",
         en: "the report of the last AI review round of task {id} has no ## Regla 4D section with one line per D: run tc2 review {id} again to republish it and then tc2 finish",
     }
+    USO_CRITERIOS {
+        es: "uso: criterios [--json] TASK-NNN --criterio \"<texto>\"... [--confirmar so]",
+        en: "usage: criterios [--json] TASK-NNN --criterio \"<text>\"... [--confirmar so]",
+    }
+    QUE_CRITERIOS {
+        es: "Reescribe los criterios de aceptacion de una tarea no empezada (planificada, o en diseno sin plan aprobado ni ronda abierta) en un commit firmado; exige a la persona por su terminal o con --confirmar so: un agente sale rechazada motivo=identidad rol=persona, codigo 3.",
+        en: "Rewrites the acceptance criteria of a task not yet started (planned, or in design without an approved plan or an open round) in a signed commit; it requires the person at their terminal or with --confirmar so: an agent gets rechazada motivo=identidad rol=persona, exit code 3.",
+    }
+    CRITERIOS_SIN_PERSONA {
+        es: "criterios solo lo lanza una persona, desde su terminal con TC2_TOKEN_PERSONA o con --confirmar so: cambiar lo que se acepta de una tarea no lo decide el agente (RR-04)",
+        en: "criterios is only run by a person, from their terminal with TC2_TOKEN_PERSONA or with --confirmar so: changing what a task accepts is not decided by the agent (RR-04)",
+    }
+    CRITERIOS_NO_LISTOS {
+        es: "los criterios nuevos de {id} no estan listos: {causa}. No se ha cambiado nada",
+        en: "the new criteria of {id} are not ready: {causa}. Nothing was changed",
+    }
+    RONDA_ABIERTA {
+        es: "la tarea {id} tiene la ronda de diseno {ronda} abierta: el plan que sale de ella seria de los criterios viejos. Cierrala con tc2 approve {id} --pedir-cambios y vuelve a lanzar criterios. No se ha cambiado nada",
+        en: "task {id} has design round {ronda} open: the plan coming out of it would be for the old criteria. Close it with tc2 approve {id} --pedir-cambios and run criterios again. Nothing was changed",
+    }
+    USO_RONDA_EXTRA {
+        es: "uso: ronda-extra [--json] TASK-NNN \"<motivo>\" [--confirmar so]",
+        en: "usage: ronda-extra [--json] TASK-NNN \"<reason>\" [--confirmar so]",
+    }
+    QUE_RONDA_EXTRA {
+        es: "Anota en ## Rondas extra una ronda de revision mas para una tarea en curso o en revision, con quien la autoriza; exige a la persona por su terminal o con --confirmar so: un agente sale rechazada motivo=identidad rol=persona, codigo 3.",
+        en: "Adds to ## Rondas extra one more review round for a task in progress or under review, with who authorizes it; it requires the person at their terminal or with --confirmar so: an agent gets rechazada motivo=identidad rol=persona, exit code 3.",
+    }
+    RONDA_EXTRA_SIN_PERSONA {
+        es: "ronda-extra solo lo lanza una persona, desde su terminal con TC2_TOKEN_PERSONA o con --confirmar so: subir el tope de rondas de revision no lo decide el agente (RR-04)",
+        en: "ronda-extra is only run by a person, from their terminal with TC2_TOKEN_PERSONA or with --confirmar so: raising the review round limit is not decided by the agent (RR-04)",
+    }
+    MOTIVO_RONDA_INVALIDO {
+        es: "el motivo de la ronda extra no puede estar vacio ni llevar saltos de linea o caracteres de control, y tiene como mucho {max} caracteres",
+        en: "the reason for the extra round cannot be empty or contain line breaks or control characters, and has at most {max} characters",
+    }
+    TAREA_CAMBIADA {
+        es: "la tarea {id} cambio entre la confirmacion y la escritura: se confirmo {confirmada} y ahora es {actual}; vuelve a lanzar {orden} para confirmar lo de ahora. No se ha cambiado nada",
+        en: "task {id} changed between the confirmation and the write: {confirmada} was confirmed and it is now {actual}; run {orden} again to confirm the current one. Nothing was changed",
+    }
 }

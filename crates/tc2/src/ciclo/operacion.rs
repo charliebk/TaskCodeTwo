@@ -97,6 +97,43 @@ pub fn nota_valida(nota: &str) -> bool {
     motivo_valido(nota) && !nota.contains('|')
 }
 
+/// La version que confirma la persona en `tc2 criterios` y `tc2
+/// ronda-extra` con `--confirmar so` (TASK-261, D5 del plan): el id de blob
+/// ([`crate::presencia::version_de`]) del `tarea.md` de ahora (`md`) y del
+/// texto `nuevo` que se va a escribir, juntos. Ata a la vez la tarea de
+/// partida y lo que se escribe.
+pub(super) fn version_de_tarea(md: Option<&str>, nuevo: &str) -> String {
+    crate::presencia::version_de(Some(&format!("{}\n{nuevo}", md.unwrap_or_default())))
+}
+
+/// Con una version `confirmada`, la de la tarea `id` en `estado` con `nuevo`
+/// ([`version_de_tarea`]) tiene que ser ella; si no, `rechazada
+/// motivo=version-cambiada` de `orden`. Sin ella (por terminal), `Ok`. Va en
+/// `aplicar`: un reintento del CAS la comprueba sobre el estado fresco.
+pub(super) fn exigir_version(
+    estado: &dyn Estado,
+    (id, orden): (&str, &str),
+    confirmada: Option<&str>,
+    nuevo: &str,
+) -> Result<(), Fallo> {
+    let Some(confirmada) = confirmada else {
+        return Ok(());
+    };
+    let md = estado.leer(&format!("{id}/tarea.md"))?;
+    let actual = version_de_tarea(md.as_deref(), nuevo);
+    if actual == confirmada {
+        return Ok(());
+    }
+    Err(Fallo::de_tarea(
+        "version-cambiada",
+        Mensaje::nuevo(&txt::TAREA_CAMBIADA)
+            .con("orden", orden)
+            .con("confirmada", confirmada)
+            .con("actual", actual),
+        id,
+    ))
+}
+
 /// Lo comun de las operaciones de una tarea (tambien las de
 /// [`super::liberar`]): la tarea, quien la lanza y cuando.
 #[derive(Debug)]

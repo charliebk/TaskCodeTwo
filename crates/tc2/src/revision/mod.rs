@@ -775,10 +775,7 @@ fn avisos_4d(
     // (TASK-234, friccion 7): el plan no las repite siempre.
     let criterios = estado::tarea_de(vista, id)
         .ok()
-        .and_then(|(_, c)| {
-            c.seccion(crate::tarea::CRITERIOS)
-                .map(|s| s.texto.clone())
-        })
+        .and_then(|(_, c)| c.seccion(crate::tarea::CRITERIOS).map(|s| s.texto.clone()))
         .unwrap_or_default();
     crate::regla4d::alcance::avisos(
         (&plan, &criterios),

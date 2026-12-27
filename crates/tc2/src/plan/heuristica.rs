@@ -13,8 +13,8 @@
 //! mas de [`MAX_CRITERIOS`]. No se avisa de palabras vagas ni de varios
 //! frentes (plan de TASK-036).
 
-use crate::tarea::{CRITERIOS, Cuerpo};
 use crate::tarea::texto::plegar;
+use crate::tarea::{CRITERIOS, Cuerpo};
 
 /// Cada etiqueta mas alla de la primera.
 pub const PESO_ETIQUETA_ADICIONAL: u32 = 1;

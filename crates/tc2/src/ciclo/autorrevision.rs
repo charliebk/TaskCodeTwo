@@ -81,8 +81,7 @@ impl Operacion for AnotarAutorrevision {
                 id,
             ));
         }
-        if c
-            .seccion(AUTORREVISION)
+        if c.seccion(AUTORREVISION)
             .is_some_and(|s| s.texto.lines().any(|l| l.trim() == self.linea))
         {
             return Ok(Vec::new());

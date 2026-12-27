@@ -345,6 +345,21 @@ where
             });
             con_aviso(s, &[], &avisos, json, idioma)
         }
+        // TASK-261: solo la persona, por terminal o con `--confirmar so`.
+        ciclo::criterios::NOMBRE | ciclo::ronda_extra::NOMBRE => {
+            let f = if orden == ciclo::criterios::NOMBRE {
+                ciclo::orden_criterios
+            } else {
+                ciclo::orden_ronda_extra
+            };
+            match presencia::sacar_confirmar(&resto) {
+                Err(motivo) => presencia::uso(orden, motivo).salida_en(json, idioma),
+                Ok((resto, false)) => de_una_tarea(orden, (json, idioma), |e| f(&resto, e, None)),
+                Ok((resto, true)) => de_una_tarea(orden, (json, idioma), |e| {
+                    con_confirmacion(e, |c| f(&resto, e, Some(c)))
+                }),
+            }
+        }
         ciclo::REASIGNAR => de_una_tarea(ciclo::REASIGNAR, (json, idioma), |e| {
             ciclo::orden_reasignar(&resto, e)
         }),
@@ -830,10 +845,11 @@ fn resolver_quien_con(
     })
 }
 
-/// La confirmacion real de `approve` y `finish` con `--confirmar so`
-/// (TASK-245): la firma del desafio con la clave de `user.signingkey` por el
-/// `ssh-keygen` del sistema, el token de `gh auth token` y quien es por
-/// [`resolver_quien_con`] con terminal. Nada de esto lo elige el entorno.
+/// La confirmacion real de `approve` y `finish` (TASK-245), y de `criterios`
+/// y `ronda-extra` (TASK-261), con `--confirmar so`: la firma del desafio
+/// con la clave de `user.signingkey` por el `ssh-keygen` del sistema, el
+/// token de `gh auth token` y quien es por [`resolver_quien_con`] con
+/// terminal. Nada de esto lo elige el entorno.
 fn con_confirmacion<T>(
     e: &toma::Entorno<'_>,
     f: impl FnOnce(&presencia::Confirmacion<'_>) -> T,
