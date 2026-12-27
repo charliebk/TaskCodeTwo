@@ -1,0 +1,54 @@
+---
+formato: 2
+id: "TASK-286"
+titulo: "reasignar solo por persona: el agente nunca asigna"
+tipo: "fix"
+sprint: 0
+etiquetas: []
+complejidad: null
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "fix/task-286-reasignar-solo-por-persona-el-agente"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-27T21:46:49Z"
+  nivel: "repo"
+  n: 275
+  por_fase: {implementacion: [45, 74], rondas: [0, 41], cierre: [37, 64]}
+  total: [99, 153]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-27"
+actualizado: "2026-12-27"
+dependencias: ["TASK-263"]
+---
+## Objetivo
+
+Quitar al agente del dueno el camino de tc2 reasignar (D3a de la TASK-081, ciclo/liberar.rs), segun la decision 6 de Carlos en el ADR F11-2. liberar de la tarea propia por su agente y start sobre una tarea libre siguen permitidos.
+
+## Criterios de aceptacion
+
+- [ ] reasignar lanzado por el agente del dueno se rechaza con requiere-persona (test)
+- [ ] La persona duena reasigna por TTY (test)
+- [ ] liberar de la propia por su agente sigue permitido (test)
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|

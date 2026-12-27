@@ -166,7 +166,7 @@ flowchart TD
 
 ## H0
 
-107 de 130 terminadas.
+107 de 131 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -193,6 +193,7 @@ flowchart TD
 | 315 | TASK-283 | La aprobacion del plan sella tambien los criterios | TASK-261 | espera a TASK-261 | — |
 | 316 | TASK-284 | Ordenes tc2 hito del hito de decisiones (F1-18) | TASK-265 | espera a TASK-265 | — |
 | 317 | TASK-285 | finish exige persona siempre | TASK-263 | espera a TASK-263 | — |
+| 318 | TASK-286 | reasignar solo por persona: el agente nunca asigna | TASK-263 | espera a TASK-263 | — |
 
 ```mermaid
 flowchart TD
@@ -219,6 +220,7 @@ flowchart TD
   T283["TASK-283 · La aprobacion del plan sella tambien los criterios"]:::espera
   T284["TASK-284 · Ordenes tc2 hito del hito de decisiones (F1-18)"]:::espera
   T285["TASK-285 · finish exige persona siempre"]:::espera
+  T286["TASK-286 · reasignar solo por persona: el agente nunca asigna"]:::espera
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T258["TASK-258"]:::borde
@@ -261,6 +263,7 @@ flowchart TD
   T261 --> T283
   T265 --> T284
   T263 --> T285
+  T263 --> T286
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
