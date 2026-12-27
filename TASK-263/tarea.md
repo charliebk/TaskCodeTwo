@@ -57,6 +57,7 @@ Decision de Carlos 2026-12-26: todo se hace desde el dashboard, nada en el termi
 ## Rondas extra
 
 - Ronda 3: autorizada por Carlos el 2026-12-27 (RF-33, salida ronda-extra; la ronda 3 comprueba las dependencias puestas por la persona y el MENOR H2)
+- Ronda 4: autorizada por Carlos el 2026-12-27 (RF-33, salida ronda-extra; la ronda 4 comprueba I4, M1 y M2 de la ronda 3)
 
 ## Transiciones
 
