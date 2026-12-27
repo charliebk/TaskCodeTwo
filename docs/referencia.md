@@ -16,6 +16,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`carril`](#carril) | Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril, desde un llamador en workflow_run de verificacion (docs/ci/carril.md). |
 | [`compatible`](#compatible) | Dice si este tc2 admite un rango de versiones del protocolo. |
 | [`confiar`](#confiar) | Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
+| [`criterios`](#criterios) | Reescribe los criterios de aceptacion de una tarea no empezada (planificada, o en diseno sin plan aprobado ni ronda abierta) en un commit firmado; exige a la persona por su terminal o con --confirmar so: un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
 | [`dependencias`](#dependencias) | Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
 | [`descartar`](#descartar) | Descarta una tarea con su motivo, sin borrarla. |
 | [`desinstalar`](#desinstalar) | Quita tc2 de la maquina o del proyecto; con --simular solo muestra el plan. |
@@ -45,6 +46,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`review`](#review) | Empuja la rama de la tarea y abre su PR para la revision. |
 | [`revisoras`](#revisoras) | Elige las revisoras que tocan segun las rutas cambiadas. |
 | [`roadmap`](#roadmap) | Muestra el orden de las tareas por dependencias, para todo el equipo. |
+| [`ronda-extra`](#ronda-extra) | Anota en ## Rondas extra una ronda de revision mas para una tarea en curso o en revision, con quien la autoriza; exige a la persona por su terminal o con --confirmar so: un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
 | [`seleccion`](#seleccion) | Muestra los roles que corresponden a una tarea, sin escribir nada. |
 | [`start`](#start) | Toma una tarea y abre su rama. |
 | [`status`](#status) | Resume el estado del proyecto en pocas lineas. |
@@ -129,6 +131,14 @@ Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; 
 
 ```text
 tc2 confiar [--json] <clave>
+```
+
+## criterios
+
+Reescribe los criterios de aceptacion de una tarea no empezada (planificada, o en diseno sin plan aprobado ni ronda abierta) en un commit firmado; exige a la persona por su terminal o con --confirmar so: un agente sale rechazada motivo=identidad rol=persona, codigo 3.
+
+```text
+tc2 criterios [--json] TASK-NNN --criterio "<texto>"... [--confirmar so]
 ```
 
 ## dependencias
@@ -361,6 +371,14 @@ Muestra el orden de las tareas por dependencias, para todo el equipo.
 
 ```text
 tc2 roadmap [--comparar | --escribir | --grafo] [--json]
+```
+
+## ronda-extra
+
+Anota en ## Rondas extra una ronda de revision mas para una tarea en curso o en revision, con quien la autoriza; exige a la persona por su terminal o con --confirmar so: un agente sale rechazada motivo=identidad rol=persona, codigo 3.
+
+```text
+tc2 ronda-extra [--json] TASK-NNN "<motivo>" [--confirmar so]
 ```
 
 ## seleccion

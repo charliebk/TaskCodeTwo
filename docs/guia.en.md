@@ -44,7 +44,7 @@ signing key (`gpg.format` and `user.signingkey`): the approval is a signed commi
 tc2 approve TASK-001
 ```
 
-If not, ask for changes: `tc2 approve TASK-001 --pedir-cambios <file>`.
+If not, ask for changes: `tc2 approve TASK-001 --pedir-cambios <file>`. If the acceptance criteria change, rewrite them yourself before approving with `tc2 criterios TASK-001 --criterio "<text>"...`, at your terminal or with `--confirmar so` (with a design round open, close it first with `--pedir-cambios`).
 
 ## 4. Implement on its branch
 
@@ -86,7 +86,7 @@ On GitLab with `modo_revision: ci` it reads the `revision-ia` status of the merg
 
 Without gates (`modo_revision: local` in `.taskcode/config.yml`) there is no check or workflow: Claude
 Code reviews locally and saves the report with `tc2 review TASK-001 --informe <dir>`; you always merge
-the PR/MR yourself, with a merge commit, and then run `finish`. In round 2 or later, `review --informe` first needs `tc2 revisoras --detalle`, `tc2 hallazgos abiertos`, `tc2 hallazgos validar --abiertos` and `tc2 hallazgos veredicto --ronda`; if one is missing, its `ronda-repetida` refusal gives the full commands.
+the PR/MR yourself, with a merge commit, and then run `finish`. In round 2 or later, `review --informe` first needs `tc2 revisoras --detalle`, `tc2 hallazgos abiertos`, `tc2 hallazgos validar --abiertos` and `tc2 hallazgos veredicto --ronda`; if one is missing, its `ronda-repetida` refusal gives the full commands. One round beyond the limit is authorized by you, at your terminal or with `--confirmar so`: `tc2 ronda-extra TASK-001 "<reason>"` adds it to `## Rondas extra` with your login.
 
 ## Shortcut: automatic mode
 

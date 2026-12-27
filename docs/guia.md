@@ -44,7 +44,7 @@ Git (`gpg.format` y `user.signingkey`): la aprobación es un commit firmado.
 tc2 approve TASK-001
 ```
 
-Si no, pide cambios: `tc2 approve TASK-001 --pedir-cambios <fichero>`.
+Si no, pide cambios: `tc2 approve TASK-001 --pedir-cambios <fichero>`. Si cambian los criterios de aceptación, reescríbelos tú antes de aprobar con `tc2 criterios TASK-001 --criterio "<texto>"...`, en tu terminal o con `--confirmar so` (con una ronda de diseño abierta, ciérrala antes con `--pedir-cambios`).
 
 ## 4. Implementa en su rama
 
@@ -86,7 +86,7 @@ En GitLab con `modo_revision: ci` lee el status `revision-ia` del MR mergeado: s
 
 Sin puertas (`modo_revision: local` en `.taskcode/config.yml`) no hay check ni workflow: Claude Code
 revisa en local y guarda el informe con `tc2 review TASK-001 --informe <dir>`; el PR/MR lo mergeas
-siempre tú, con merge commit, y después lanzas `finish`. En la ronda 2 o siguientes, `review --informe` pide antes `tc2 revisoras --detalle`, `tc2 hallazgos abiertos`, `tc2 hallazgos validar --abiertos` y `tc2 hallazgos veredicto --ronda`; si falta alguno, su rechazo `ronda-repetida` da las órdenes completas.
+siempre tú, con merge commit, y después lanzas `finish`. En la ronda 2 o siguientes, `review --informe` pide antes `tc2 revisoras --detalle`, `tc2 hallazgos abiertos`, `tc2 hallazgos validar --abiertos` y `tc2 hallazgos veredicto --ronda`; si falta alguno, su rechazo `ronda-repetida` da las órdenes completas. Una ronda más allá del tope la autorizas tú, en tu terminal o con `--confirmar so`: `tc2 ronda-extra TASK-001 "<motivo>"` la anota en `## Rondas extra` con tu login.
 
 ## Atajo: el modo automático
 
