@@ -776,7 +776,7 @@ fn avisos_4d(
     let criterios = estado::tarea_de(vista, id)
         .ok()
         .and_then(|(_, c)| {
-            c.seccion("Criterios de aceptacion")
+            c.seccion(crate::tarea::CRITERIOS)
                 .map(|s| s.texto.clone())
         })
         .unwrap_or_default();

@@ -13,7 +13,7 @@
 //! mas de [`MAX_CRITERIOS`]. No se avisa de palabras vagas ni de varios
 //! frentes (plan de TASK-036).
 
-use crate::tarea::Cuerpo;
+use crate::tarea::{CRITERIOS, Cuerpo};
 use crate::tarea::texto::plegar;
 
 /// Cada etiqueta mas alla de la primera.
@@ -68,8 +68,6 @@ pub const MAX_CRITERIOS: usize = 12;
 
 /// Titulo de la seccion del objetivo.
 const OBJETIVO: &str = "Objetivo";
-/// Titulo de la seccion de los criterios.
-const CRITERIOS: &str = "Criterios de aceptacion";
 
 /// El objetivo y los criterios de una tarea.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
