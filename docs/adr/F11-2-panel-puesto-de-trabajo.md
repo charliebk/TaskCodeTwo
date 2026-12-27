@@ -427,8 +427,8 @@ Hasta migrar, el panel de solo lectura de F11-1 sigue sirviendo el proyecto 0.16
 Dadas de alta con `tc2 new` el 2026-12-26, durante la TASK-263. N1…N17 se
 corresponden con estos IDs reales; las dependencias de cada tarea ya apuntan a
 ellos. El grafo no tiene ciclos. N18, N19 y N20 salen de la ronda 1 de la
-revisión (hallazgos I1, I2 e I3) y se dan de alta antes del `finish` de la
-TASK-263. La columna «Depende de» es la lista real de `dependencias` de cada
+revisión (hallazgos I1, I2 e I3) y quedan dadas de alta como TASK-284, 285 y
+286. La columna «Depende de» es la lista real de `dependencias` de cada
 tarea («—» = lista vacía).
 
 | N | ID | N | ID | N | ID |
@@ -436,9 +436,9 @@ tarea («—» = lista vacía).
 | N1 | TASK-264 | N8 | TASK-271 | N15 | TASK-278 |
 | N2 | TASK-265 | N9 | TASK-272 | N16 | TASK-279 |
 | N3 | TASK-266 | N10 | TASK-273 | N17 | TASK-280 |
-| N4 | TASK-267 | N11 | TASK-275 | N18 | (por dar de alta) |
-| N5 | TASK-268 | N12 | TASK-274 | N19 | (por dar de alta) |
-| N6 | TASK-269 | N13 | TASK-276 | N20 | (por dar de alta) |
+| N4 | TASK-267 | N11 | TASK-275 | N18 | TASK-284 |
+| N5 | TASK-268 | N12 | TASK-274 | N19 | TASK-285 |
+| N6 | TASK-269 | N13 | TASK-276 | N20 | TASK-286 |
 | N7 | TASK-270 | N14 | TASK-277 | | |
 
 **Antes de la 2.0.0 (núcleo de una persona; la TASK-092 debe poder hacerse
@@ -573,8 +573,8 @@ comprobaron leyendo `develop` el 2026-12-26.
 
 ## Consecuencias
 
-- N1-N17 quedan dadas de alta como TASK-264…TASK-280 y N18-N20 se dan de
-  alta antes del `finish` (tabla de «Tareas que lo construyen»). Los criterios
+- N1-N17 quedan dadas de alta como TASK-264…TASK-280 y N18-N20 como
+  TASK-284…TASK-286 (tabla de «Tareas que lo construyen»). Los criterios
   de las TASK-133, 134, 136, 260, 261 y 092 se reescriben como dice «Cómo
   cambian», con `tc2 criterios` (TASK-261) y `tc2 dependencias`.
 - Adendas de un párrafo en F11-1, F1-2, F1-6, F1-9, F1-13 y F1-17 que remiten
