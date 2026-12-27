@@ -46,7 +46,50 @@ Decision de Carlos 2026-12-26: todo se hace desde el dashboard, nada en el termi
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+ADR `docs/adr/F11-2-panel-puesto-de-trabajo.md`: el panel como puesto de trabajo unico de la persona. Recoge las decisiones de Carlos del 2026-12-26 en diez piezas con alternativas, decision y motivo:
+
+- tres familias de pestanas (Informacion, Trabajo y Accion, con Accion solo en `--trabajo`);
+- bandeja de decisiones con Windows Hello;
+- editor del plan;
+- consola del agente, condicionada a la PoC N6 con las contenciones C1-C5;
+- alta por intencion;
+- reparto en cadenas por persona (el responsable asigna y el agente nunca);
+- cuatro entradas de proyecto;
+- papeles responsable y miembro, invitacion y baja;
+- todo tambien por terminal;
+- lo irreversible.
+
+Incluye los recorridos de punta a punta sin terminal de las cuatro entradas. Lleva adendas de un parrafo en F11-1, F1-2, F1-6, F1-9, F1-13 y F1-17 que remiten a F11-2, y la fila en el indice.
+
+Tareas dadas de alta con `tc2 new`:
+
+- N1-N17 como TASK-264..280.
+- De la revision, N18-N20:
+  - TASK-284: ordenes `tc2 hito`;
+  - TASK-285: `finish` exige persona siempre;
+  - TASK-286: `reasignar` solo por persona.
+
+Carlos puso las dependencias con `tc2 dependencias` el 2026-12-27:
+
+- la 271 depende de la 285;
+- la 275, de la 286;
+- la 277, de la 284;
+- la 092, de N1-N15 y N18-N20.
+
+Divergencias con el plan: las tareas se dieron de alta durante la tarea, con `tc2 new`, y no tras el `finish` con `tc2 import`. Ademas salieron tres tareas nuevas en la revision.
+
+Revision (4 rondas; la 3 y la 4 son rondas extra autorizadas por Carlos):
+
+- Ronda 1, rojo: 3 IMPORTANTE y 6 MENOR.
+  - I1: los recorridos citaban `approve --hito` (F4-3) para el hito de F1-18. Se corrigio a `tc2 hito` y se creo la TASK-284.
+  - I2: «finish exige persona siempre» no tenia tarea. Se creo la TASK-285 y la consola depende de ella.
+  - I3: el agente del dueno aun puede reasignar. Se creo la TASK-286 y la N11 depende de ella.
+  - M1-M6 corregidos.
+- Ronda 2, rojo: las dependencias de la tabla no estaban en el grafo, dos IMPORTANTE que eran el mismo problema. Las puso Carlos. Un MENOR: `hito proponer` no firma; corregido.
+- Ronda 3, rojo: I4, causado por la correccion de la ronda 2; la TASK-284 conservaba la redaccion vieja y no estaba en la lista de criterios a reescribir. Corregido, junto con M1 y M2, que eran texto desfasado.
+- Ronda 4, verde: 0 hallazgos.
+
+Queda pendiente y fuera de esta tarea: reescribir con `tc2 criterios` (TASK-261) los criterios de las TASK-133, 134, 136, 260, 261, 092, 265, 268, 276 y 284 como dice «Como cambian las tareas existentes».
 
 ## Autorrevision
 
