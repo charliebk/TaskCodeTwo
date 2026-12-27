@@ -48,6 +48,10 @@ Decision de Carlos 2026-12-26: todo se hace desde el dashboard, nada en el termi
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 7ecbcf4a: ADR sin codigo; citas fichero:linea comprobadas, adendas remiten a F11-2 sin duplicar la decision, criterios citados, 0 tests mutados (solo documentacion)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
