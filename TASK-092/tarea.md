@@ -21,8 +21,8 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-11-14"
-actualizado: "2026-11-14"
-dependencias: ["TASK-040b", "TASK-136"]
+actualizado: "2026-12-27"
+dependencias: ["TASK-040b", "TASK-136", "TASK-264", "TASK-265", "TASK-266", "TASK-267", "TASK-268", "TASK-269", "TASK-270", "TASK-271", "TASK-272", "TASK-273", "TASK-274", "TASK-275", "TASK-276", "TASK-277", "TASK-278", "TASK-284", "TASK-285", "TASK-286"]
 legado:
   ultimo_commit_revisado: null
   revision_codex: false
