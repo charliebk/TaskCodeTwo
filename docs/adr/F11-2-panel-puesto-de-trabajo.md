@@ -4,7 +4,7 @@
 - Tarea: TASK-263
 - Plan: `tareas/TASK-263/planificacion/plan-final.md` (rama de estado); continúa la sección «Dirección: el panel como gestor de tareas» de [ADR F11-1](F11-1-panel-web.md#dirección-el-panel-como-gestor-de-tareas)
 - Requisitos: RR-04 (la persona aprueba y cierra; el agente no), RR-01 (lo hace el CLI, sin tokens del agente); en lo que toca, RR-19 (progreso) y la memoria «sin gasto extra» (2026-11-21: no se recarga la API de Anthropic)
-- Depende de: [ADR F11-1](F11-1-panel-web.md) (panel, contrato v1, modo trabajo, adendas TASK-244, TASK-245 y TASK-246), [ADR F1-6](F1-6-identidades-agente-revisor-persona.md) (identidades, persona sin terminal por `--confirmar so`), [ADR F1-9](F1-9-formato-de-tarea-plan-y-especificacion.md) (formato del plan), [ADR F1-13](F1-13-adaptador-de-plataforma.md) (operaciones de plataforma), [ADR F1-12](F1-12-actualizacion-entre-versiones.md) (`tc2 actualizar`), [ADR F1-17](F1-17-progreso-y-estimacion.md) (`next --personas N`, zonas, `start` con la predecesora integrada), [ADR F1-18](F1-18-hito-de-decisiones.md) (hito de decisiones)
+- Depende de: [ADR F11-1](F11-1-panel-web.md) (panel, contrato v1, modo trabajo, adendas TASK-244, TASK-245 y TASK-246), [ADR F1-6](F1-6-identidades-agente-revisor-persona.md) (identidades, persona sin terminal por `--confirmar so`), [ADR F1-2](F1-2-escrituras-atomicas-ids-y-toma.md) (`liberar` y `reasignar`, adenda TASK-081), [ADR F1-9](F1-9-formato-de-tarea-plan-y-especificacion.md) (formato del plan), [ADR F1-13](F1-13-adaptador-de-plataforma.md) (operaciones de plataforma), [ADR F1-12](F1-12-actualizacion-entre-versiones.md) (`tc2 actualizar`), [ADR F1-17](F1-17-progreso-y-estimacion.md) (`next --personas N`, zonas, `start` con la predecesora integrada), [ADR F1-18](F1-18-hito-de-decisiones.md) (hito de decisiones)
 - Decide: Carlos, el 2026-12-26 (ver «Decisiones de Carlos»); lo que no dijo lo cubren las decisiones por defecto, revisables
 - Nota de nombre: `F11-2` es el número de este ADR en el índice de `docs/adr/`. La adenda «TASK-130 (F11-2)» de F11-1 usa el F-id del plan, que es otra cosa.
 
@@ -70,6 +70,20 @@ agente.
   `tc2 init`, `tc2 actualizar --simular/--plan`, `tc2 reasignar`/`liberar`
   (`ciclo/liberar.rs`), `solape.rs`, `grafo`, `estimacion` y la detección
   `Rama20`/`Carpetas016` de `metricas::fuente::abrir`.
+- `presencia::Desafio` ya lleva verbo: `pub verbo: String` y `texto()` firma
+  `verbo=…` (`presencia.rs:90-128`). Lo que falta es ampliar los verbos que
+  aceptan el desafío y el camino `--confirmar so`.
+- `tc2 approve --hito <n>` es la aprobación de **todos los planes de un hito
+  del roadmap** (F4-3, `plan/mod.rs:33`), no el hito de decisiones de F1-18.
+  Las órdenes de F1-18 (D4a: `tc2 hito proponer`, `tc2 hito abrir --desde
+  <propuesta>`, `tc2 hito no-necesario`) **no existen** en `crates/tc2/src`.
+- Hoy el agente **sí reasigna**: «el dueño siempre (también su agente)»
+  (`ciclo/liberar.rs:7`, D3a de la TASK-081 en la adenda F3-10 de
+  [F1-2](F1-2-escrituras-atomicas-ids-y-toma.md)); el test de `Reasignar`
+  pasa una tarea de su dueño a otra persona con la fila `reasignar … agente`.
+- El `finish` de terminal no exige persona; solo lo hace el camino confirmado
+  (adenda TASK-245 de F11-1, punto 5, que deja «`finish` exige persona
+  siempre» como seguimiento sin tarea).
 
 Las afirmaciones sobre opciones de Claude Code (`-p`, `stream-json`,
 `--strict-mcp-config`, `--settings`, `--setting-sources`, `--permission-mode
@@ -123,7 +137,7 @@ quien no lo puede usar.
    firma `(id, versión, hash de respuestas)`. El troceo aprobado da de alta las
    partes en la misma transacción. Las puertas `eleccion`, `troceo`,
    `ronda-extra` e `hito` se añaden en `auto::fase::puerta_de`.
-3. **Lote solo en `approve` y `elegir`**, con tope `MAX_LOTE = 5`; N=1 en el
+3. **Lote solo en `approve`** (con o sin `--elecciones`/`--troceo`), con tope `MAX_LOTE = 5`; N=1 en el
    resto (`finish` incluido, por ser irreversible).
 4. El hijo hace `fetch` y compara la versión remota **antes** de pedir el gesto
    (`version-cambiada` sin diálogo); la bandeja enseña la antigüedad del último
@@ -179,7 +193,9 @@ para escribir.
   no arranca y lo dice). `TC2_SESION=consola-agente` se declara **puerta de
   cortesía, no garantía**. En «todo desde el panel» el camino con TTY de
   `approve`/`finish` deja de ser el de la persona: el seguimiento «`finish`
-  exige persona siempre» de la adenda TASK-245 pasa a **bloqueante**.
+  exige persona siempre» de la adenda TASK-245 de F11-1 pasa a
+  **bloqueante**. Lo construye la tarea **N19**, y la consola (N8) depende de
+  ella: sin N19 la consola no arranca.
 - **C2 — Repos ajenos (CRÍTICO 2).** Siempre `--strict-mcp-config --mcp-config
   <lista blanca de tc2>` y `--settings '{"disableAllHooks":true, …}'` (por
   `--settings`, porque en los ajustes de usuario el proyecto puede revertirlo).
@@ -260,8 +276,16 @@ cumple la regla 6.
 **Decisión.** B. Las cadenas no se pisan por dos garantías que ya existen o se
 amplían: `tc2 start` **niega** si la predecesora no está integrada en `develop`
 (F1-17, por ascendencia), y el reparto avisa de **solape** por zonas (sin zona
-declarada, aviso «choca con todas», como en F1-17). El agente nunca asigna.
-Función `reparto::proponer`, no `repartir` (ya existe `Traida::repartir` en
+declarada, aviso «choca con todas», como en F1-17). **El agente nunca
+asigna**, y eso hoy no es cierto: `tc2 reasignar` deja al agente del dueño
+pasar la tarea a otra persona (`ciclo/liberar.rs:7`, D3a de la TASK-081). La
+tarea **N20** quita ese camino: `reasignar` exige persona siempre, por TTY o
+`--confirmar so`, también sobre la tarea propia. Esto cambia la D3a de la
+TASK-081 (adenda en F1-2 que remite aquí). Quedan igual `liberar` de la tarea
+propia por su agente (soltar no es asignar) y `start` sobre una tarea libre
+para la propia persona (tomar no es asignar), las dos como decisión por
+defecto (recomendada), revisable por Carlos al aprobar. N11 (Acción >
+Asignar) depende de N20. Función `reparto::proponer`, no `repartir` (ya existe `Traida::repartir` en
 `estado/frescura.rs:75`).
 
 **Motivo.** Decisiones 6 y 7 de Carlos; reutiliza `grafo`, `estimacion`,
@@ -275,7 +299,11 @@ Función `reparto::proponer`, no `repartir` (ya existe `Traida::repartir` en
 | **B. Lanzadora con «Inicio» y asistentes de tres pasos** | `tc2 panel` sin proyecto abre Inicio (proyectos conocidos de `proyectos.json` de usuario, abrir carpeta, nuevo, unirme); la detección del tipo de carpeta es de Rust; cada entrada es un asistente de **tres pasos visibles**: (1) inventario sin escribir; (2) lista separada de lo **local** y lo **publicado**; (3) gesto firmado solo para lo publicable. | **Elegida.** |
 | C. Un asistente único | Un solo flujo con ramas. | Descartada: la entrada de legado solo aparece si se detecta `Carpetas016`; mezclarlas esconde lo irreversible. |
 
-**Decisión.** B. Repo nuevo **privado** por defecto; «publicar» es otra acción
+**Decisión.** B. Inicio sigue la regla de la pieza 1: **sin `--trabajo`**
+solo lista los proyectos conocidos y los abre en lectura; «Proyecto nuevo»,
+«Unirme», «Abrir carpeta» con asistente y todo gesto son de la familia Acción
+y solo aparecen con `--trabajo` (el servidor sigue respondiendo 405 a todo lo
+que no es `GET`/`HEAD` en lectura). Repo nuevo **privado** por defecto; «publicar» es otra acción
 con su propio gesto. Token de URL de un uso y caducidad corta. El acceso
 directo del menú Inicio lo crea el instalador y ejecuta `tc2 panel --trabajo`
 en la carpeta de usuario; **el agente no lanza el panel de trabajo** (regla
@@ -315,7 +343,8 @@ evita que un miembro se ascienda.
 `tc2 plan guardar`, `tc2 import [--simular]`, `tc2 next --personas N`,
 `tc2 reasignar`/`liberar --confirmar so`, `tc2 init [--simular]
 --confirmar so`, `tc2 actualizar --simular` / `--plan <hash> --confirmar so`,
-`tc2 proyecto crear` (N15), `tc2 personas invitar|baja|listar` (N16),
+`tc2 proyecto crear` (N15), `tc2 hito abrir --desde <propuesta>` /
+`no-necesario --confirmar so` (N18), `tc2 personas invitar|baja|listar` (N16),
 `tc2 personas invitaciones` y `tc2 unirme` (N17), `tc2 doctor`. La consola tiene equivalente natural: Claude Code en un terminal.
 
 **Motivo.** Es la consecuencia directa de la idea rectora; un botón sin orden
@@ -365,7 +394,7 @@ paso nombra su orden, que es también su equivalente de terminal.
 | 4 | ✋ «Iniciar tc2» | `tc2 init --confirmar so` |
 | 5 | Consola «lee el repo y propón backlog» en modo repo ajeno (C2) | Claude Code en terminal |
 | 6 | Borrador → `import --simular` → «Dar de alta» | `tc2 import [--simular] <f>` |
-| 7 | Hito de decisiones (F1-18) como tarjeta en la bandeja | `tc2 approve --hito <n> --confirmar so` |
+| 7 | Hito de decisiones (F1-18) como tarjeta en la bandeja: propuesta pintada y ✋ «Abrir hito» o «No hace falta» | `tc2 hito proponer`; `tc2 hito abrir --desde <propuesta> --confirmar so` o `tc2 hito no-necesario --confirmar so` (N18; hoy no existen) |
 
 ### (c) Migración desde TaskCode legacy
 
@@ -375,7 +404,10 @@ paso nombra su orden, que es también su equivalente de terminal.
 | 2 | `tc2 actualizar --simular` pintado con su hash y la lista de lo que se publica sin vuelta atrás | `tc2 actualizar --simular` |
 | 3 | ✋ «Migrar» | `tc2 actualizar --plan <hash> --confirmar so` |
 | 4 | El hijo abre el PR de la cadena; «migración a medias» como estado propio si el marcador no está `completa` | (lo hace la misma orden; `tc2 doctor` lo informa) |
-| 5 | Hito de decisiones en la bandeja | `tc2 approve --hito <n> --confirmar so` |
+| 5 | Hito de decisiones (F1-18) en la bandeja, igual que en (b) paso 7 | `tc2 hito abrir --desde <propuesta> --confirmar so` o `tc2 hito no-necesario --confirmar so` (N18) |
+
+`tc2 approve --hito <n>` no sirve aquí: aprueba los planes de un hito del
+roadmap (F4-3), no firma el registro `hito-decisiones.yml` de F1-18.
 
 Hasta migrar, el panel de solo lectura de F11-1 sigue sirviendo el proyecto 0.16.
 
@@ -394,16 +426,20 @@ Hasta migrar, el panel de solo lectura de F11-1 sigue sirviendo el proyecto 0.16
 
 Dadas de alta con `tc2 new` el 2026-12-26, durante la TASK-263. N1…N17 se
 corresponden con estos IDs reales; las dependencias de cada tarea ya apuntan a
-ellos. El grafo no tiene ciclos.
+ellos. El grafo no tiene ciclos. N18, N19 y N20 salen de la ronda 1 de la
+revisión (hallazgos I1, I2 e I3) y se dan de alta antes del `finish` de la
+TASK-263. La columna «Depende de» es la lista real de `dependencias` de cada
+tarea («—» = lista vacía).
 
 | N | ID | N | ID | N | ID |
 |---|---|---|---|---|---|
-| N1 | TASK-264 | N7 | TASK-270 | N13 | TASK-276 |
-| N2 | TASK-265 | N8 | TASK-271 | N14 | TASK-277 |
-| N3 | TASK-266 | N9 | TASK-272 | N15 | TASK-278 |
-| N4 | TASK-267 | N10 | TASK-273 | N16 | TASK-279 |
-| N5 | TASK-268 | N11 | TASK-275 | N17 | TASK-280 |
-| N6 | TASK-269 | N12 | TASK-274 | | |
+| N1 | TASK-264 | N8 | TASK-271 | N15 | TASK-278 |
+| N2 | TASK-265 | N9 | TASK-272 | N16 | TASK-279 |
+| N3 | TASK-266 | N10 | TASK-273 | N17 | TASK-280 |
+| N4 | TASK-267 | N11 | TASK-275 | N18 | (por dar de alta) |
+| N5 | TASK-268 | N12 | TASK-274 | N19 | (por dar de alta) |
+| N6 | TASK-269 | N13 | TASK-276 | N20 | (por dar de alta) |
+| N7 | TASK-270 | N14 | TASK-277 | | |
 
 **Antes de la 2.0.0 (núcleo de una persona; la TASK-092 debe poder hacerse
 desde el panel):**
@@ -411,20 +447,23 @@ desde el panel):**
 | # | Título | Objetivo | Criterios de aceptación | Depende de |
 |---|---|---|---|---|
 | N1 | Panel: tres familias de pestañas Información, Trabajo y Acción | Separar el panel en tres familias con cabecera, color e icono propios. Acción se carga en diferido y no existe en modo lectura. | Acción no aparece en el DOM ni se descarga en lectura (test); 405 a todo no `GET`/`HEAD` en lectura sigue (test); Información y Trabajo sin controles que cambien estado (test) | TASK-263 |
-| N2 | `--confirmar so` en todas las órdenes de persona | `Desafio` con verbo; `approve --pedir-cambios`, `reasignar`, `liberar`, `dependencias`, `confiar`, `init`, `actualizar --plan` con camino Hello. `fetch` y versión remota antes del gesto. | Cada orden rechaza sin firma válida (test); versión remota distinta → `version-cambiada` antes del gesto (test); el desafío nombra el verbo (test) | N1, TASK-258, TASK-259 |
+| N2 | `--confirmar so` en todas las órdenes de persona | Ampliar los verbos del `Desafio` (que ya lleva verbo, `presencia.rs:90-128`) y dar camino Hello a `approve --pedir-cambios`, `reasignar`, `liberar`, `dependencias`, `confiar`, `init`, `actualizar --plan`. `fetch` y versión remota antes del gesto. | Cada orden rechaza sin firma válida (test); versión remota distinta → `version-cambiada` antes del gesto (test); un desafío firmado para un verbo no vale para otro de los nuevos (test) | N1, TASK-258, TASK-259 |
 | N3 | Cerrojo de confirmación por usuario | `confirmacion.lock` pasa de por clon a por usuario. | Dos clones a la vez → el segundo `confirmacion-ocupada` sin diálogo (test); el cerrojo se libera al terminar o morir el hijo (test) | — |
 | N4 | Decisiones estructuradas del plan | `decisiones.yml`/`respuestas.yml`, `approve --elecciones/--troceo`, troceo materializado en la transacción, puertas nuevas en `puerta_de` y campo `decisiones[]`; adenda F1-9. | Un gesto firma `(id, versión, hash de respuestas)` (test); troceo aprobado da de alta las partes (test); puertas `eleccion`, `troceo`, `ronda-extra`, `hito` en `puerta_de` (test) | N2, TASK-261 |
-| N5 | Bandeja de decisiones en Acción | Bandeja con contador del contrato, `dialogos_esperados`, aviso de sensor facial y antigüedad del último `fetch`. Absorbe la TASK-260 reescrita. | Cada tipo de decisión lanza su hijo `--confirmar so` (test con dobles de la TASK-245); con sensor facial avisa y enseña `dialogos_esperados` (test); lote solo en `approve`/`elegir`, tope 5 (test) | N2, N3, N4 |
-| N6 | PoC mínima de la consola del agente | Medir en Windows las seis condiciones de salida de la consola. Deja el veredicto como adenda de F11-2. | Informe con evidencia ejecutada de 1-6; veredicto entra/no entra escrito en F11-2; restos de la PoC borrados | — |
+| N5 | Bandeja de decisiones en Acción | Bandeja con contador del contrato, `dialogos_esperados`, aviso de sensor facial y antigüedad del último `fetch`. Absorbe la TASK-260 reescrita. | Cada tipo de decisión lanza su hijo `--confirmar so` (test con dobles de la TASK-245); con sensor facial avisa y enseña `dialogos_esperados` (test); lote solo en `approve` (con o sin `--elecciones`), tope 5 (test) | N2, N3, N4 |
+| N6 | PoC mínima de la consola del agente | Medir en Windows las seis condiciones de salida de la consola. Deja el veredicto como adenda de F11-2. | Informe con evidencia ejecutada de 1-6; veredicto entra/no entra escrito en F11-2; restos de la PoC borrados | TASK-263 |
 | N7 | Editor del plan en Acción | `GET …/plan`, editor Markdown, «Guardar mi versión» por `tc2 plan guardar` con trailer `Origen: panel`. | Guardar crea `Plan-Blob` nuevo y la tarea vuelve a la bandeja (test); vista previa sin `v-html` (test); `GET …/plan` también en lectura (test) | N1, N5 |
-| N8 | Consola del agente embebida (solo si N6 da «entra») | `panel::consola`, rutas, UI y contenciones C1-C5; Trabajo > Actividad del agente. | Cada contención C1-C5 con su test; `--sin-consola` la quita (test); sin las opciones de contención no lanza (test con `claude` doble) | N1, N6 |
+| N8 | Consola del agente embebida (solo si N6 da «entra») | `panel::consola`, rutas, UI y contenciones C1-C5; Trabajo > Actividad del agente. | Cada contención C1-C5 con su test; `--sin-consola` la quita (test); sin las opciones de contención no lanza (test con `claude` doble) | N1, N6, N19 |
 | N9 | Nueva tarea por intención | Borrador en la carpeta de usuario → `import --simular` → `import`. El agente recibe solo la intención o el ID. | El agente recibe solo la intención o el ID (test); nada se escribe sin «Dar de alta» (test); el borrador vive fuera del repo (test) | N7 (y N8 si entra) |
-| N10 | Reparto en cadenas por persona | `zonas` en el plan, módulo `reparto` (`reparto::proponer`), `next --personas N` y campo `reparto` del contrato. | Esperas cruzadas y solapes por zonas (test); sin zonas, aviso «choca con todas» (test); misma salida en `next --personas N` y en el contrato (test) | — |
-| N11 | Acción > Asignar | Propuesta, avisos y confirmación del responsable con lote de `reasignar --confirmar so`. | El agente no puede asignar (test); solo un responsable confirma (test); esperas y solapes visibles antes del gesto (test) | N2, N10, N12, TASK-134 |
-| N12 | Campo `papel` en `personas.yml` (solo esquema) | `papel: responsable \| miembro`, al menos un responsable, CODEOWNERS de `.taskcode/` y `doctor` lo comprueba. | Lista sin responsable rechazada (test); `doctor` avisa de CODEOWNERS sin responsables (test); lista sin `papel` se lee con valor por defecto documentado (test) | — |
-| N13 | Lanzadora «Inicio» y registro de proyectos | `tc2 panel` sin proyecto abre Inicio; `proyectos.json` de usuario; token de URL de un uso y caducidad corta; acceso directo del instalador. | Arranque sin proyecto sirve Inicio (test); segundo canje del token falla (test); detección `Rama20`/`Carpetas016`/git sin tc2 (test) | N1 |
-| N14 | Entradas (b) y (c) desde la lanzadora | Asistentes de tres pasos sobre `tc2 init` y `tc2 actualizar`. | Ningún efecto publicado sin su gesto propio (test); «migración a medias» pintada (test); local y publicado separados en el paso 2 (test) | N2, N9, N13 |
+| N10 | Reparto en cadenas por persona | `zonas` en el plan, módulo `reparto` (`reparto::proponer`), `next --personas N` y campo `reparto` del contrato. | Esperas cruzadas y solapes por zonas (test); sin zonas, aviso «choca con todas» (test); misma salida en `next --personas N` y en el contrato (test) | TASK-263 |
+| N11 | Acción > Asignar | Propuesta, avisos y confirmación del responsable con lote de `reasignar --confirmar so`. | El agente no puede asignar (test); solo un responsable confirma (test); esperas y solapes visibles antes del gesto (test) | N2, N10, N12, N20, TASK-134 |
+| N12 | Campo `papel` en `personas.yml` (solo esquema) | `papel: responsable \| miembro`, al menos un responsable, CODEOWNERS de `.taskcode/` y `doctor` lo comprueba. | Lista sin responsable rechazada (test); `doctor` avisa de CODEOWNERS sin responsables (test); lista sin `papel` se lee con valor por defecto documentado (test) | TASK-263 |
+| N13 | Lanzadora «Inicio» y registro de proyectos | `tc2 panel` sin proyecto abre Inicio; `proyectos.json` de usuario; token de URL de un uso y caducidad corta; acceso directo del instalador. Sin `--trabajo`, Inicio solo lista y abre en lectura. | Arranque sin proyecto sirve Inicio (test); sin `--trabajo` Inicio no tiene ningún control que cambie estado (test); segundo canje del token falla (test); detección `Rama20`/`Carpetas016`/git sin tc2 (test) | N1 |
+| N14 | Entradas (b) y (c) desde la lanzadora | Asistentes de tres pasos sobre `tc2 init` y `tc2 actualizar`, y tarjeta del hito de decisiones sobre `tc2 hito`. | Ningún efecto publicado sin su gesto propio (test); «migración a medias» pintada (test); local y publicado separados en el paso 2 (test) | N2, N9, N13, N18 |
 | N15 | Entrada (a) proyecto nuevo | `tc2 proyecto crear`, op `crear-repo` (adenda F1-6/F1-13), privado por defecto. | Repo privado (test con plataforma doble); push fallido deja reintento y nunca borra el remoto (test); `--simular` no escribe (test) | N14 |
+| N18 | Órdenes `tc2 hito` del hito de decisiones (F1-18) | Construir `tc2 hito proponer`, `tc2 hito abrir --desde <propuesta>` y `tc2 hito no-necesario` (F1-18, D4a), con firma de persona por TTY o `--confirmar so`. Es lo que lanzan los recorridos (b) y (c); `approve --hito` (F4-3) no se toca. | `hito abrir --desde` crea las tareas y el registro `hito-decisiones.yml` firmado (test); `hito no-necesario` deja el estado `no-necesario` firmado (test); lanzadas por el agente, `requiere-persona` (test) | N2 |
+| N19 | `finish` exige persona siempre | El seguimiento de la adenda TASK-245 de F11-1: `tc2 finish` exige la identidad persona por cualquier camino, no solo en el confirmado. Bloqueante de la consola (C1). | `finish` lanzado sin TTY y sin `--confirmar so` se rechaza con `identidad rol=persona` (test); `finish` de la persona por terminal sigue igual (test); `finish --confirmar so` sin cambios (test) | TASK-263 |
+| N20 | `reasignar` solo por persona: el agente nunca asigna | Quitar al agente del dueño el camino de `tc2 reasignar` (D3a de la TASK-081, `ciclo/liberar.rs:7`). `liberar` de la tarea propia y `start` sobre tarea libre siguen. | `reasignar` lanzado por el agente del dueño se rechaza con `requiere-persona` (test); la persona dueña reasigna por TTY (test); `liberar` de la propia por su agente sigue permitido (test) | TASK-263 |
 
 **Después de la 2.0.0 (equipo; se pilota con dos personas en Topoplanet):**
 
@@ -459,12 +498,24 @@ desde el panel):**
 - **TASK-261**: los dos criterios ganan «por TTY o `--confirmar so`»; el 2
   (ronda extra) lo usa la bandeja (N4).
 - **TASK-092**: criterio nuevo «el piloto se hace desde el panel, sin terminal,
-  salvo instalar tc2»; depende de N1-N15 y de la TASK-136.
+  salvo instalar tc2»; depende de N1-N15, N18-N20 y de la TASK-136.
 - **TASK-072**: sin cambio de criterios; hereda el orden por la 092; el
   changelog recoge el puesto de trabajo y el campo `papel`.
+- **TASK-265 (N2), TASK-268 (N5) y TASK-276 (N13)**: sus criterios se ajustan
+  a la ronda 1 de la revisión (verbos nuevos del `Desafio`; lote solo en
+  `approve`; Inicio sin controles de escritura sin `--trabajo`), como dice la
+  tabla de arriba.
 
-**Orden respecto a la 2.0.0**: N1-N15, TASK-133..136, TASK-258, 259 y 261 →
-TASK-092 (piloto desde el panel) → TASK-072 (2.0.0) → N16, N17.
+**Quién aplica estos cambios y cuándo.** Los **criterios** los reescribe la
+orden `tc2 criterios` de la TASK-261 (en curso): hasta que esté integrada no
+se tocan, porque `tareas/` no se edita a mano. Las **dependencias** las pone
+la persona con `tc2 dependencias` (TASK-252, ya existe) al cerrar la TASK-263,
+empezando por la TASK-092: hoy depende solo de `[TASK-040b, TASK-136]` y por
+eso **la TASK-092 no se arranca** hasta que dependa de N1-N15 y N18-N20,
+aunque el grafo aún lo permita.
+
+**Orden respecto a la 2.0.0**: N1-N15, N18-N20, TASK-133..136, TASK-258, 259
+y 261 → TASK-092 (piloto desde el panel) → TASK-072 (2.0.0) → N16, N17.
 
 ## Decisiones por defecto (recomendadas), revisables por Carlos al aprobar
 
@@ -478,6 +529,7 @@ TASK-092 (piloto desde el panel) → TASK-072 (2.0.0) → N16, N17.
 8. Equipo (N16, N17) después de la 2.0.0; núcleo de una persona (N1-N15) antes.
 9. TASK-260 reescrita como aviso y fundida en N5.
 10. Módulo de reparto con función `reparto::proponer` (no `repartir`).
+11. «El agente nunca asigna» alcanza a `reasignar` (N20); `liberar` de la tarea propia por su agente y `start` sobre una tarea libre siguen, porque soltar y tomar no son asignar.
 
 ### Desacuerdos del diseño y cómo se resolvieron
 
@@ -521,18 +573,20 @@ comprobaron leyendo `develop` el 2026-12-26.
 
 ## Consecuencias
 
-- N1-N17 quedan dadas de alta como TASK-264…TASK-280 (tabla de «Tareas que lo
-  construyen»). Los
-  criterios de las TASK-133, 134, 136, 260, 261 y 092 se reescriben como dice «Cómo cambian».
-- Adendas de un párrafo en F11-1, F1-6, F1-9 y F1-13 que remiten aquí; la
-  decisión vive solo en este ADR (Regla 4D, Duplicación).
-- El seguimiento «`finish` exige persona siempre» de la adenda TASK-245 pasa a
-  bloqueante para la consola (C1).
-- La 2.0.0 se retrasa hasta tener N1-N15 y el piloto de la 092 desde el panel.
+- N1-N17 quedan dadas de alta como TASK-264…TASK-280 y N18-N20 se dan de
+  alta antes del `finish` (tabla de «Tareas que lo construyen»). Los criterios
+  de las TASK-133, 134, 136, 260, 261 y 092 se reescriben como dice «Cómo
+  cambian», con `tc2 criterios` (TASK-261) y `tc2 dependencias`.
+- Adendas de un párrafo en F11-1, F1-2, F1-6, F1-9, F1-13 y F1-17 que remiten
+  aquí; la decisión vive solo en este ADR (Regla 4D, Duplicación).
+- El seguimiento «`finish` exige persona siempre» de la adenda TASK-245 de
+  F11-1 pasa a bloqueante para la consola (C1) y lo construye N19.
+- La 2.0.0 se retrasa hasta tener N1-N15, N18-N20 y el piloto de la 092 desde
+  el panel.
 
 ## Fuera de alcance
 
-- El código de cada pieza (lo hacen N1-N17).
+- El código de cada pieza (lo hacen N1-N20).
 - Las garantías de la plataforma para `crear-repo`, `invitar-colaborador`,
   `quitar-colaborador`, `leer-invitaciones` y `aceptar-invitacion` en GitHub y
   GitLab (las fijan N15-N17 con adenda en F1-6 y F1-13).
