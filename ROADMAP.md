@@ -181,19 +181,19 @@ flowchart TD
 | 303 | TASK-272 | Nueva tarea por intencion desde el panel | TASK-270 | espera a TASK-270 | — |
 | 304 | TASK-273 | Reparto en cadenas por persona (modulo reparto) | TASK-263 | espera a TASK-263 | — |
 | 305 | TASK-274 | Campo papel en personas.yml (solo esquema) | TASK-263 | espera a TASK-263 | — |
-| 306 | TASK-275 | Accion > Asignar: propuesta y confirmacion del responsable | TASK-265, TASK-273, TASK-274, TASK-134 | espera a TASK-265, TASK-273, TASK-274, TASK-134 | — |
-| 307 | TASK-276 | Lanzadora Inicio y registro de proyectos | TASK-264 | espera a TASK-264 | — |
-| 308 | TASK-277 | Entradas de proyecto existente y migracion desde la lanzadora | TASK-265, TASK-272, TASK-276 | espera a TASK-265, TASK-272, TASK-276 | — |
-| 309 | TASK-278 | Entrada de proyecto nuevo con tc2 proyecto crear | TASK-277 | espera a TASK-277 | — |
-| 310 | TASK-279 | tc2 personas invitar, baja y listar, y Accion > Proyecto | TASK-265, TASK-274 | espera a TASK-265, TASK-274 | — |
-| 311 | TASK-280 | Entrada Unirme con alta de la clave Hello | TASK-276, TASK-279 | espera a TASK-276, TASK-279 | — |
-| 312 | TASK-281 | Los lectores de rondas extra solo cuentan lo que escribe tc2 ronda-extra | TASK-261 | espera a TASK-261 | — |
-| 313 | TASK-282 | Orden para quitar la ultima ronda extra | TASK-261 | espera a TASK-261 | — |
-| 314 | TASK-283 | La aprobacion del plan sella tambien los criterios | TASK-261 | espera a TASK-261 | — |
-| 315 | TASK-284 | Ordenes tc2 hito del hito de decisiones (F1-18) | TASK-265 | espera a TASK-265 | — |
-| 316 | TASK-285 | finish exige persona siempre | TASK-263 | espera a TASK-263 | — |
-| 317 | TASK-271 | Consola del agente embebida (solo si la PoC N6 da entra) | TASK-264, TASK-269, TASK-285 | espera a TASK-264, TASK-269, TASK-285 | — |
-| 318 | TASK-286 | reasignar solo por persona: el agente nunca asigna | TASK-263 | espera a TASK-263 | — |
+| 306 | TASK-276 | Lanzadora Inicio y registro de proyectos | TASK-264 | espera a TASK-264 | — |
+| 307 | TASK-277 | Entradas de proyecto existente y migracion desde la lanzadora | TASK-265, TASK-272, TASK-276 | espera a TASK-265, TASK-272, TASK-276 | — |
+| 308 | TASK-278 | Entrada de proyecto nuevo con tc2 proyecto crear | TASK-277 | espera a TASK-277 | — |
+| 309 | TASK-279 | tc2 personas invitar, baja y listar, y Accion > Proyecto | TASK-265, TASK-274 | espera a TASK-265, TASK-274 | — |
+| 310 | TASK-280 | Entrada Unirme con alta de la clave Hello | TASK-276, TASK-279 | espera a TASK-276, TASK-279 | — |
+| 311 | TASK-281 | Los lectores de rondas extra solo cuentan lo que escribe tc2 ronda-extra | TASK-261 | espera a TASK-261 | — |
+| 312 | TASK-282 | Orden para quitar la ultima ronda extra | TASK-261 | espera a TASK-261 | — |
+| 313 | TASK-283 | La aprobacion del plan sella tambien los criterios | TASK-261 | espera a TASK-261 | — |
+| 314 | TASK-284 | Ordenes tc2 hito del hito de decisiones (F1-18) | TASK-265 | espera a TASK-265 | — |
+| 315 | TASK-285 | finish exige persona siempre | TASK-263 | espera a TASK-263 | — |
+| 316 | TASK-271 | Consola del agente embebida (solo si la PoC N6 da entra) | TASK-264, TASK-269, TASK-285 | espera a TASK-264, TASK-269, TASK-285 | — |
+| 317 | TASK-286 | reasignar solo por persona: el agente nunca asigna | TASK-263 | espera a TASK-263 | — |
+| 318 | TASK-275 | Accion > Asignar: propuesta y confirmacion del responsable | TASK-265, TASK-273, TASK-274, TASK-134, TASK-286 | espera a TASK-265, TASK-273, TASK-274, TASK-134, TASK-286 | — |
 
 ```mermaid
 flowchart TD
@@ -208,7 +208,6 @@ flowchart TD
   T272["TASK-272 · Nueva tarea por intencion desde el panel"]:::espera
   T273["TASK-273 · Reparto en cadenas por persona (modulo reparto)"]:::espera
   T274["TASK-274 · Campo papel en personas.yml (solo esquema)"]:::espera
-  T275["TASK-275 · Accion #gt; Asignar: propuesta y confirmacion del responsable"]:::espera
   T276["TASK-276 · Lanzadora Inicio y registro de proyectos"]:::espera
   T277["TASK-277 · Entradas de proyecto existente y migracion desde la lanzadora"]:::espera
   T278["TASK-278 · Entrada de proyecto nuevo con tc2 proyecto crear"]:::espera
@@ -221,6 +220,7 @@ flowchart TD
   T285["TASK-285 · finish exige persona siempre"]:::espera
   T271["TASK-271 · Consola del agente embebida (solo si la PoC N6 da entra)"]:::espera
   T286["TASK-286 · reasignar solo por persona: el agente nunca asigna"]:::espera
+  T275["TASK-275 · Accion #gt; Asignar: propuesta y confirmacion del responsable"]:::espera
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T258["TASK-258"]:::borde
@@ -243,10 +243,6 @@ flowchart TD
   T270 --> T272
   T263 --> T273
   T263 --> T274
-  T265 --> T275
-  T273 --> T275
-  T274 --> T275
-  T134 --> T275
   T264 --> T276
   T265 --> T277
   T272 --> T277
@@ -265,6 +261,11 @@ flowchart TD
   T269 --> T271
   T285 --> T271
   T263 --> T286
+  T265 --> T275
+  T273 --> T275
+  T274 --> T275
+  T134 --> T275
+  T286 --> T275
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
