@@ -47,6 +47,10 @@ Friccion de la TASK-213 (hallazgo 44): tc2 no tiene orden para cambiar los crite
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 10da01a3: helpers buscados y extraidos (criterios_listos, lista_de_criterios, anadir_linea, CRITERIOS/RONDAS_EXTRA, en_seco_y_publicada, con_persona, version_de_tarea), todos sus usos sustituidos, criterios citados, 8 tests mutados (13 mutaciones, 0 supervivientes)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
