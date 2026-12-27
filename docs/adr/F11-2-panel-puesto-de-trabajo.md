@@ -454,7 +454,7 @@ desde el panel):**
 | N6 | PoC mínima de la consola del agente | Medir en Windows las seis condiciones de salida de la consola. Deja el veredicto como adenda de F11-2. | Informe con evidencia ejecutada de 1-6; veredicto entra/no entra escrito en F11-2; restos de la PoC borrados | TASK-263 |
 | N7 | Editor del plan en Acción | `GET …/plan`, editor Markdown, «Guardar mi versión» por `tc2 plan guardar` con trailer `Origen: panel`. | Guardar crea `Plan-Blob` nuevo y la tarea vuelve a la bandeja (test); vista previa sin `v-html` (test); `GET …/plan` también en lectura (test) | N1, N5 |
 | N8 | Consola del agente embebida (solo si N6 da «entra») | `panel::consola`, rutas, UI y contenciones C1-C5; Trabajo > Actividad del agente. | Cada contención C1-C5 con su test; `--sin-consola` la quita (test); sin las opciones de contención no lanza (test con `claude` doble) | N1, N6, N19 |
-| N9 | Nueva tarea por intención | Borrador en la carpeta de usuario → `import --simular` → `import`. El agente recibe solo la intención o el ID. | El agente recibe solo la intención o el ID (test); nada se escribe sin «Dar de alta» (test); el borrador vive fuera del repo (test) | N7 (y N8 si entra) |
+| N9 | Nueva tarea por intención | Borrador en la carpeta de usuario → `import --simular` → `import`. El agente recibe solo la intención o el ID. | El agente recibe solo la intención o el ID (test); nada se escribe sin «Dar de alta» (test); el borrador vive fuera del repo (test) | N7 (si N6 da «entra», la persona añade N8 con `tc2 dependencias`) |
 | N10 | Reparto en cadenas por persona | `zonas` en el plan, módulo `reparto` (`reparto::proponer`), `next --personas N` y campo `reparto` del contrato. | Esperas cruzadas y solapes por zonas (test); sin zonas, aviso «choca con todas» (test); misma salida en `next --personas N` y en el contrato (test) | TASK-263 |
 | N11 | Acción > Asignar | Propuesta, avisos y confirmación del responsable con lote de `reasignar --confirmar so`. | El agente no puede asignar (test); solo un responsable confirma (test); esperas y solapes visibles antes del gesto (test) | N2, N10, N12, N20, TASK-134 |
 | N12 | Campo `papel` en `personas.yml` (solo esquema) | `papel: responsable \| miembro`, al menos un responsable, CODEOWNERS de `.taskcode/` y `doctor` lo comprueba. | Lista sin responsable rechazada (test); `doctor` avisa de CODEOWNERS sin responsables (test); lista sin `papel` se lee con valor por defecto documentado (test) | TASK-263 |
@@ -501,18 +501,18 @@ desde el panel):**
   salvo instalar tc2»; depende de N1-N15, N18-N20 y de la TASK-136.
 - **TASK-072**: sin cambio de criterios; hereda el orden por la 092; el
   changelog recoge el puesto de trabajo y el campo `papel`.
-- **TASK-265 (N2), TASK-268 (N5) y TASK-276 (N13)**: sus criterios se ajustan
-  a la ronda 1 de la revisión (verbos nuevos del `Desafio`; lote solo en
-  `approve`; Inicio sin controles de escritura sin `--trabajo`), como dice la
-  tabla de arriba.
+- **TASK-265 (N2), TASK-268 (N5), TASK-276 (N13) y TASK-284 (N18)**: sus
+  criterios se ajustan a las rondas 1 y 2 de la revisión (verbos nuevos del
+  `Desafio`; lote solo en `approve`; Inicio sin controles de escritura sin
+  `--trabajo`; `hito proponer` no firma ni escribe en el repo y solo `abrir` y
+  `no-necesario` exigen persona), como dice la tabla de arriba.
 
 **Quién aplica estos cambios y cuándo.** Los **criterios** los reescribe la
 orden `tc2 criterios` de la TASK-261 (en curso): hasta que esté integrada no
 se tocan, porque `tareas/` no se edita a mano. Las **dependencias** las pone
-la persona con `tc2 dependencias` (TASK-252, ya existe) al cerrar la TASK-263,
-empezando por la TASK-092: hoy depende solo de `[TASK-040b, TASK-136]` y por
-eso **la TASK-092 no se arranca** hasta que dependa de N1-N15 y N18-N20,
-aunque el grafo aún lo permita.
+la persona con `tc2 dependencias` (TASK-252, ya existe). Carlos las puso el
+2026-12-27, durante la revisión de la TASK-263: la TASK-092 depende ya de
+N1-N15 y N18-N20, la N8 de la N19, la N11 de la N20 y la N14 de la N18.
 
 **Orden respecto a la 2.0.0**: N1-N15, N18-N20, TASK-133..136, TASK-258, 259
 y 261 → TASK-092 (piloto desde el panel) → TASK-072 (2.0.0) → N16, N17.
@@ -575,7 +575,7 @@ comprobaron leyendo `develop` el 2026-12-26.
 
 - N1-N17 quedan dadas de alta como TASK-264…TASK-280 y N18-N20 como
   TASK-284…TASK-286 (tabla de «Tareas que lo construyen»). Los criterios
-  de las TASK-133, 134, 136, 260, 261 y 092 se reescriben como dice «Cómo
+  de las TASK-133, 134, 136, 260, 261, 092, 265, 268, 276 y 284 se reescriben como dice «Cómo
   cambian», con `tc2 criterios` (TASK-261) y `tc2 dependencias`.
 - Adendas de un párrafo en F11-1, F1-2, F1-6, F1-9, F1-13 y F1-17 que remiten
   aquí; la decisión vive solo en este ADR (Regla 4D, Duplicación).
