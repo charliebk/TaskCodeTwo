@@ -52,6 +52,7 @@ Decision de Carlos 2026-12-26: todo se hace desde el dashboard, nada en el termi
 
 - 4D — 7ecbcf4a: ADR sin codigo; citas fichero:linea comprobadas, adendas remiten a F11-2 sin duplicar la decision, criterios citados, 0 tests mutados (solo documentacion)
 - 4D ronda 2 — 748b28a6: ADR sin codigo; I1-I3 y M1-M6 corregidos, citas nuevas comprobadas, adendas F1-2 y F1-17 remiten a F11-2, 0 tests mutados (solo documentacion)
+- 4D ronda 3 — 4c8f1411: ADR sin codigo; H2 corregido (hito proponer no firma, F1-18 D4a), H1/I2 cerrados por la persona con tc2 dependencias, 0 tests mutados (solo documentacion)
 
 ## Rondas extra
 
