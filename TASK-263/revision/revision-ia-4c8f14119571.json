@@ -1,0 +1,135 @@
+{
+  "version": 3,
+  "tarea": "TASK-263",
+  "pr": 43,
+  "sha": "4c8f141195716fb5e15fe8b686ca6964c33bbf4c",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 3,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 2,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 3,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 3 (incremental): 3 nuevos, 0 persisten, 3 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 3 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "I4",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 504,
+        "descripcion": "La correccion de H2 (proponer no firma) no llega a TASK-284: su objetivo y su criterio 3 siguen exigiendo persona tambien a proponer, y ni Como cambian (l. 504) ni Consecuencias listan TASK-284 entre las tareas cuyos criterios se reescriben.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tareas/TASK-284/tarea.md (rama de estado 1c7439d7), objetivo y criterio 3",
+          "esperado": "proponer sin firma ni requiere-persona (F1-18 punto 6) o TASK-284 listada para reescribir criterios con tc2 criterios",
+          "obtenido": "Objetivo: proponer, abrir y no-necesario 'con firma de persona por TTY o --confirmar so'; criterio 3: 'Lanzadas por el agente se rechazan con requiere-persona'; TASK-284 ausente de las l. 504-507 y 577-579"
+        }
+      },
+      "ronda": 3,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 513,
+        "descripcion": "El ADR dice que TASK-092 hoy depende solo de [TASK-040b, TASK-136] y que las dependencias se ponen al cerrar TASK-263, pero ya estan puestas y contradice la l. 427-432.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "dependencias de tareas/TASK-092/tarea.md (daf15672)",
+          "esperado": "[TASK-040b, TASK-136] como dice la l. 513",
+          "obtenido": "[TASK-040b, TASK-136, TASK-264..TASK-278, TASK-284, TASK-285, TASK-286]"
+        }
+      },
+      "ronda": 3,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 457,
+        "descripcion": "La fila N9 pone 'N7 (y N8 si entra)' aunque la l. 431 dice que la columna es la lista real; TASK-272 solo depende de TASK-270.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "dependencias de tareas/TASK-272/tarea.md",
+          "esperado": "[TASK-270, TASK-271] si la columna es la lista real",
+          "obtenido": "[TASK-270]"
+        }
+      },
+      "ronda": 3,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 431,
+        "descripcion": "El ADR afirma que la columna Depende de es la lista real de dependencias, pero N8, N11 y N14 declaran N19, N20 y N18 y TASK-271, TASK-275 y TASK-277 no las tienen: las aristas en que se apoya la correccion de I1-I3 no existen en el grafo.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "dependencias de tareas/TASK-271, TASK-275 y TASK-277 en taskcodetwo/tareas (bce644c1) frente a las filas N8, N11 y N14",
+          "esperado": "TASK-271 con TASK-285, TASK-275 con TASK-286 y TASK-277 con TASK-284, o el ADR diciendo que esas aristas las pone la persona",
+          "obtenido": "TASK-271 [TASK-264, TASK-269]; TASK-275 [TASK-265, TASK-273, TASK-274, TASK-134]; TASK-277 [TASK-265, TASK-272, TASK-276]"
+        }
+      },
+      "ronda": 2,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "I2",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 182,
+        "descripcion": "La contencion C1 declara bloqueante el seguimiento finish exige persona siempre, pero no hay ninguna tarea con ese seguimiento y la N8 (TASK-271) depende solo de TASK-264 y TASK-269: el bloqueo no existe en el grafo.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "buscar 'persona siempre' en tareas/*/tarea.md: sin resultados",
+            "leer dependencias de tareas/TASK-271/tarea.md: [TASK-264, TASK-269]"
+          ],
+          "fallo_esperado": "tc2 start TASK-271 se permite con TASK-264 y TASK-269 integradas aunque finish por terminal no exija aun persona siempre"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 464,
+        "descripcion": "N18 exige firma de persona y requiere-persona tambien para tc2 hito proponer, que en F1-18 (D4a) solo escribe la propuesta fuera del repo y no firma; la firma es de abrir y no-necesario.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tc2 hito proponer lanzado por el agente segun el criterio de N18 / TASK-284",
+          "esperado": "permitido: escribe la propuesta fuera del repo (F1-18 D4a, l. 55 y 575)",
+          "obtenido": "rechazado con requiere-persona (lanzadas por el agente, requiere-persona)"
+        }
+      },
+      "ronda": 2,
+      "estado": "cerrado"
+    }
+  ],
+  "origen": "local"
+}
