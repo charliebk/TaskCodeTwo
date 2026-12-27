@@ -182,14 +182,14 @@ flowchart TD
 | 304 | TASK-273 | Reparto en cadenas por persona (modulo reparto) | TASK-263 | espera a TASK-263 | — |
 | 305 | TASK-274 | Campo papel en personas.yml (solo esquema) | TASK-263 | espera a TASK-263 | — |
 | 306 | TASK-276 | Lanzadora Inicio y registro de proyectos | TASK-264 | espera a TASK-264 | — |
-| 307 | TASK-277 | Entradas de proyecto existente y migracion desde la lanzadora | TASK-265, TASK-272, TASK-276 | espera a TASK-265, TASK-272, TASK-276 | — |
-| 308 | TASK-278 | Entrada de proyecto nuevo con tc2 proyecto crear | TASK-277 | espera a TASK-277 | — |
-| 309 | TASK-279 | tc2 personas invitar, baja y listar, y Accion > Proyecto | TASK-265, TASK-274 | espera a TASK-265, TASK-274 | — |
-| 310 | TASK-280 | Entrada Unirme con alta de la clave Hello | TASK-276, TASK-279 | espera a TASK-276, TASK-279 | — |
-| 311 | TASK-281 | Los lectores de rondas extra solo cuentan lo que escribe tc2 ronda-extra | TASK-261 | espera a TASK-261 | — |
-| 312 | TASK-282 | Orden para quitar la ultima ronda extra | TASK-261 | espera a TASK-261 | — |
-| 313 | TASK-283 | La aprobacion del plan sella tambien los criterios | TASK-261 | espera a TASK-261 | — |
-| 314 | TASK-284 | Ordenes tc2 hito del hito de decisiones (F1-18) | TASK-265 | espera a TASK-265 | — |
+| 307 | TASK-279 | tc2 personas invitar, baja y listar, y Accion > Proyecto | TASK-265, TASK-274 | espera a TASK-265, TASK-274 | — |
+| 308 | TASK-280 | Entrada Unirme con alta de la clave Hello | TASK-276, TASK-279 | espera a TASK-276, TASK-279 | — |
+| 309 | TASK-281 | Los lectores de rondas extra solo cuentan lo que escribe tc2 ronda-extra | TASK-261 | espera a TASK-261 | — |
+| 310 | TASK-282 | Orden para quitar la ultima ronda extra | TASK-261 | espera a TASK-261 | — |
+| 311 | TASK-283 | La aprobacion del plan sella tambien los criterios | TASK-261 | espera a TASK-261 | — |
+| 312 | TASK-284 | Ordenes tc2 hito del hito de decisiones (F1-18) | TASK-265 | espera a TASK-265 | — |
+| 313 | TASK-277 | Entradas de proyecto existente y migracion desde la lanzadora | TASK-265, TASK-272, TASK-276, TASK-284 | espera a TASK-265, TASK-272, TASK-276, TASK-284 | — |
+| 314 | TASK-278 | Entrada de proyecto nuevo con tc2 proyecto crear | TASK-277 | espera a TASK-277 | — |
 | 315 | TASK-285 | finish exige persona siempre | TASK-263 | espera a TASK-263 | — |
 | 316 | TASK-271 | Consola del agente embebida (solo si la PoC N6 da entra) | TASK-264, TASK-269, TASK-285 | espera a TASK-264, TASK-269, TASK-285 | — |
 | 317 | TASK-286 | reasignar solo por persona: el agente nunca asigna | TASK-263 | espera a TASK-263 | — |
@@ -209,14 +209,14 @@ flowchart TD
   T273["TASK-273 · Reparto en cadenas por persona (modulo reparto)"]:::espera
   T274["TASK-274 · Campo papel en personas.yml (solo esquema)"]:::espera
   T276["TASK-276 · Lanzadora Inicio y registro de proyectos"]:::espera
-  T277["TASK-277 · Entradas de proyecto existente y migracion desde la lanzadora"]:::espera
-  T278["TASK-278 · Entrada de proyecto nuevo con tc2 proyecto crear"]:::espera
   T279["TASK-279 · tc2 personas invitar, baja y listar, y Accion #gt; Proyecto"]:::espera
   T280["TASK-280 · Entrada Unirme con alta de la clave Hello"]:::espera
   T281["TASK-281 · Los lectores de rondas extra solo cuentan lo que escribe tc2 ronda-extra"]:::espera
   T282["TASK-282 · Orden para quitar la ultima ronda extra"]:::espera
   T283["TASK-283 · La aprobacion del plan sella tambien los criterios"]:::espera
   T284["TASK-284 · Ordenes tc2 hito del hito de decisiones (F1-18)"]:::espera
+  T277["TASK-277 · Entradas de proyecto existente y migracion desde la lanzadora"]:::espera
+  T278["TASK-278 · Entrada de proyecto nuevo con tc2 proyecto crear"]:::espera
   T285["TASK-285 · finish exige persona siempre"]:::espera
   T271["TASK-271 · Consola del agente embebida (solo si la PoC N6 da entra)"]:::espera
   T286["TASK-286 · reasignar solo por persona: el agente nunca asigna"]:::espera
@@ -244,10 +244,6 @@ flowchart TD
   T263 --> T273
   T263 --> T274
   T264 --> T276
-  T265 --> T277
-  T272 --> T277
-  T276 --> T277
-  T277 --> T278
   T265 --> T279
   T274 --> T279
   T276 --> T280
@@ -256,6 +252,11 @@ flowchart TD
   T261 --> T282
   T261 --> T283
   T265 --> T284
+  T265 --> T277
+  T272 --> T277
+  T276 --> T277
+  T284 --> T277
+  T277 --> T278
   T263 --> T285
   T264 --> T271
   T269 --> T271
