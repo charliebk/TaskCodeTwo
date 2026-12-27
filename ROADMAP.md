@@ -165,7 +165,7 @@ flowchart TD
 
 ## H0
 
-107 de 127 terminadas.
+107 de 128 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -189,6 +189,7 @@ flowchart TD
 | 312 | TASK-280 | Entrada Unirme con alta de la clave Hello | TASK-276, TASK-279 | espera a TASK-276, TASK-279 | — |
 | 313 | TASK-281 | Los lectores de rondas extra solo cuentan lo que escribe tc2 ronda-extra | TASK-261 | espera a TASK-261 | — |
 | 314 | TASK-282 | Orden para quitar la ultima ronda extra | TASK-261 | espera a TASK-261 | — |
+| 315 | TASK-283 | La aprobacion del plan sella tambien los criterios | TASK-261 | espera a TASK-261 | — |
 
 ```mermaid
 flowchart TD
@@ -212,6 +213,7 @@ flowchart TD
   T280["TASK-280 · Entrada Unirme con alta de la clave Hello"]:::espera
   T281["TASK-281 · Los lectores de rondas extra solo cuentan lo que escribe tc2 ronda-extra"]:::espera
   T282["TASK-282 · Orden para quitar la ultima ronda extra"]:::espera
+  T283["TASK-283 · La aprobacion del plan sella tambien los criterios"]:::espera
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T258["TASK-258"]:::borde
@@ -251,6 +253,7 @@ flowchart TD
   T279 --> T280
   T261 --> T281
   T261 --> T282
+  T261 --> T283
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
