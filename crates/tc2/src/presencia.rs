@@ -155,10 +155,9 @@ fn ids_de(tareas: &[(String, String)]) -> String {
 pub fn tomar_confirmacion(carpeta: Option<&Path>, op: &str, ids: &str) -> Paso<estado::Cerrojo> {
     let Some(carpeta) = carpeta else {
         return Err(Informe::nuevo(op, Resultado::Error).diagnostico(
-            Mensaje::nuevo(&crate::i18n::catalogo::estado::CERROJO_ERROR).con(
-                "error",
-                "sin carpeta de datos del usuario (LOCALAPPDATA, XDG_CACHE_HOME o HOME)",
-            ),
+            Mensaje::nuevo(&txt::CONFIRMACION_SIN_CARPETA)
+                .con("op", op)
+                .con("id", ids),
         ));
     };
     match estado::Cerrojo::tomar_en_carpeta(carpeta, FICHERO_CONFIRMACION, Duration::ZERO) {
