@@ -7,21 +7,21 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-273-reparto-en-cadenas-por-persona-modulo"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura"], reglas: ["M04", "S02", "S14"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-26T09:36:55Z"
-  nivel: "repo"
-  n: 275
-  por_fase: {implementacion: [45, 74], rondas: [0, 41], cierre: [37, 64]}
-  total: [99, 153]
+  calculada: "2026-12-28T15:46:39Z"
+  nivel: "carril+complejidad+tamano"
+  n: 5
+  por_fase: {implementacion: [53, 60], rondas: [0, 0], cierre: [9, 45]}
+  total: [69, 141]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -54,3 +54,4 @@ zonas en el plan, modulo puro reparto con reparto::proponer, tc2 next --personas
 |---|---|---|---|---|
 | 2026-12-28T14:24:57Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T14:35:06Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-28T15:46:39Z | start | automatico | agente | 0.1.0-rc.1 |
