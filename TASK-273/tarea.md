@@ -46,7 +46,26 @@ zonas en el plan, modulo puro reparto con reparto::proponer, tc2 next --personas
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado el reparto en cadenas por persona (ADR F11-2, pieza 6):
+
+- `reparto.rs`, modulo puro: `proponer(piezas, n)` reparte por listas con tiempo simulado. Respeta las dependencias, no pone a la vez dos tareas con zonas que se solapan y marca las esperas entre cadenas, los solapes de zonas entre cadenas y `choca_con_todas` (tareas sin zonas, que van solas y con aviso `AVISO_CHOCA_CON_TODAS`). Si la persona que termino una dependencia esta libre, la tarea sigue con ella; si no, la que lleva mas tiempo libre.
+- `zonas_del_plan` lee la seccion `## Zonas` del `plan-final.md`, validada con `glob::compilar`; `solape::zonas_solapan` compara por prefijo de componentes.
+- `situacion::reparto` es la unica fuente para `tc2 next --personas N` (1 a 20) y para el campo aditivo `Panel.reparto` (N = max(1, personas.yml)). Duracion: mediana de la estimacion, si no la `Duracion estimada` del plan, si no 55 min.
+- `que_trae` de la peticion de plan pide la seccion de zonas. Referencia regenerada.
+- 9 tests nuevos (y dos ampliados), cada uno comprobado por mutacion. Verificacion rapida en verde (2801 s) sobre 4185767a.
+
+Desviaciones del plan, aceptadas en revision:
+
+- El escenario del test del criterio 1 es distinto del del plan: el del plan no producia ningun solape entre cadenas distintas.
+- Las claves `cadena-1..N` llevan digitos (precedente `estimacion-p80`), y los tests de `--personas` comprueban el JSON a mano en vez de `comun::contrato`.
+- Los avisos en texto salen por `con_avisos` (stdout, como el de frescura) y en JSON en `avisos_persona`, no por stderr.
+- Las zonas van como seccion del plan y no como campo de la tarea (D1): se aparta en la forma del ADR F1-17; queda para una adenda.
+
+Revision:
+
+- Ronda 1 (da49e75e), rojo: R1-I1 IMPORTANTE, la cadena lineal saltaba de persona y sacaba esperas innecesarias (corregido en 4185767a). R1-M1 MENOR, sin test de «en marcha primero» (corregido, `en_marcha_primero`). R1-M2 MENOR, sin test de la precedencia de la estimacion (corregido).
+- Ronda 2 (4185767a), verde: R1-I1 cerrado. Dos MENOR aceptados sin corregir (ciclo corto): R2-M1, ningun test fija que la persona de la dependencia tenga que estar libre (en una bifurcacion podria solaparse); R2-M2, ningun test fija el desempate por la persona de numero menor.
+- Un test de `tests/soporte.rs` esperaba el texto de uso antiguo de `next`; se corrigio en da49e75e antes de la revision.
 
 ## Autorrevision
 
