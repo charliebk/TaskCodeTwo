@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-266-cerrojo-de-confirmacion-por-usuario"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ confirmacion.lock pasa de por clon a por usuario, para que dos clones no interca
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-28T12:43:48Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-28T12:53:17Z | approve | automatico | persona | 0.1.0-rc.1 |
