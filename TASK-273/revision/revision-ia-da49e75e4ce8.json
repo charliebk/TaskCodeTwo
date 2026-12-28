@@ -1,0 +1,76 @@
+{
+  "version": 3,
+  "tarea": "TASK-273",
+  "pr": 47,
+  "sha": "da49e75e4ce8f233b091a35118b839d07bb8b179",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 2,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 3 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 3 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R1-I1",
+        "severidad": "IMPORTANTE",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/reparto.rs",
+        "linea": 214,
+        "descripcion": "Elegir siempre la persona que lleva mas tiempo libre hace que una cadena lineal de dependencias salte de persona en persona y genere esperas cruzadas innecesarias: la persona que acaba la dependencia queda libre y podria seguir sin esperar, asi que esperas[] se vuelve ruido.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "proponer([TASK-001 10min a/**, TASK-002 10min dep TASK-001 b/**, TASK-003 10min dep TASK-002 c/**], 2)",
+          "esperado": "una sola cadena con TASK-001,TASK-002,TASK-003, esperas vacias, total_min 30",
+          "obtenido": "cadena-1=TASK-001,TASK-003 cadena-2=TASK-002, esperas=[TASK-002>TASK-001, TASK-003>TASK-002], total_min 30"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R1-M1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/reparto.rs",
+        "linea": 210,
+        "descripcion": "Ningun test fija la prioridad en marcha primero que prometen el doc y el plan: todos los tests usan en_marcha false y el mutante que la invierte sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "                .min_by_key(|&i| (!piezas[i].en_marcha, Reverse(largo[i]), i));",
+          "mutacion": "                .min_by_key(|&i| (piezas[i].en_marcha, Reverse(largo[i]), i));",
+          "test": "reparto::tests::esperas_cruzadas_y_solapes_por_zonas"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R1-M2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/situacion.rs",
+        "linea": 86,
+        "descripcion": "Ningun test cubre la precedencia D3 de la mediana de estimacion.total: anular Ficha.minutos deja en verde los tests de reparto, siguiente, situacion y panel.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "                .filter(|m| *m > 0),",
+          "mutacion": "                .filter(|m| *m > 0 && false),",
+          "test": "reparto_igual_en_next_y_en_el_panel"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
