@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-261 (en revisión), TASK-263 (en revisión)
-- **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-262, TASK-134, TASK-266
+- **En marcha:** TASK-261 (en revisión)
+- **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-262, TASK-134, TASK-264, TASK-266, TASK-269, TASK-273, TASK-274, TASK-285, TASK-286
 - **Hitos sin título:** H0
 
 ## En curso
@@ -55,7 +55,6 @@ Ninguna.
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
 | TASK-261 | Orden de tc2 para reescribir criterios de una tarea con permiso de la persona | @charliebk | H11 | — |
-| TASK-263 | ADR: el panel como puesto de trabajo unico de la persona | @charliebk | H11 | — |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -143,7 +142,7 @@ flowchart TD
 
 ## H11 — Panel web: dashboard y planificación
 
-10 de 21 terminadas.
+11 de 21 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -154,7 +153,6 @@ flowchart TD
 | 172 | TASK-260 | Rechazar lotes de mas de una tarea con Windows Hello facial | TASK-246, TASK-257 | espera a TASK-257 | — |
 | 173 | TASK-261 | Orden de tc2 para reescribir criterios de una tarea con permiso de la persona | — | en revisión | @charliebk |
 | 174 | TASK-262 | Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19 | — | lista para empezar | — |
-| 175 | TASK-263 | ADR: el panel como puesto de trabajo unico de la persona | — | en revisión | @charliebk |
 | 186 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-122, TASK-213, TASK-241 | lista para empezar | — |
 | 187 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
 | 188 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 | — |
@@ -168,7 +166,6 @@ flowchart TD
   T260["TASK-260 · Rechazar lotes de mas de una tarea con Windows Hello facial"]:::espera
   T261["TASK-261 · Orden de tc2 para reescribir criterios de una tarea con permiso de la persona"]:::marcha
   T262["TASK-262 · Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19"]:::lista
-  T263["TASK-263 · ADR: el panel como puesto de trabajo unico de la persona"]:::marcha
   T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::lista
   T135["TASK-135 · F11-7 Proyeccion de fechas por persona con el ritmo medido"]:::espera
   T136["TASK-136 · F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet"]:::espera
@@ -205,16 +202,16 @@ flowchart TD
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 289 | TASK-264 | Panel: tres familias de pestanas Informacion, Trabajo y Accion | TASK-263 | espera a TASK-263 | — |
+| 289 | TASK-264 | Panel: tres familias de pestanas Informacion, Trabajo y Accion | TASK-263 | lista para empezar | — |
 | 290 | TASK-265 | Confirmar so en todas las ordenes de persona | TASK-264, TASK-258, TASK-259 | espera a TASK-264, TASK-258, TASK-259 | — |
 | 291 | TASK-266 | Cerrojo de confirmacion por usuario | — | lista para empezar | — |
 | 292 | TASK-267 | Decisiones estructuradas del plan (decisiones.yml y respuestas.yml) | TASK-265, TASK-261 | espera a TASK-265, TASK-261 | — |
 | 293 | TASK-268 | Bandeja de decisiones en Accion | TASK-265, TASK-266, TASK-267 | espera a TASK-265, TASK-266, TASK-267 | — |
-| 294 | TASK-269 | PoC minima de la consola del agente | TASK-263 | espera a TASK-263 | — |
+| 294 | TASK-269 | PoC minima de la consola del agente | TASK-263 | lista para empezar | — |
 | 295 | TASK-270 | Editor del plan en Accion | TASK-264, TASK-268 | espera a TASK-264, TASK-268 | — |
 | 296 | TASK-272 | Nueva tarea por intencion desde el panel | TASK-270 | espera a TASK-270 | — |
-| 297 | TASK-273 | Reparto en cadenas por persona (modulo reparto) | TASK-263 | espera a TASK-263 | — |
-| 298 | TASK-274 | Campo papel en personas.yml (solo esquema) | TASK-263 | espera a TASK-263 | — |
+| 297 | TASK-273 | Reparto en cadenas por persona (modulo reparto) | TASK-263 | lista para empezar | — |
+| 298 | TASK-274 | Campo papel en personas.yml (solo esquema) | TASK-263 | lista para empezar | — |
 | 299 | TASK-276 | Lanzadora Inicio y registro de proyectos | TASK-264 | espera a TASK-264 | — |
 | 300 | TASK-279 | tc2 personas invitar, baja y listar, y Accion > Proyecto | TASK-265, TASK-274 | espera a TASK-265, TASK-274 | — |
 | 301 | TASK-280 | Entrada Unirme con alta de la clave Hello | TASK-276, TASK-279 | espera a TASK-276, TASK-279 | — |
@@ -224,24 +221,24 @@ flowchart TD
 | 305 | TASK-284 | Ordenes tc2 hito del hito de decisiones (F1-18) | TASK-265 | espera a TASK-265 | — |
 | 306 | TASK-277 | Entradas de proyecto existente y migracion desde la lanzadora | TASK-265, TASK-272, TASK-276, TASK-284 | espera a TASK-265, TASK-272, TASK-276, TASK-284 | — |
 | 307 | TASK-278 | Entrada de proyecto nuevo con tc2 proyecto crear | TASK-277 | espera a TASK-277 | — |
-| 308 | TASK-285 | finish exige persona siempre | TASK-263 | espera a TASK-263 | — |
+| 308 | TASK-285 | finish exige persona siempre | TASK-263 | lista para empezar | — |
 | 309 | TASK-271 | Consola del agente embebida (solo si la PoC N6 da entra) | TASK-264, TASK-269, TASK-285 | espera a TASK-264, TASK-269, TASK-285 | — |
-| 310 | TASK-286 | reasignar solo por persona: el agente nunca asigna | TASK-263 | espera a TASK-263 | — |
+| 310 | TASK-286 | reasignar solo por persona: el agente nunca asigna | TASK-263 | lista para empezar | — |
 | 311 | TASK-275 | Accion > Asignar: propuesta y confirmacion del responsable | TASK-265, TASK-273, TASK-274, TASK-134, TASK-286 | espera a TASK-265, TASK-273, TASK-274, TASK-134, TASK-286 | — |
 | 318 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 
 ```mermaid
 flowchart TD
-  T264["TASK-264 · Panel: tres familias de pestanas Informacion, Trabajo y Accion"]:::espera
+  T264["TASK-264 · Panel: tres familias de pestanas Informacion, Trabajo y Accion"]:::lista
   T265["TASK-265 · Confirmar so en todas las ordenes de persona"]:::espera
   T266["TASK-266 · Cerrojo de confirmacion por usuario"]:::lista
   T267["TASK-267 · Decisiones estructuradas del plan (decisiones.yml y respuestas.yml)"]:::espera
   T268["TASK-268 · Bandeja de decisiones en Accion"]:::espera
-  T269["TASK-269 · PoC minima de la consola del agente"]:::espera
+  T269["TASK-269 · PoC minima de la consola del agente"]:::lista
   T270["TASK-270 · Editor del plan en Accion"]:::espera
   T272["TASK-272 · Nueva tarea por intencion desde el panel"]:::espera
-  T273["TASK-273 · Reparto en cadenas por persona (modulo reparto)"]:::espera
-  T274["TASK-274 · Campo papel en personas.yml (solo esquema)"]:::espera
+  T273["TASK-273 · Reparto en cadenas por persona (modulo reparto)"]:::lista
+  T274["TASK-274 · Campo papel en personas.yml (solo esquema)"]:::lista
   T276["TASK-276 · Lanzadora Inicio y registro de proyectos"]:::espera
   T279["TASK-279 · tc2 personas invitar, baja y listar, y Accion #gt; Proyecto"]:::espera
   T280["TASK-280 · Entrada Unirme con alta de la clave Hello"]:::espera
@@ -251,9 +248,9 @@ flowchart TD
   T284["TASK-284 · Ordenes tc2 hito del hito de decisiones (F1-18)"]:::espera
   T277["TASK-277 · Entradas de proyecto existente y migracion desde la lanzadora"]:::espera
   T278["TASK-278 · Entrada de proyecto nuevo con tc2 proyecto crear"]:::espera
-  T285["TASK-285 · finish exige persona siempre"]:::espera
+  T285["TASK-285 · finish exige persona siempre"]:::lista
   T271["TASK-271 · Consola del agente embebida (solo si la PoC N6 da entra)"]:::espera
-  T286["TASK-286 · reasignar solo por persona: el agente nunca asigna"]:::espera
+  T286["TASK-286 · reasignar solo por persona: el agente nunca asigna"]:::lista
   T275["TASK-275 · Accion #gt; Asignar: propuesta y confirmacion del responsable"]:::espera
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T092["TASK-092"]:::borde
@@ -261,7 +258,7 @@ flowchart TD
   T258["TASK-258"]:::borde
   T259["TASK-259"]:::borde
   T261["TASK-261"]:::borde
-  T263["TASK-263"]:::borde
+  T263["TASK-263"]:::terminada
   T263 --> T264
   T264 --> T265
   T258 --> T265
@@ -304,12 +301,13 @@ flowchart TD
   T092 --> T222
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
+  classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
 ```
 
 ## Terminadas
 
-Total: 277.
+Total: 278.
 
 <details>
 <summary>Ver la lista</summary>
@@ -591,6 +589,7 @@ Total: 277.
 - TASK-254 — init --aplicar-puertas lee los checks del segundo padre del merge commit (parte a de TASK-205) (H0)
 - TASK-255 — carril con workflow_run sin pull_request_target y E2E sin la politica 33943 (parte b de TASK-205) (H0)
 - TASK-256 — Fricciones del ciclo halladas en las TASK-236 a 238 (H0)
+- TASK-263 — ADR: el panel como puesto de trabajo unico de la persona (H11)
 
 </details>
 

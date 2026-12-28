@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel"]
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-263-adr-el-panel-como-puesto-de-trabajo"
@@ -27,7 +27,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-26"
-actualizado: "2026-12-27"
+actualizado: "2026-12-28"
 dependencias: []
 ---
 ## Objetivo
@@ -103,6 +103,15 @@ Queda pendiente y fuera de esta tarea: reescribir con `tc2 criterios` (TASK-261)
 - Ronda 3: autorizada por Carlos el 2026-12-27 (RF-33, salida ronda-extra; la ronda 3 comprueba las dependencias puestas por la persona y el MENOR H2)
 - Ronda 4: autorizada por Carlos el 2026-12-27 (RF-33, salida ronda-extra; la ronda 4 comprueba I4, M1 y M2 de la ronda 3)
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 72 | 53 | 19 | 0.37 | 1.37 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 57 | 131 | 74 | 0.57 | 0.43 |
+| total | 131 | 184 | 53 | 0.29 | 0.71 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -111,3 +120,4 @@ Queda pendiente y fuera de esta tarea: reescribir con `tc2 criterios` (TASK-261)
 | 2026-12-26T03:32:19Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-26T09:30:38Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-27T21:36:50Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-28T00:27:35Z | finish | automatico | persona | 0.1.0-rc.1 |
