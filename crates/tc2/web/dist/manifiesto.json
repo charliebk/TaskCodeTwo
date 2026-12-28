@@ -3,18 +3,26 @@
     "index.html": "4e687b85de3f6b51f638b9ff5733f1546b2995fd933e64a093e44af1700dbdbc",
     "package-lock.json": "381540784206b7dc63a051bfd8617cbafde4d12a3bbc48bd19b406598f9fb3a1",
     "package.json": "43c35ea1d30bdf5f59b683ccb41ba12f6d806d7cd31a2de09b3cc161fbfa0839",
-    "src/App.vue": "67cfe2e7d0e6ef10e914c9339c959b5c5050d7be6471f75b9fa6feb2199bd2a8",
+    "src/App.vue": "066c9f9814aedeab87777275e8982613235cb598280bc17652fa58b21d25c974",
     "src/Dashboard.vue": "2293b561b02715e3b84afe3c384e082adecffe43c4b5234c31137473d31d5122",
+    "src/Familia.vue": "e882c31c051859368d5fbcd3a18c2f70ad68e421622f22cdad7e9e005afe8d35",
+    "src/Icono.vue": "a7de2a53abae5f3b6cb239f43d99a3c2657264e05de4a58aa2b502b16d48d2d0",
+    "src/Marco.vue": "6fad218561803584284ed9d1a065cda844a5af7b1c4e18cda88aa64ae4ca2d9a",
     "src/Planificacion.vue": "a336dfa76f6a15ebaeb77677abfbea37e3316281b2344d16abb076896d82d141",
-    "src/estilos.css": "45bc798cc11f51ea09c0908c0c54d38ba1b10738ffd16def7bb8c0f6fcf580e1",
-    "src/i18n.js": "5a233c20d0be544bc666d6e46f20761108e09c5f6bb60511cbe6992e4343d95b",
+    "src/accion/Contenido.vue": "ae9646afc9aa9d8041e5c4f317efda63d50fe8f69fb66783884ce6c3374d6426",
+    "src/accion/Nav.vue": "3e143f1fec68de0224f5114b3dcc53dc11aeb9f05ba9bebc2518911c791e0492",
+    "src/accion/index.js": "8ca6ad093b0e6d222c7dbfe3c0c0406072ab2fb14647d4fea7d6922c640f2810",
+    "src/estilos.css": "afb60a9decc9771174ea753b6db75998ef1a7f0b10d94857d6e6cbfa9aa0a998",
+    "src/familias.js": "45b39c7916ec80f73e5060c07979755aba5bf8b4094286d3620442d22d553c3f",
+    "src/i18n.js": "b407346a8aa87e872f1599657b9222b81110fa978a56afc54c5d95d70d04e99c",
     "src/main.js": "c679616317c7f3bd6d2044350c9d3f126d7de430677b7445cecb8de7479483cf",
     "src/tema.js": "61c2df84958b91e58b0c6eef51f8136a4b4200e3f9d99baf3dbbc568acee3a0a",
     "vite.config.js": "5d136d8171c696534a08268ac4ba0d1f61afce3b24a2b6ac079922e3749b687f"
   },
   "dist": {
-    "app.css": "32a3de9915249dee1296429eaf5475ecf666640a4d6744a62010d819eb55faa4",
-    "app.js": "b190cb4baa54cf909910c1066d8446794c1b1910c6af5f426e4a0b3151dce6f5",
+    "app-accion.js": "6da19a156cec91d78168bed7034db764e51f395615031d98964c97e4ce1ebb26",
+    "app.css": "4e54e20e1ed0eb7d267ec2e5e286f66166933f8cda413bdd41f0704636b46e64",
+    "app.js": "d2ebf624677132a258f4d0f0fe534f91d89f010e917b52470acf0b571c36982f",
     "index.html": "281743f3619850477b59a5a3060777f866b5faa03c8caad29a7a1aea2443e77c"
   }
 }

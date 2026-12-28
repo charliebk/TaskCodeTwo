@@ -563,7 +563,7 @@ fn responder(ctx: &Contexto, g: &Git, p: &Peticion) -> Respuesta {
                     None => Respuesta::error(404, "Not Found"),
                 };
             }
-            match web::buscar(ruta) {
+            match web::buscar(ruta, ctx.trabajos.is_some()) {
                 Some((_, bytes, mime)) => Respuesta::nueva(200, "OK", mime, bytes.to_vec()),
                 None => Respuesta::error(404, "Not Found"),
             }
@@ -692,21 +692,96 @@ mod tests {
             .map(|i| format!(r#"{{"id":"TASK-00{i}","version":"{}"}}"#, "ab".repeat(20)))
             .collect();
         let cuerpo = format!(r#"{{"verbo":"approve","tareas":[{}]}}"#, tareas.join(","));
+        let mut p = peticion("POST", ruta, origin);
+        p.cabeceras.extend([
+            ("content-type".to_owned(), "application/json".to_owned()),
+            ("content-length".to_owned(), cuerpo.len().to_string()),
+        ]);
+        p.cuerpo = Some(cuerpo.into_bytes());
+        p
+    }
+
+    /// Una peticion `metodo` a `ruta` sin cuerpo, con `Host` propio, el token
+    /// bueno y `origin` (si lo hay).
+    fn peticion(metodo: &str, ruta: &str, origin: Option<&str>) -> Peticion {
         let mut cabeceras = vec![
             ("host".to_owned(), format!("127.0.0.1:{PUERTO}")),
             ("authorization".to_owned(), format!("Bearer {TOKEN}")),
-            ("content-type".to_owned(), "application/json".to_owned()),
-            ("content-length".to_owned(), cuerpo.len().to_string()),
         ];
         if let Some(o) = origin {
             cabeceras.push(("origin".to_owned(), o.to_owned()));
         }
         Peticion {
-            metodo: "POST".to_owned(),
+            metodo: metodo.to_owned(),
             objetivo: ruta.to_owned(),
             cabeceras,
-            cuerpo: Some(cuerpo.into_bytes()),
+            cuerpo: None,
         }
+    }
+
+    /// Criterio 1 de la TASK-264: el chunk de la familia Accion da 404 en
+    /// lectura, como cualquier ruta fuera de la tabla, y 200 con MIME JS en
+    /// modo trabajo; el bundle principal se sirve en los dos.
+    #[test]
+    fn el_chunk_de_accion_solo_se_sirve_en_trabajo() {
+        let g = Git::nuevo();
+        let lectura = contexto(Arc::new(Apunta::default()), false);
+        let trabajo = contexto(Arc::new(Apunta::default()), true);
+        let r = responder(&lectura, &g, &peticion("GET", "/app-accion.js", None));
+        assert_eq!(r.estado, 404);
+        let r = responder(&trabajo, &g, &peticion("GET", "/app-accion.js", None));
+        assert_eq!(r.estado, 200);
+        assert_eq!(r.mime, web::JS);
+        assert_eq!(r.cuerpo, web::RECURSOS_TRABAJO[0].1);
+        for ctx in [&lectura, &trabajo] {
+            assert_eq!(
+                responder(ctx, &g, &peticion("GET", "/app.js", None)).estado,
+                200
+            );
+        }
+    }
+
+    /// Criterio 2 de la TASK-264: en lectura, todo metodo que no es `GET` ni
+    /// `HEAD` (tambien `get` en minusculas y uno inventado), a cualquier ruta
+    /// (de la tabla, la del chunk de Accion, la API, la del lote o una que no
+    /// existe), da 405 con `Allow: GET, HEAD` con el `Origin` propio y 403
+    /// sin el; nada llega al ejecutor.
+    #[test]
+    fn en_lectura_todo_lo_que_no_es_get_head_da_405() {
+        let e = Arc::new(Apunta::default());
+        let ctx = contexto(e.clone(), false);
+        let g = Git::nuevo();
+        let propio = format!("http://127.0.0.1:{PUERTO}");
+        for metodo in [
+            "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "TRACE", "FOO", "get",
+        ] {
+            for ruta in [
+                "/",
+                "/app.js",
+                "/app-accion.js",
+                "/api/v1/panel",
+                RUTA_TRABAJOS,
+                "/no-existe",
+            ] {
+                let r = responder(&ctx, &g, &peticion(metodo, ruta, Some(&propio)));
+                assert_eq!(r.estado, 405, "{metodo} {ruta}");
+                assert_eq!(
+                    r.extra,
+                    [("Allow", "GET, HEAD".to_owned())],
+                    "{metodo} {ruta}"
+                );
+                let r = responder(&ctx, &g, &peticion(metodo, ruta, None));
+                assert_eq!(r.estado, 403, "{metodo} {ruta} sin Origin");
+            }
+        }
+        let r = responder(&ctx, &g, &post(RUTA_TRABAJOS, Some(&propio)));
+        assert_eq!(r.estado, 405);
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(
+            e.0.lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .is_empty()
+        );
     }
 
     /// P1.1 (criterio 1 de TASK-246, defensa CSRF): en modo trabajo, todo
