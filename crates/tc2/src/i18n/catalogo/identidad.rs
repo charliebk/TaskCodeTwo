@@ -40,6 +40,14 @@ crate::i18n::textos! {
         es: "{ruta}: las entradas {a} y {b} repiten el correo {correo}; un correo de la 0.16 solo puede ser de una persona",
         en: "{ruta}: entries {a} and {b} repeat the address {correo}; a 0.16 address can belong to only one person",
     }
+    PAPEL_NO_VALIDO {
+        es: "el `papel` tiene que ser `responsable` o `miembro` (en minusculas); sin `papel`, es `responsable`",
+        en: "`papel` must be `responsable` or `miembro` (lowercase); without `papel`, it is `responsable`",
+    }
+    PERSONAS_SIN_RESPONSABLE {
+        es: "{ruta}: ninguna entrada es `responsable`; hace falta al menos una (sin `papel`, una entrada es `responsable`)",
+        en: "{ruta}: no entry is `responsable`; at least one is needed (an entry without `papel` is `responsable`)",
+    }
 
     // --- Quien ejecuta (identidad.rs) ---
     CUENTA_BOT {

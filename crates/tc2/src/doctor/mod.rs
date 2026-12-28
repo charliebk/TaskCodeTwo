@@ -28,6 +28,7 @@ pub mod capacidades;
 mod entorno;
 mod estado;
 pub mod legado;
+pub mod personas;
 pub mod plataforma;
 pub mod recursos;
 
@@ -393,6 +394,8 @@ pub fn comprobar(e: &Entorno<'_>) -> Result<(Vec<Hallazgo>, Resumen), Informe> {
     }
     if formato2 {
         hs.extend(legado::comprobar(e));
+        // La lista de la base y CODEOWNERS de `.taskcode/` (TASK-274).
+        hs.extend(personas::comprobar(e));
     }
     // La hora de la marca, sin `fetch` (D4a de F3-5b: doctor solo lee).
     let sincronizado =
