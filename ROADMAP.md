@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-269 (en diseño), TASK-274 (en revisión)
+- **En marcha:** TASK-269 (en diseño)
 - **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-262, TASK-134, TASK-276, TASK-281, TASK-282, TASK-283, TASK-285, TASK-286, TASK-287
 - **Hitos sin título:** H0
 
@@ -54,9 +54,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-274 | Campo papel en personas.yml (solo esquema) | @charliebk | H0 | TASK-263 |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -64,7 +62,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 312 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136, TASK-264, TASK-265, TASK-266, TASK-267, TASK-268, TASK-269, TASK-270, TASK-271, TASK-272, TASK-273, TASK-274, TASK-275, TASK-276, TASK-277, TASK-278, TASK-284, TASK-285, TASK-286 | espera a TASK-136, TASK-265, TASK-267, TASK-268, TASK-269, TASK-270, TASK-271, TASK-272, TASK-274, TASK-275, TASK-276, TASK-277, TASK-278, TASK-284, TASK-285, TASK-286 | — |
+| 312 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136, TASK-264, TASK-265, TASK-266, TASK-267, TASK-268, TASK-269, TASK-270, TASK-271, TASK-272, TASK-273, TASK-274, TASK-275, TASK-276, TASK-277, TASK-278, TASK-284, TASK-285, TASK-286 | espera a TASK-136, TASK-265, TASK-267, TASK-268, TASK-269, TASK-270, TASK-271, TASK-272, TASK-275, TASK-276, TASK-277, TASK-278, TASK-284, TASK-285, TASK-286 | — |
 | 313 | TASK-072 | F9-9 Publicar 2.0.0 | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092 | — |
 | 314 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | TASK-069a, TASK-209e, TASK-093a, TASK-072 | espera a TASK-072 | charlie.bk@gmail.com |
 | 315 | TASK-219 | Migrar CivilBoots y los demas proyectos de Carlos a tc2 | TASK-069b | espera a TASK-069b | — |
@@ -97,7 +95,7 @@ flowchart TD
   T271["TASK-271"]:::borde
   T272["TASK-272"]:::borde
   T273["TASK-273"]:::terminada
-  T274["TASK-274"]:::borde
+  T274["TASK-274"]:::terminada
   T275["TASK-275"]:::borde
   T276["TASK-276"]:::borde
   T277["TASK-277"]:::borde
@@ -197,7 +195,7 @@ flowchart TD
 
 ## H0
 
-110 de 132 terminadas.
+111 de 132 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -207,9 +205,8 @@ flowchart TD
 | 294 | TASK-269 | PoC minima de la consola del agente | TASK-263 | en diseño | — |
 | 295 | TASK-270 | Editor del plan en Accion | TASK-264, TASK-268 | espera a TASK-268 | — |
 | 296 | TASK-272 | Nueva tarea por intencion desde el panel | TASK-270 | espera a TASK-270 | — |
-| 298 | TASK-274 | Campo papel en personas.yml (solo esquema) | TASK-263 | en revisión | @charliebk |
 | 299 | TASK-276 | Lanzadora Inicio y registro de proyectos | TASK-264 | lista para empezar | — |
-| 300 | TASK-279 | tc2 personas invitar, baja y listar, y Accion > Proyecto | TASK-265, TASK-274 | espera a TASK-265, TASK-274 | — |
+| 300 | TASK-279 | tc2 personas invitar, baja y listar, y Accion > Proyecto | TASK-265, TASK-274 | espera a TASK-265 | — |
 | 301 | TASK-280 | Entrada Unirme con alta de la clave Hello | TASK-276, TASK-279 | espera a TASK-276, TASK-279 | — |
 | 302 | TASK-281 | Los lectores de rondas extra solo cuentan lo que escribe tc2 ronda-extra | TASK-261 | lista para empezar | — |
 | 303 | TASK-282 | Orden para quitar la ultima ronda extra | TASK-261 | lista para empezar | — |
@@ -220,7 +217,7 @@ flowchart TD
 | 308 | TASK-285 | finish exige persona siempre | TASK-263 | lista para empezar | — |
 | 309 | TASK-271 | Consola del agente embebida (solo si la PoC N6 da entra) | TASK-264, TASK-269, TASK-285 | espera a TASK-269, TASK-285 | — |
 | 310 | TASK-286 | reasignar solo por persona: el agente nunca asigna | TASK-263 | lista para empezar | — |
-| 311 | TASK-275 | Accion > Asignar: propuesta y confirmacion del responsable | TASK-265, TASK-273, TASK-274, TASK-134, TASK-286 | espera a TASK-265, TASK-274, TASK-134, TASK-286 | — |
+| 311 | TASK-275 | Accion > Asignar: propuesta y confirmacion del responsable | TASK-265, TASK-273, TASK-274, TASK-134, TASK-286 | espera a TASK-265, TASK-134, TASK-286 | — |
 | 318 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | lista para empezar | — |
 
@@ -232,7 +229,6 @@ flowchart TD
   T269["TASK-269 · PoC minima de la consola del agente"]:::marcha
   T270["TASK-270 · Editor del plan en Accion"]:::espera
   T272["TASK-272 · Nueva tarea por intencion desde el panel"]:::espera
-  T274["TASK-274 · Campo papel en personas.yml (solo esquema)"]:::marcha
   T276["TASK-276 · Lanzadora Inicio y registro de proyectos"]:::lista
   T279["TASK-279 · tc2 personas invitar, baja y listar, y Accion #gt; Proyecto"]:::espera
   T280["TASK-280 · Entrada Unirme con alta de la clave Hello"]:::espera
@@ -257,6 +253,7 @@ flowchart TD
   T264["TASK-264"]:::terminada
   T266["TASK-266"]:::terminada
   T273["TASK-273"]:::terminada
+  T274["TASK-274"]:::terminada
   T264 --> T265
   T258 --> T265
   T259 --> T265
@@ -269,7 +266,6 @@ flowchart TD
   T264 --> T270
   T268 --> T270
   T270 --> T272
-  T263 --> T274
   T264 --> T276
   T265 --> T279
   T274 --> T279
@@ -305,7 +301,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 282.
+Total: 283.
 
 <details>
 <summary>Ver la lista</summary>
@@ -592,6 +588,7 @@ Total: 282.
 - TASK-264 — Panel: tres familias de pestanas Informacion, Trabajo y Accion (H0)
 - TASK-266 — Cerrojo de confirmacion por usuario (H0)
 - TASK-273 — Reparto en cadenas por persona (modulo reparto) (H0)
+- TASK-274 — Campo papel en personas.yml (solo esquema) (H0)
 
 </details>
 

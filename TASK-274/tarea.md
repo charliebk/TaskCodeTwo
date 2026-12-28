@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-274-campo-papel-en-personas-yml-solo-esquema"
@@ -65,6 +65,15 @@ Desviaciones del plan: el test de integracion instala la revisora para que `doct
 - 4D — ee6965ea: helper buscado (Personas::leer, personas_de_base, leer_blobs, glob::compilar, Hallazgo/legado), usos buscados (aserciones de doctor y personas en tests), criterios citados, 19 tests mutados
 - 4D ronda 1 — 7bc5d394: helper buscado (Personas::por_login reutilizado), usos buscados (login_de, secciones), criterios citados, 3 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 57 | 70 | 13 | 0.18 | 0.82 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 27 | 60 | 33 | 0.55 | 0.45 |
+| total | 105 | 130 | 25 | 0.19 | 0.81 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -73,3 +82,4 @@ Desviaciones del plan: el test de integracion instala la revisora para que `doct
 | 2026-12-28T19:01:36Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-28T20:37:51Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T21:58:53Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-28T23:10:38Z | finish | automatico | persona | 0.1.0-rc.1 |
