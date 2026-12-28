@@ -34,7 +34,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`metricas`](#metricas) | Measures time per phase, rounds, findings and tokens per task and per version. |
 | [`modelos`](#modelos) | Records in ## Modelos the model each agent and session of ## Coste used, read from its transcript. |
 | [`new`](#new) | Creates a task with its title, goal and criteria. |
-| [`next`](#next) | Says which task is ready to start, by dependencies and priority. |
+| [`next`](#next) | Says which task is ready to start, by dependencies and priority; with --personas N (1 to 20) it proposes the split into N chains, with the waits between people and the overlaps by the plan zones. |
 | [`panel`](#panel) | Without --json it starts the local panel on 127.0.0.1 (a page with three tab families: Information and Work, read-only, and Action, which only exists with --trabajo; --puerto sets the port and --sin-navegador does not open the browser; --trabajo also accepts the approve batch by POST with its own Origin, without writing panel.json); with --json it gives the panel data as JSON (tasks with state, milestone, person, dependencies, tokens per phase and dates). Without --trabajo, read-only. |
 | [`pausa`](#pausa) | Pauses a task in progress and saves a note to resume it. |
 | [`plan`](#plan) | Opens the design phase of a task and saves its plan; first, tc2 identidad with TC2_TOKEN_PERSONA, in your terminal, outside the agent. |
@@ -279,10 +279,10 @@ tc2 new [--json] "<title>" [--tipo <type>] [--objetivo "<text>"] [--criterio "<t
 
 ## next
 
-Says which task is ready to start, by dependencies and priority.
+Says which task is ready to start, by dependencies and priority; with --personas N (1 to 20) it proposes the split into N chains, with the waits between people and the overlaps by the plan zones.
 
 ```text
-tc2 next [--json]
+tc2 next [--json] [--personas N]
 ```
 
 ## panel
