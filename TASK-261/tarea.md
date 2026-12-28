@@ -45,7 +45,36 @@ Friccion de la TASK-213 (hallazgo 44): tc2 no tiene orden para cambiar los crite
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Dos ordenes nuevas de la rama de estado, solo de persona (RR-04): por TTY con `exigir_persona` o con `--confirmar so`. No hay via de «decision anotada».
+
+- `tc2 criterios TASK-NNN --criterio ...` reescribe los criterios de una tarea `planificada` o `en-diseno`, sin plan aprobado y sin ronda abierta. Una ronda abierta se rechaza con `motivo=ronda-abierta` y el arreglo `approve --pedir-cambios`. Hace un commit firmado y deja el resto del `tarea.md` byte a byte.
+- `tc2 ronda-extra TASK-NNN "<motivo>"` anade `- Ronda extra autorizada por @login el fecha — motivo` en `## Rondas extra`. Funciona en tareas `en-curso` o `en-revision`, y `tope_efectivo` sube en 1.
+- Con `--confirmar so`, la firma ata la version del `tarea.md` mas el texto nuevo. Si cambia durante el gesto, se rechaza con `version-cambiada`.
+
+Regla 4D: se extrajeron estos helpers y se sustituyeron todos sus usos:
+- `alta::criterios_listos`
+- `tarea::lista_de_criterios`
+- `Cuerpo::anadir_linea`
+- las constantes `CRITERIOS`, `RONDAS_EXTRA` y `RONDA_EXTRA`
+- `ciclo::en_seco_y_publicada`
+- `ciclo::con_persona`
+- `operacion::version_de_tarea` y `exigir_version`
+
+`verificar_firma` paso a `tests/comun`. Hay 8 tests nuevos, todos comprobados por mutacion (13 mutaciones, 0 supervivientes). La verificacion rapida salio en verde (2998 s).
+
+Divergencias con el plan:
+- En `ronda-extra` la version ata el `tarea.md` mas el motivo, no la linea entera, porque el login se conoce tras el gesto.
+- Hay textos de catalogo nuevos.
+- Los criterios invalidos salen como `rechazada motivo=<causa de new>`.
+- `paso_dependencias` usa `en_seco_y_publicada`.
+- El `tarea.md` de esta tarea conserva la redaccion vieja del criterio 1 («o decision anotada»), porque la orden no existia al arrancar. Se decidio quitar esa via.
+
+El criterio 2 no cierra RR-04 para las rondas extra: `tope_efectivo` cuenta cualquier linea escrita a mano. Lo cierra la TASK-281 (S1). La TASK-282 (S2) y la TASK-283 (S3) quedan como seguimientos.
+
+Revision (1 ronda, verde): 0 CRITICO, 0 IMPORTANTE y 3 MENOR, aceptados por ciclo corto y llevados a la TASK-287:
+- H1: con un `tarea.md` en CRLF y un objetivo de dos lineas, `criterios` rechaza con `caracter-de-control` porque valida tambien el objetivo ya escrito.
+- H2: sobrevive el mutante de la condicion que admite `## Ronda extra` en singular cuando tambien existe `## Rondas extra`.
+- H3: la seccion de criterios reescrita queda en LF en un `tarea.md` CRLF.
 
 ## Autorrevision
 
