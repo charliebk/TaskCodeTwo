@@ -7,21 +7,21 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-264-panel-tres-familias-de-pestanas"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura"], reglas: ["M04", "S02", "S14"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-26T09:35:45Z"
-  nivel: "repo"
-  n: 275
-  por_fase: {implementacion: [45, 74], rondas: [0, 41], cierre: [37, 64]}
-  total: [99, 153]
+  calculada: "2026-12-28T11:32:00Z"
+  nivel: "carril"
+  n: 20
+  por_fase: {implementacion: [72, 118], rondas: [0, 0], cierre: [57, 91]}
+  total: [136, 184]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -54,3 +54,4 @@ Separar el panel en tres familias con cabecera, color e icono propios (ADR F11-2
 |---|---|---|---|---|
 | 2026-12-28T00:35:35Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T00:43:21Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-28T11:32:00Z | start | automatico | agente | 0.1.0-rc.1 |
