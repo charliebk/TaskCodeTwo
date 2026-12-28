@@ -7,6 +7,13 @@
 //! convierten a esta persona (migracion, F2-13 D5); `claves_ssh` y
 //! `claves_gpg`, los ids de sus claves de firma en GitLab (F1-13, decision
 //! 6). Aqui solo se lee y se valida el texto: sin E/S.
+//!
+//! `papel` (TASK-274, ADR F11-2 pieza 8) es `responsable` o `miembro`, en
+//! minúsculas. **Sin `papel`, la entrada es `responsable`**
+//! ([`PAPEL_POR_DEFECTO`]): todas las listas anteriores siguen valiendo y
+//! todas sus personas siguen firmando (F1-6 D6a). Una lista sin ningún
+//! responsable (también la vacía) se rechaza al leerla, con el mismo
+//! `motivo=personas` que cualquier otra lista que no vale.
 
 use std::collections::BTreeSet;
 
@@ -33,6 +40,36 @@ pub enum Clave {
     Gpg(u64),
 }
 
+/// Papel de una persona en el proyecto (TASK-274, ADR F11-2 pieza 8).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Papel {
+    /// Puede aprobar y asignar; solo los responsables deberían ser dueños
+    /// de `.taskcode/` en CODEOWNERS.
+    Responsable,
+    /// Trabaja en las tareas que le asignan.
+    Miembro,
+}
+
+impl Papel {
+    /// El texto del campo `papel`.
+    pub fn nombre(self) -> &'static str {
+        match self {
+            Papel::Responsable => "responsable",
+            Papel::Miembro => "miembro",
+        }
+    }
+
+    /// El papel de ese texto, exacto (en minúsculas).
+    fn de_texto(s: &str) -> Option<Self> {
+        [Papel::Responsable, Papel::Miembro]
+            .into_iter()
+            .find(|p| p.nombre() == s)
+    }
+}
+
+/// El papel de una entrada sin `papel` (TASK-274, D1): `responsable`.
+pub const PAPEL_POR_DEFECTO: Papel = Papel::Responsable;
+
 /// Una persona de la lista.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Persona {
@@ -44,9 +81,16 @@ pub struct Persona {
     pub nombre: Option<String>,
     /// Textos de `asignado_a` de la 0.16 que son esta persona.
     pub correos: Vec<String>,
+    /// Su papel ([`PAPEL_POR_DEFECTO`] si la entrada no lo dice).
+    pub papel: Papel,
 }
 
 impl Persona {
+    /// Si es responsable.
+    pub fn es_responsable(&self) -> bool {
+        self.papel == Papel::Responsable
+    }
+
     /// Como se ensena: siempre el login, y el nombre al lado si lo hay.
     pub fn mostrar(&self) -> String {
         match &self.nombre {
@@ -85,6 +129,8 @@ struct EntradaCruda {
     claves_ssh: Vec<u64>,
     #[serde(default)]
     claves_gpg: Vec<u64>,
+    #[serde(default)]
+    papel: Option<String>,
 }
 
 /// Sin espacios ni caracteres de control, y no vacio.
@@ -132,8 +178,9 @@ impl Personas {
     }
 
     /// Lee y valida el texto de `.taskcode/personas.yml`: `id` mayor que 0 y
-    /// unico, `login` unico sin distinguir mayusculas, `correos` unicos. Un
-    /// repetido se rechaza nombrando las dos entradas.
+    /// unico, `login` unico sin distinguir mayusculas, `correos` unicos,
+    /// `papel` valido y al menos un responsable (TASK-274). Un repetido se
+    /// rechaza nombrando las dos entradas.
     pub fn leer(texto: &str) -> Result<Self, Informe> {
         let cruda: ListaCruda = serde_saphyr::from_str_with_options(texto, crate::yaml::opciones())
             .map_err(|e| {
@@ -169,11 +216,18 @@ impl Personas {
             if !e.correos.iter().all(|c| palabra_valida(c)) {
                 return Err(entrada(&t::CORREO_NO_VALIDO));
             }
+            // A mano y no con serde, para que el mensaje nombre la entrada
+            // (TASK-274, D7).
+            let papel = match e.papel.as_deref() {
+                None => PAPEL_POR_DEFECTO,
+                Some(s) => Papel::de_texto(s).ok_or_else(|| entrada(&t::PAPEL_NO_VALIDO))?,
+            };
             let nueva = Persona {
                 id: e.id,
                 login: e.login,
                 nombre: e.nombre,
                 correos: e.correos,
+                papel,
             };
             for (j, otra) in lista.entradas.iter().enumerate() {
                 let (a, b) = (cita(j + 1, otra), cita(n, &nueva));
@@ -217,7 +271,18 @@ impl Personas {
                 .extend(e.claves_gpg.into_iter().map(Clave::Gpg));
             lista.entradas.push(nueva);
         }
+        // Al menos un responsable, también en la lista vacía (TASK-274, D2).
+        if !lista.entradas.iter().any(Persona::es_responsable) {
+            return Err(rechazo(
+                Mensaje::nuevo(&t::PERSONAS_SIN_RESPONSABLE).con("ruta", RUTA),
+            ));
+        }
         Ok(lista)
+    }
+
+    /// Las entradas responsables, en el orden del fichero.
+    pub fn responsables(&self) -> impl Iterator<Item = &Persona> {
+        self.entradas.iter().filter(|p| p.es_responsable())
     }
 
     /// Si el id es de una persona de la lista.
@@ -293,9 +358,79 @@ mod tests {
                 login: "carlos".into(),
                 nombre: None,
                 correos: Vec::new(),
+                papel: Papel::Responsable,
             }]
         );
         Ok(())
+    }
+
+    /// TASK-274, criterio 3: sin `papel`, responsable (el valor por defecto
+    /// documentado); en una lista mezclada, la de `miembro` no lo es.
+    #[test]
+    fn sin_papel_es_responsable_por_defecto() -> Result<(), Informe> {
+        assert_eq!(PAPEL_POR_DEFECTO, Papel::Responsable);
+        let l = Personas::leer(
+            "personas:\n  - {id: 7, login: \"ana\"}\n  - {id: 8, login: \"luis\"}\n",
+        )?;
+        assert!(l.entradas().iter().all(Persona::es_responsable));
+        let l = Personas::leer(
+            "personas:\n  - {id: 7, login: \"ana\", papel: \"miembro\"}\n  - {id: 8, login: \"luis\"}\n  - {id: 9, login: \"eva\", papel: \"responsable\"}\n",
+        )?;
+        let papeles: Vec<Papel> = l.entradas().iter().map(|p| p.papel).collect();
+        assert_eq!(
+            papeles,
+            [Papel::Miembro, Papel::Responsable, Papel::Responsable]
+        );
+        let r: Vec<u64> = l.responsables().map(|p| p.id).collect();
+        assert_eq!(r, [8, 9]);
+        Ok(())
+    }
+
+    /// TASK-274, criterio 1: una lista sin responsable (solo miembros, o
+    /// vacía) se rechaza con `motivo=personas` y un diagnóstico que nombra
+    /// `responsable`; con uno basta.
+    #[test]
+    fn lista_sin_responsable_se_rechaza() -> Result<(), Informe> {
+        for texto in [
+            "personas:\n  - {id: 7, login: \"ana\", papel: \"miembro\"}\n  - {id: 8, login: \"luis\", papel: \"miembro\"}\n",
+            "personas: []\n",
+        ] {
+            let i = Personas::leer(texto).err();
+            assert_eq!(
+                i.as_ref().map(Informe::linea).as_deref(),
+                Some("personas rechazada motivo=personas"),
+                "{texto:?}"
+            );
+            for idioma in [Idioma::Es, Idioma::En] {
+                let d = i
+                    .as_ref()
+                    .and_then(|i| i.diagnostico_en(idioma))
+                    .unwrap_or_default();
+                assert!(d.contains("`responsable`") && d.contains(RUTA), "{d}");
+            }
+        }
+        let l = Personas::leer(
+            "personas:\n  - {id: 7, login: \"ana\", papel: \"responsable\"}\n  - {id: 8, login: \"luis\", papel: \"miembro\"}\n",
+        )?;
+        let r: Vec<u64> = l.responsables().map(|p| p.id).collect();
+        assert_eq!(r, [7]);
+        Ok(())
+    }
+
+    /// TASK-274 (D7): un `papel` que no es `responsable` ni `miembro`, en
+    /// minúsculas, se rechaza nombrando la entrada.
+    #[test]
+    fn papel_no_valido_se_rechaza_nombrando_la_entrada() {
+        for malo in ["admin", "", "Responsable", "MIEMBRO"] {
+            let texto = format!(
+                "personas:\n  - {{id: 7, login: \"ana\"}}\n  - {{id: 8, login: \"luis\", papel: \"{malo}\"}}\n"
+            );
+            let e = error(&texto);
+            assert!(
+                e.contains("la entrada 2 no vale") && e.contains("`papel`"),
+                "{malo:?}: {e}"
+            );
+        }
     }
 
     fn error(texto: &str) -> String {

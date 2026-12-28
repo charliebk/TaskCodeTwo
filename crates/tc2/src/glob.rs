@@ -10,6 +10,10 @@ pub enum Mayusculas {
     SegunSistema,
     /// Sin distinguirlas nunca (la seleccion de revisoras, F1-15 decision 3).
     Iguales,
+    /// Distinguiéndolas siempre, como comparan GitHub y GitLab los patrones
+    /// de CODEOWNERS (TASK-274): en Windows, `/.TASKCODE/` no es dueño de
+    /// `.taskcode/`.
+    Distintas,
 }
 
 /// Compila `glob` como se comparan las rutas en tc2: con los `./` iniciales
@@ -22,6 +26,7 @@ pub fn compilar(glob: &str, mayusculas: Mayusculas) -> Result<GlobMatcher, Strin
     let sin_mayusculas = match mayusculas {
         Mayusculas::SegunSistema => cfg!(any(windows, target_os = "macos")),
         Mayusculas::Iguales => true,
+        Mayusculas::Distintas => false,
     };
     GlobBuilder::new(g)
         .literal_separator(true)
@@ -56,6 +61,10 @@ mod tests {
             s.is_match("SRC/A.RS"),
             cfg!(any(windows, target_os = "macos"))
         );
+        // TASK-274: `Distintas` las distingue en cualquier sistema.
+        let d = compilar("src/*.rs", Mayusculas::Distintas)?;
+        assert!(d.is_match("src/a.rs"));
+        assert!(!d.is_match("SRC/A.RS"));
         assert!(compilar("src/[", Mayusculas::Iguales).is_err());
         let globs = vec![compilar("docs/**", Mayusculas::Iguales).ok()];
         assert!(!casa_alguno(&globs, "src/a.rs"));

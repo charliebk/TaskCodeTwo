@@ -353,6 +353,55 @@ lee (`leer-invitaciones`).
 **Motivo.** Decisión 5 de Carlos; CODEOWNERS de `.taskcode/` solo responsables
 evita que un miembro se ascienda.
 
+### Adenda TASK-274 (2026-12-28): el campo `papel` y su comprobación
+
+- **Valor por defecto: `responsable`.** Una entrada sin `papel` es
+  `responsable` (`plataforma::personas::PAPEL_POR_DEFECTO`). Es una sola regla
+  fácil de documentar, todas las listas de hoy siguen valiendo sin tocarlas y
+  se mantiene F1-6 D6a (todas sus personas firman). Se descartaron `miembro`
+  con «si nadie declara, todas responsables» (dos reglas), `miembro` siempre
+  (rompe todas las listas) y «la primera entrada» (arbitraria). `tc2 init` y
+  el aviso de lista ausente no escriben `papel`: no hace falta, y un `tc2`
+  anterior con `deny_unknown_fields` rechazaría la lista.
+- **Valores.** `responsable` o `miembro`, exactos y en minúsculas; otro valor
+  rechaza la lista nombrando la entrada (validación a mano, no de serde).
+- **Rechazo al leer.** Una lista sin ningún responsable, también la vacía, se
+  rechaza en `Personas::leer` con el mismo `motivo=personas` que cualquier
+  lista que no vale: todas las órdenes con identidad fallan cerrado, y el
+  arreglo es un PR de `personas.yml`.
+- **`doctor`, área `personas`** (solo en proyectos de formato 2, leyendo la
+  base `origin/develop`, nunca el worktree):
+  - `personas lista`: `ok`; `falla motivo=personas-no-valen
+    arreglo=.taskcode/personas.yml`; `no-comprobado motivo=sin-personas`.
+  - `personas codeowners`, siempre `aviso` como mucho (código 0), el más grave
+    de todos los ficheros que existan: `no-comprobado` si la lista no se pudo
+    leer o no hay base; `aviso motivo=sin-codeowners` (F1-5 decisión 6 exige
+    `/.taskcode/` bajo CODEOWNERS, y hoy `init` no lo escribe);
+    `taskcode-sin-dueno`; `sin-responsables`; `dueno-no-responsable`;
+    `dueno-no-verificable` (equipos `@org/equipo` y correos: resolverlos pide
+    una operación fuera del puerto, F1-4); `patron-no-valido`; `ok`. Cada aviso
+    lleva `ruta=` del fichero y, si hay dueños, `duenos=` (como mucho 10).
+- **Rutas.** Se buscan `.github/CODEOWNERS`, `CODEOWNERS`, `docs/CODEOWNERS` y
+  `.gitlab/CODEOWNERS` (todos, gana el peor; no depende de detectar la
+  plataforma) y se comprueban los dueños efectivos de `.taskcode/personas.yml`
+  y `.taskcode/config.yml`.
+- **Límites del lector.** Salta comentarios, entiende las secciones de GitLab
+  (`[Nombre]`, `^[Nombre]`, `[Nombre][2]` con dueños por defecto, que hereda
+  una regla sin dueños) y toma la última regla que casa en cada sección; los
+  dueños efectivos son la unión de secciones. Los patrones distinguen
+  mayúsculas siempre (`glob::Mayusculas::Distintas`), como GitHub y GitLab;
+  los logins se comparan sin ellas. No entiende `\ `, `!` ni el número de
+  aprobaciones: puede dar un aviso de más, nunca un `ok` falso.
+- **Fuera.** Exponer `papel` en el panel (TASK-275), las órdenes de personas
+  (TASK-279), que `init` escriba CODEOWNERS y hacer cumplir «solo un
+  responsable aprueba o asigna».
+- **De la TASK-273: las zonas van en el plan.** Las zonas de una tarea que usa
+  el reparto (pieza 6) se leen de la sección `## Zonas` del plan
+  (`planificacion/plan-final.md`), no de un campo `zonas` de `tarea.md`. Es
+  una desviación de forma del ADR F1-17, que las nombraba como campo de la
+  tarea: el dato y su uso (avisar de solape, «sin zona choca con todas») no
+  cambian, y así no se toca el esquema de `tarea.md`.
+
 ## Pieza 9 — Recuperación: todo también por terminal
 
 | Alternativa | Descripción | Veredicto |

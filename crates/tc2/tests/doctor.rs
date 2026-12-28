@@ -370,6 +370,88 @@ fn sin_versionar_real_sigue_avisando_con_el_commit() {
     );
 }
 
+/// Clon de formato 2 con la rama de estado publicada y `ficheros` subidos a
+/// `develop` de `origin` (traida).
+fn formato2_con(f: &Fixture, ficheros: &[(&str, &str)]) -> PathBuf {
+    let (_, clon) = con_estado(f, &[]);
+    let mut todos = vec![(".taskcode/config.yml", comun::CONFIG_REVISOR)];
+    todos.extend_from_slice(ficheros);
+    f.subir_a_develop(&clon, &todos, "personas y codeowners");
+    f.crudo(&clon, &["fetch", "-q", "origin"]);
+    clon
+}
+
+/// TASK-274, criterio 1: con una lista de la base sin responsables,
+/// `personas lista falla` con su arreglo y `codeowners` no se comprueba.
+#[test]
+fn personas_sin_responsable_falla_en_doctor() {
+    let f = Fixture::nueva("doctor-274-sin-responsable");
+    let clon = formato2_con(
+        &f,
+        &[(
+            ".taskcode/personas.yml",
+            "personas:\n  - {id: 1001, login: \"ana\", papel: \"miembro\"}\n",
+        )],
+    );
+    let g = f.git();
+    let (hs, r) = hallazgos(&g, &clon, &sin_plataforma);
+    assert_eq!(
+        de(&hs, "personas", "lista"),
+        ["personas lista falla motivo=personas-no-valen arreglo=.taskcode/personas.yml"]
+    );
+    assert_eq!(
+        de(&hs, "personas", "codeowners"),
+        ["personas codeowners no-comprobado motivo=personas-no-valen"]
+    );
+    assert_eq!(doctor::salida(&hs, &r, false, Idioma::Es).codigo, 3);
+}
+
+/// TASK-274, criterio 2: un CODEOWNERS de la base que da `.taskcode/` a un
+/// miembro avisa con la ruta y los duenos, aunque el worktree lo tenga ya
+/// arreglado sin publicar; es aviso, no falla.
+#[test]
+fn codeowners_de_la_base_sin_responsables_avisa() {
+    let f = Fixture::nueva("doctor-274-codeowners");
+    let clon = formato2_con(
+        &f,
+        &[
+            (
+                ".taskcode/personas.yml",
+                "personas:\n  - {id: 1001, login: \"ana\"}\n  - {id: 1002, login: \"luis\", papel: \"miembro\"}\n",
+            ),
+            (".github/CODEOWNERS", "/.taskcode/ @luis\n"),
+        ],
+    );
+    // Arreglado en local (commit sin subir): no cuenta.
+    escribir(&clon, ".github/CODEOWNERS", "/.taskcode/ @ana\n");
+    f.crudo(&clon, &["commit", "-q", "-am", "arreglo sin publicar"]);
+    let g = f.git();
+    let (hs, r) = hallazgos(&g, &clon, &sin_plataforma);
+    let esperado =
+        "personas codeowners aviso motivo=sin-responsables ruta=.github/CODEOWNERS duenos=@luis";
+    assert_eq!(de(&hs, "personas", "lista"), ["personas lista ok"]);
+    assert_eq!(de(&hs, "personas", "codeowners"), [esperado]);
+    let sin_personas: Vec<Hallazgo> = hs
+        .iter()
+        .filter(|h| h.area != "personas")
+        .cloned()
+        .collect();
+    assert_eq!(
+        doctor::salida(&hs, &r, false, Idioma::Es).codigo,
+        doctor::salida(&sin_personas, &r, false, Idioma::Es).codigo,
+        "el aviso no cambia el codigo"
+    );
+    // Con la revisora de `CONFIG_REVISOR` instalada, el aviso es lo unico
+    // que podria cambiar el codigo: sale 0.
+    comun::claude_con_brainstorm(&f.raiz, &[]);
+    let (c, out, err) = tc2(&f, &clon, &["doctor", "--json"], &[]);
+    assert!(
+        out.contains("\"motivo\":\"sin-responsables\""),
+        "{out} {err}"
+    );
+    assert_eq!(c, Some(0), "{out} {err}");
+}
+
 /// Clon con `tareas/` montada y dos tareas versionadas en ella.
 fn con_tareas_montada(f: &Fixture) -> PathBuf {
     let (_, clon) = con_estado(
