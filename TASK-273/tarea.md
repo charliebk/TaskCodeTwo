@@ -51,6 +51,7 @@ zonas en el plan, modulo puro reparto con reparto::proponer, tc2 next --personas
 ## Autorrevision
 
 - 4D — da49e75e: helper buscado (solape, glob::compilar, Estimacion::leer, con_avisos), usos buscados (texto de uso de next en tests), criterios citados, 7 tests mutados
+- 4D ronda 2 — 4185767a: helper buscado (fin de dependencias en proponer), usos buscados (aserciones del reparto en tests), criterios citados, 3 tests mutados
 
 ## Transiciones
 
