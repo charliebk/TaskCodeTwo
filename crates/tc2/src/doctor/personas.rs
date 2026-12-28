@@ -25,7 +25,7 @@
 use super::{Entorno, Estado, Hallazgo};
 use crate::glob::{Mayusculas, compilar};
 use crate::plataforma::Personas;
-use crate::plataforma::personas::RUTA;
+use crate::plataforma::personas::{Persona, RUTA};
 
 /// Área de los hallazgos.
 pub const AREA: &str = "personas";
@@ -145,11 +145,17 @@ fn secciones(texto: &str) -> Vec<Seccion> {
         let Some((patron, duenos)) = ts.split_first() else {
             continue;
         };
-        let comparadores = globs_de(patron)
-            .iter()
-            .map(|g| compilar(g, Mayusculas::Distintas))
-            .collect::<Result<Vec<_>, _>>()
-            .ok();
+        // Una exclusión `!` de GitLab no se entiende: patrón no válido, así
+        // da un aviso de más y nunca un `ok` falso.
+        let comparadores = (!patron.starts_with('!'))
+            .then(|| {
+                globs_de(patron)
+                    .iter()
+                    .map(|g| compilar(g, Mayusculas::Distintas))
+                    .collect::<Result<Vec<_>, _>>()
+                    .ok()
+            })
+            .flatten();
         if let Some(s) = v.last_mut() {
             s.reglas.push(Regla {
                 comparadores,
@@ -191,7 +197,7 @@ fn duenos_de(secciones: &[Seccion], ruta: &str) -> Vec<String> {
 fn login_de(dueno: &str) -> Option<&str> {
     dueno
         .strip_prefix('@')
-        .filter(|l| !l.contains('/') && crate::tarea::login_valido(l))
+        .filter(|l| !l.starts_with('@') && !l.contains('/') && crate::tarea::login_valido(l))
 }
 
 /// Lo que dicen unos dueños de una ruta de `.taskcode/`.
@@ -199,10 +205,7 @@ fn veredicto_de(duenos: &[String], lista: &Personas) -> Veredicto {
     if duenos.is_empty() {
         return Veredicto::SinDueno;
     }
-    let es_responsable = |l: &str| {
-        let l = l.to_lowercase();
-        lista.responsables().any(|p| p.login.to_lowercase() == l)
-    };
+    let es_responsable = |l: &str| lista.por_login(l).is_some_and(Persona::es_responsable);
     let logins: Vec<&str> = duenos.iter().filter_map(|d| login_de(d)).collect();
     let responsables = logins.iter().filter(|l| es_responsable(l)).count();
     if responsables < logins.len() {
@@ -409,6 +412,18 @@ mod tests {
                 "/.taskcode/personas.yml @ana\n",
                 format!("aviso motivo=taskcode-sin-dueno {r}"),
             ),
+            // Ronda 1: la exclusión `!` de GitLab no da un `ok` falso.
+            (
+                "/.taskcode/ @ana\n!/.taskcode/personas.yml\n",
+                format!("aviso motivo=patron-no-valido {r}"),
+            ),
+            // Ronda 1: un rol `@@maintainer` no se puede comprobar.
+            (
+                "/.taskcode/ @@maintainer\n",
+                format!("aviso motivo=dueno-no-verificable {r} duenos=@@maintainer"),
+            ),
+            // Ronda 1: el BOM inicial no rompe la primera regla.
+            ("\u{feff}/.taskcode/ @ana\n", "ok".to_owned()),
         ] {
             assert_eq!(
                 uno(texto),
