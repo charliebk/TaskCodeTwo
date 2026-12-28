@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-264-panel-tres-familias-de-pestanas"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Separar el panel en tres familias con cabecera, color e icono propios (ADR F11-2
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-28T00:35:35Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-28T00:43:21Z | approve | automatico | persona | 0.1.0-rc.1 |
