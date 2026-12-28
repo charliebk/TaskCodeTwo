@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-266 (en diseño)
+- **En marcha:** TASK-266 (en curso)
 - **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-262, TASK-134, TASK-269, TASK-273, TASK-274, TASK-276, TASK-281, TASK-282, TASK-283, TASK-285, TASK-286, TASK-287
 - **Hitos sin título:** H0
 
@@ -50,7 +50,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
-| TASK-266 | Cerrojo de confirmacion por usuario | — | H0 | — |
+| TASK-266 | Cerrojo de confirmacion por usuario | @charliebk | H0 | — |
 
 ## En revisión
 
@@ -200,7 +200,7 @@ flowchart TD
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 290 | TASK-265 | Confirmar so en todas las ordenes de persona | TASK-264, TASK-258, TASK-259 | espera a TASK-258, TASK-259 | — |
-| 291 | TASK-266 | Cerrojo de confirmacion por usuario | — | en diseño | — |
+| 291 | TASK-266 | Cerrojo de confirmacion por usuario | — | en curso | @charliebk |
 | 292 | TASK-267 | Decisiones estructuradas del plan (decisiones.yml y respuestas.yml) | TASK-265, TASK-261 | espera a TASK-265 | — |
 | 293 | TASK-268 | Bandeja de decisiones en Accion | TASK-265, TASK-266, TASK-267 | espera a TASK-265, TASK-266, TASK-267 | — |
 | 294 | TASK-269 | PoC minima de la consola del agente | TASK-263 | lista para empezar | — |
