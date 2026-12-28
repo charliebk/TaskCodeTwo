@@ -849,11 +849,13 @@ fn resolver_quien_con(
 /// y `ronda-extra` (TASK-261), con `--confirmar so`: la firma del desafio
 /// con la clave de `user.signingkey` por el `ssh-keygen` del sistema, el
 /// token de `gh auth token` y quien es por [`resolver_quien_con`] con
-/// terminal. Nada de esto lo elige el entorno.
+/// terminal. Nada de esto lo elige el entorno. El cerrojo de la
+/// confirmacion vive en la raiz de datos del usuario (TASK-266).
 fn con_confirmacion<T>(
     e: &toma::Entorno<'_>,
     f: impl FnOnce(&presencia::Confirmacion<'_>) -> T,
 ) -> T {
+    let carpeta = entorno_de_variables().raiz_de_datos();
     let firma = presencia::FirmaSsh::del_sistema(e.git, e.dir);
     let resolver =
         |c: Box<dyn plataforma::Credenciales>| resolver_quien_con((e.dir, e.git, e.ahora), c, true);
@@ -865,6 +867,7 @@ fn con_confirmacion<T>(
         confirmador: &firma,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: carpeta.as_deref(),
     })
 }
 
@@ -974,13 +977,18 @@ fn con_plataforma(
 /// La carpeta de Claude Code (`CLAUDE_CONFIG_DIR` o `~/.claude`), solo para
 /// leer el inventario (F3-9, F6-3).
 pub(crate) fn dir_claude() -> Option<std::path::PathBuf> {
+    entorno_de_variables().dir_claude()
+}
+
+/// El [`instalacion::Entorno`] de las variables del proceso, sin ejecutable
+/// (para leer carpetas: la de Claude Code y la raiz de datos del usuario).
+fn entorno_de_variables() -> instalacion::Entorno {
     instalacion::Entorno::de_variables(
         instalacion::Sistema::actual(),
         std::path::PathBuf::new(),
         std::process::id(),
         |k| std::env::var(k).ok(),
     )
-    .dir_claude()
 }
 
 /// `revisoras [--json] ...` (F6-3) en la carpeta actual: la entrada

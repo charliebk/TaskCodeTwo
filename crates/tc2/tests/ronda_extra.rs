@@ -107,10 +107,12 @@ fn confirmada_anota_a_la_persona_y_con_la_tarea_cambiada_no() {
     let confirmador = Fijo::nuevo(concedida(), &r);
     let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
     let resolver = resolver_de(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
     let a_args = args(&["TASK-001", "una mas"]);
     let out = con_quien(&a, f.entorno_ssh(), &agente, tc2::fecha::ahora(), |e| {
@@ -137,10 +139,12 @@ fn confirmada_anota_a_la_persona_y_con_la_tarea_cambiada_no() {
     });
     let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
     let resolver = resolver_de(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
     let a_args = args(&["TASK-001", "otra mas"]);
     let out = con_quien(&a, f.entorno_ssh(), &agente, tc2::fecha::ahora(), |e| {

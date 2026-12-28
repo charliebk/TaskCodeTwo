@@ -575,6 +575,29 @@ fn agente() -> Result<tc2::identidad::Quien, tc2::contrato::Informe> {
     Ok(tc2::identidad::Quien::Agente(cuenta(1001, "ana")))
 }
 
+/// El motivo con que el confirmador real rechaza la clave desechable sin
+/// frase (el canario: nunca se llega a Windows Hello). En Windows,
+/// `clave-sin-proteger` (o `confirmacion` sin el OpenSSH del sistema); fuera,
+/// `confirmacion-no-disponible`.
+fn motivo_del_canario() -> &'static str {
+    if !cfg!(windows) {
+        "confirmacion-no-disponible"
+    } else if Path::new(tc2::presencia::SSH_KEYGEN_SISTEMA).is_file() {
+        "clave-sin-proteger"
+    } else {
+        "confirmacion"
+    }
+}
+
+/// El entorno de git con la firma de `clave` y la raiz de datos de la
+/// fixture (TASK-266): el binario con `--confirmar so` toma alli el cerrojo
+/// de la confirmacion, no en el perfil real.
+fn firmado_aislado(f: &Fixture, clave: &Path) -> Vec<(OsString, OsString)> {
+    let mut e = con_firma(f.entorno_ssh(), clave);
+    e.extend(f.entorno_datos());
+    e
+}
+
 /// `approve` confirmado de TASK-001 en `a` con `c` y el entorno de git `e`.
 fn aprobar_confirmado(
     a: &Path,
@@ -604,10 +627,12 @@ fn t1_1_sin_confirmacion_approve_no_escribe() {
         let confirmador = Fijo::nuevo(v.clone(), &r);
         let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
         let resolver = resolver(&r, cuenta(1001, "ana"));
+        let usuario = f.carpeta_usuario();
         let c = tc2::presencia::Confirmacion {
             confirmador: &confirmador,
             fuente: &fuente,
             resolver: &resolver,
+            carpeta_usuario: Some(&usuario),
         };
         let out = aprobar_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &c);
         assert_eq!(
@@ -648,10 +673,12 @@ fn t1_2_con_confirmacion_y_persona_sale_un_commit() {
     };
     let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
     let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
     let out = aprobar_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &c);
     assert!(out.starts_with("approve ok id=TASK-001 commit="), "{out}");
@@ -701,10 +728,12 @@ fn t1_3_un_plan_que_cambia_tras_el_gesto_no_se_sella() {
     });
     let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
     let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
     let out = aprobar_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &c);
     assert_eq!(out, "approve rechazada id=TASK-001 motivo=version-cambiada");
@@ -736,10 +765,12 @@ fn t2_el_agente_confirmado_no_aprueba_y_quien_se_resuelve_cada_vez() {
     let confirmador = Fijo::nuevo(concedida(), &r);
     let fuente = Tokens::de(&[TOKEN_AGENTE, TOKEN_PERSONA, TOKEN_AGENTE], &r);
     let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
     let firma = con_firma(f.entorno_ssh(), &clave);
     let out = aprobar_confirmado(&a, firma.clone(), &c);
@@ -775,19 +806,10 @@ fn confirmar_so_por_el_binario_va_al_camino_confirmado() {
     let clave = f.clave_ssh();
     guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
     let antes = f.huella(&bare, &a);
-    let motivo = if !cfg!(windows) {
-        "confirmacion-no-disponible"
-    } else if Path::new(tc2::presencia::SSH_KEYGEN_SISTEMA).is_file() {
-        "clave-sin-proteger"
-    } else {
-        "confirmacion"
-    };
+    let motivo = motivo_del_canario();
+    let firmado = || firmado_aislado(&f, &clave);
     for orden in ["approve", "finish"] {
-        let (c, out, _) = tc2_con(
-            &a,
-            con_firma(f.entorno_ssh(), &clave),
-            &[orden, "TASK-001", "--confirmar", "so"],
-        );
+        let (c, out, _) = tc2_con(&a, firmado(), &[orden, "TASK-001", "--confirmar", "so"]);
         assert_eq!(c, Some(3), "{out}");
         assert_eq!(
             out,
@@ -852,7 +874,7 @@ fn confirmar_so_por_el_binario_va_al_camino_confirmado() {
     // el lote entero antes del gesto.
     let (c, out, _) = correr(
         &a,
-        con_firma(f.entorno_ssh(), &clave),
+        firmado(),
         &[
             "approve",
             "TASK-001",
@@ -945,17 +967,19 @@ fn lote_de_tres_pide_un_desafio_y_deja_tres_commits() {
     let confirmador = Fijo::nuevo(concedida(), &r);
     let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
     let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
     let firma = con_firma(f.entorno_ssh(), &clave);
 
-    // Con otra confirmacion en marcha en el clon: nada se pide ni se escribe.
+    // Con otra confirmacion del usuario en marcha (TASK-266): nada se pide
+    // ni se escribe.
     let antes = f.huella(&bare, &a);
-    let g = tc2::git::Git::nuevo().con_entorno(f.entorno_ssh());
-    let tomado = tc2::presencia::tomar_confirmacion(&g, &a, "approve", "TASK-001")
+    let tomado = tc2::presencia::tomar_confirmacion(Some(&usuario), "approve", "TASK-001")
         .unwrap_or_else(|i| panic!("{}", i.linea()));
     let out = lote_confirmado(&a, firma.clone(), &vistas[..1], &c);
     assert_eq!(
@@ -1038,10 +1062,12 @@ fn lote_que_falla_en_la_del_medio_para_e_informa_por_tarea() {
     let confirmador = Fijo::nuevo(concedida(), &r);
     let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
     let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
     let base = f.punta(&bare);
     let out = lote_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &vistas, &c);
@@ -1097,10 +1123,12 @@ fn plan_cambiado_tras_la_bandeja_rechaza_el_lote_entero() {
     let confirmador = Fijo::nuevo(concedida(), &r);
     let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
     let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
     let antes = f.huella(&bare, &a);
     let out = lote_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &vistas, &c);
@@ -1147,10 +1175,12 @@ fn la_version_confirmada_es_la_que_sella_el_hijo() {
     });
     let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
     let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
     let base = f.punta(&bare);
     let out = lote_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &vistas, &c);
@@ -1167,4 +1197,177 @@ fn la_version_confirmada_es_la_que_sella_el_hijo() {
     assert_eq!(commits.len(), 1, "solo el v2: {commits:?}");
     let asunto = f.crudo(&bare, &["log", "-1", "--format=%s", &commits[0]]);
     assert!(!asunto.contains("approve"), "{asunto}");
+}
+
+// --- TASK-266: el cerrojo de la confirmacion, uno por usuario ---
+
+/// T1a (criterio 1 de TASK-266): dos clones a la vez con la misma carpeta de
+/// usuario. Mientras el clon A pide el gesto (su confirmador), el clon B
+/// lanza su `approve --confirmar so`: sale `confirmacion-ocupada` sin pedir
+/// ningun gesto (su registro queda vacio); A acaba `ok`.
+#[test]
+fn dos_clones_a_la_vez_el_segundo_sale_ocupada_sin_dialogo() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    use std::cell::RefCell;
+    let f = Fixture::nueva("approve-266-t1a");
+    let (bare, a) = preparar_hito(&f, 1);
+    let b = f.otro_clon(&bare, "b");
+    let clave = f.clave_ssh();
+    let blob = blob_de(&f, &bare, "TASK-001");
+    let vista = [("TASK-001", blob.as_str())];
+    let usuario = f.carpeta_usuario();
+
+    let rb = Registro::default();
+    let confirmador_b = Fijo::nuevo(concedida(), &rb);
+    let fuente_b = Tokens::de(&[TOKEN_PERSONA], &rb);
+    let resolver_b = resolver(&rb, cuenta(1001, "ana"));
+    let cb = tc2::presencia::Confirmacion {
+        confirmador: &confirmador_b,
+        fuente: &fuente_b,
+        resolver: &resolver_b,
+        carpeta_usuario: Some(&usuario),
+    };
+    let de_b: RefCell<Vec<String>> = RefCell::default();
+
+    let ra = Registro::default();
+    let mut confirmador_a = Fijo::nuevo(concedida(), &ra);
+    confirmador_a.durante = Box::new(|| {
+        *de_b.borrow_mut() = lote_confirmado(&b, con_firma(f.entorno_ssh(), &clave), &vista, &cb);
+    });
+    let fuente_a = Tokens::de(&[TOKEN_PERSONA], &ra);
+    let resolver_a = resolver(&ra, cuenta(1001, "ana"));
+    let ca = tc2::presencia::Confirmacion {
+        confirmador: &confirmador_a,
+        fuente: &fuente_a,
+        resolver: &resolver_a,
+        carpeta_usuario: Some(&usuario),
+    };
+    let out = lote_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &vista, &ca);
+    assert_eq!(
+        *de_b.borrow(),
+        ["approve rechazada id=TASK-001 motivo=confirmacion-ocupada"]
+    );
+    assert!(rb.lineas().is_empty(), "B pidio algo: {:?}", rb.lineas());
+    assert_eq!(out.len(), 1, "{out:?}");
+    assert!(
+        out[0].starts_with("approve ok id=TASK-001 commit="),
+        "{out:?}"
+    );
+}
+
+/// T1b (criterio 1 de TASK-266) por el binario: con el cerrojo del usuario
+/// tomado por otro proceso (este test, como si fuera otro clon), `tc2 approve
+/// --confirmar so` sale `confirmacion-ocupada` (codigo 3) sin tocar el
+/// remoto: `lib.rs` le pasa la raiz de datos de `LOCALAPPDATA` o
+/// `XDG_CACHE_HOME`. Control positivo: suelto, el motivo es el del canario.
+#[test]
+fn confirmar_so_con_el_cerrojo_del_usuario_tomado_sale_ocupada() {
+    let f = Fixture::nueva("approve-266-t1b");
+    let (bare, a) = planificada(&f);
+    let clave = f.clave_ssh();
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    let antes = f.huella(&bare, &a);
+    let usuario = f.carpeta_usuario();
+    let firmado = || firmado_aislado(&f, &clave);
+    let args = ["approve", "TASK-001", "--confirmar", "so"];
+    let tomado = tc2::presencia::tomar_confirmacion(Some(&usuario), "approve", "TASK-001")
+        .unwrap_or_else(|i| panic!("{}", i.linea()));
+    let (c, out, _) = tc2_con(&a, firmado(), &args);
+    assert_eq!(
+        (c, out.as_str()),
+        (
+            Some(3),
+            "approve rechazada id=TASK-001 motivo=confirmacion-ocupada"
+        )
+    );
+    assert_eq!(f.huella(&bare, &a), antes);
+    drop(tomado);
+    let (c, out, _) = tc2_con(&a, firmado(), &args);
+    assert_eq!(c, Some(3), "{out}");
+    assert_eq!(
+        out,
+        format!(
+            "approve rechazada id=TASK-001 motivo={}",
+            motivo_del_canario()
+        )
+    );
+    assert_eq!(f.huella(&bare, &a), antes);
+}
+
+const HIJO_CARPETA: &str = "TC2_HIJO_CARPETA_USUARIO";
+const HIJO_SENALES: &str = "TC2_HIJO_SENALES";
+
+/// Proceso hijo de T2: no hace nada salvo que lo lance
+/// [`el_cerrojo_se_libera_al_terminar_o_morir_el_hijo`]. Toma el cerrojo de
+/// la confirmacion en `TC2_HIJO_CARPETA_USUARIO`, deja `tomado` en
+/// `TC2_HIJO_SENALES` y lo tiene hasta que aparece `soltar` (o 60 s).
+#[test]
+fn hijo_confirmacion() {
+    use std::time::{Duration, Instant};
+    let Ok(carpeta) = std::env::var(HIJO_CARPETA) else {
+        return;
+    };
+    let senales = std::path::PathBuf::from(std::env::var(HIJO_SENALES).unwrap());
+    let cerrojo =
+        tc2::presencia::tomar_confirmacion(Some(Path::new(&carpeta)), "approve", "TASK-001")
+            .unwrap_or_else(|i| panic!("{}", i.linea()));
+    std::fs::write(senales.join("tomado"), "").unwrap();
+    let limite = Instant::now() + Duration::from_secs(60);
+    while !senales.join("soltar").exists() && Instant::now() < limite {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    drop(cerrojo);
+}
+
+/// T2 y T3b (criterios 2 y 3 de TASK-266): el cerrojo lo tiene un proceso
+/// hijo. Mientras lo tiene, aqui sale `confirmacion-ocupada`. Si el hijo
+/// muere (`kill`), el sistema lo suelta y se toma (el fichero sigue: un
+/// huerfano no bloquea); si termina normal, tambien.
+#[test]
+fn el_cerrojo_se_libera_al_terminar_o_morir_el_hijo() {
+    use std::process::{Command, Stdio};
+    use std::time::{Duration, Instant};
+    let f = Fixture::nueva("approve-266-t2");
+    let usuario = f.carpeta_usuario();
+    let tomar = || tc2::presencia::tomar_confirmacion(Some(&usuario), "approve", "TASK-001");
+    let esperar = |cond: &dyn Fn() -> bool, plazo: u64, que: &str| {
+        let limite = Instant::now() + Duration::from_secs(plazo);
+        while !cond() {
+            assert!(Instant::now() < limite, "{que}: plazo vencido");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    };
+    for muere in [true, false] {
+        let senales = f.raiz.join(format!("senales-{muere}"));
+        std::fs::create_dir_all(&senales).unwrap();
+        let mut hijo = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "hijo_confirmacion",
+                "--exact",
+                "--nocapture",
+                "--test-threads=1",
+            ])
+            .env(HIJO_CARPETA, &usuario)
+            .env(HIJO_SENALES, &senales)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        esperar(&|| senales.join("tomado").exists(), 60, "el hijo no tomo");
+        assert_eq!(
+            tomar().err().map(|i| i.linea()).as_deref(),
+            Some("approve rechazada motivo=confirmacion-ocupada"),
+            "muere={muere}"
+        );
+        if muere {
+            hijo.kill().unwrap();
+            let _ = hijo.wait().unwrap();
+        } else {
+            std::fs::write(senales.join("soltar"), "").unwrap();
+            assert!(hijo.wait().unwrap().success(), "el hijo no acabo bien");
+        }
+        // R1: en Windows el SO puede tardar un poco en soltarlo tras morir.
+        esperar(&|| tomar().is_ok(), 10, "no se solto");
+        assert!(usuario.join(tc2::presencia::FICHERO_CONFIRMACION).is_file());
+    }
 }

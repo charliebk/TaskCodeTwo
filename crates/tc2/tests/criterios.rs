@@ -120,10 +120,12 @@ fn confirmado_escribe_y_con_la_tarea_cambiada_no() {
     let confirmador = Fijo::nuevo(concedida(), &r);
     let fuente = Tokens::de(&[TOKEN_PERSONA, TOKEN_PERSONA], &r);
     let resolver = resolver_de(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
     let out = confirmado(&f, &a, &clave, &c);
     assert!(out.starts_with("criterios ok id=TASK-001 commit="), "{out}");
@@ -149,10 +151,12 @@ fn confirmado_escribe_y_con_la_tarea_cambiada_no() {
     });
     let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
     let resolver = resolver_de(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
     let a_args = args(&["TASK-001", "--criterio", "despues"]);
     let out = con_quien(
