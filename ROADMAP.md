@@ -42,13 +42,15 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-262, TASK-134, TASK-269, TASK-274, TASK-276, TASK-281, TASK-282, TASK-283, TASK-285, TASK-286, TASK-287
+- **En marcha:** TASK-274 (en diseño)
+- **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-262, TASK-134, TASK-269, TASK-276, TASK-281, TASK-282, TASK-283, TASK-285, TASK-286, TASK-287
 - **Hitos sin título:** H0
 
 ## En curso
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-274 | Campo papel en personas.yml (solo esquema) | — | H0 | TASK-263 |
 
 ## En revisión
 
@@ -203,7 +205,7 @@ flowchart TD
 | 294 | TASK-269 | PoC minima de la consola del agente | TASK-263 | lista para empezar | — |
 | 295 | TASK-270 | Editor del plan en Accion | TASK-264, TASK-268 | espera a TASK-268 | — |
 | 296 | TASK-272 | Nueva tarea por intencion desde el panel | TASK-270 | espera a TASK-270 | — |
-| 298 | TASK-274 | Campo papel en personas.yml (solo esquema) | TASK-263 | lista para empezar | — |
+| 298 | TASK-274 | Campo papel en personas.yml (solo esquema) | TASK-263 | en diseño | — |
 | 299 | TASK-276 | Lanzadora Inicio y registro de proyectos | TASK-264 | lista para empezar | — |
 | 300 | TASK-279 | tc2 personas invitar, baja y listar, y Accion > Proyecto | TASK-265, TASK-274 | espera a TASK-265, TASK-274 | — |
 | 301 | TASK-280 | Entrada Unirme con alta de la clave Hello | TASK-276, TASK-279 | espera a TASK-276, TASK-279 | — |
@@ -228,7 +230,7 @@ flowchart TD
   T269["TASK-269 · PoC minima de la consola del agente"]:::lista
   T270["TASK-270 · Editor del plan en Accion"]:::espera
   T272["TASK-272 · Nueva tarea por intencion desde el panel"]:::espera
-  T274["TASK-274 · Campo papel en personas.yml (solo esquema)"]:::lista
+  T274["TASK-274 · Campo papel en personas.yml (solo esquema)"]:::marcha
   T276["TASK-276 · Lanzadora Inicio y registro de proyectos"]:::lista
   T279["TASK-279 · tc2 personas invitar, baja y listar, y Accion #gt; Proyecto"]:::espera
   T280["TASK-280 · Entrada Unirme con alta de la clave Hello"]:::espera
@@ -293,6 +295,7 @@ flowchart TD
   T092 --> T222
   T261 --> T287
   classDef lista fill:#d4f7d4,stroke:#2e7d32
+  classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
