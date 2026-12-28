@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-273-reparto-en-cadenas-por-persona-modulo"
@@ -72,6 +72,15 @@ Revision:
 - 4D — da49e75e: helper buscado (solape, glob::compilar, Estimacion::leer, con_avisos), usos buscados (texto de uso de next en tests), criterios citados, 7 tests mutados
 - 4D ronda 2 — 4185767a: helper buscado (fin de dependencias en proponer), usos buscados (aserciones del reparto en tests), criterios citados, 3 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 53 | 104 | 51 | 0.49 | 0.51 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 9 | 59 | 50 | 0.85 | 0.15 |
+| total | 69 | 163 | 94 | 0.58 | 0.42 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -80,3 +89,4 @@ Revision:
 | 2026-12-28T14:35:06Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-28T15:46:39Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T17:40:30Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-28T18:49:52Z | finish | automatico | persona | 0.1.0-rc.1 |
