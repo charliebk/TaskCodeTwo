@@ -46,7 +46,19 @@ papel: responsable o miembro, con al menos un responsable (ADR F11-2, pieza 8). 
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Campo `papel` en `personas.yml` (responsable por defecto; la lista se rechaza si no queda ningun responsable) y comprobacion `personas codeowners` en `tc2 doctor`: lee CODEOWNERS (GitHub y GitLab, con secciones) y avisa si un dueno de `.taskcode/` no es responsable, si ninguno lo es, si hay equipos, correos o roles no verificables, si un patron no vale o si no hay CODEOWNERS. Adenda en el ADR F11-2 (papel, CODEOWNERS y la nota de zonas de la TASK-273).
+
+Commits: dc7e0fe8 (feat), ee6965ea (docs), 7bc5d394 (fix ronda 1). Verificacion rapida en verde tras cada ronda (3322 s y 3059 s). 19 mutantes de la implementacion y 3 de la ronda 1, todos en rojo.
+
+Revision (taskcodetwo:code-quality-reviewer, local):
+- Ronda 1, rojo: I1 IMPORTANTE (exclusion `!` de GitLab daba ok falso) y I2 IMPORTANTE (duplicaba `Personas::por_login`), corregidos en 7bc5d394. MENOR M2 (BOM sin test) y M4 (`@@rol` salia sin-responsables), corregidos en el mismo commit.
+- Ronda 2, incremental, verde: I1 e I2 cerrados, sin hallazgos nuevos.
+
+No corregido (MENOR, aceptado):
+- M1: una cabecera de seccion de GitLab dentro de `.github/CODEOWNERS` se toma como seccion; GitHub no las tiene y la regla sin duenos podria salir ok. Caso poco probable.
+- M3: el desempate entre veredictos iguales de varios ficheros (gana el primero) no lo fija ningun test.
+
+Desviaciones del plan: el test de integracion instala la revisora para que `doctor` salga con 0 (el codigo 3 venia del fallo previo `recursos no-instalados`); caso extra `personas.yml @luis` sin anclar; orden de gravedad sin-responsables > dueno-no-responsable > dueno-no-verificable; textos del catalogo sin tildes como el resto de `identidad.rs`.
 
 ## Autorrevision
 
