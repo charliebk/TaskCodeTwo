@@ -1,0 +1,76 @@
+{
+  "version": 3,
+  "tarea": "TASK-261",
+  "pr": 44,
+  "sha": "10da01a3dee4e380b02fea970130070781fb77a4",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 3,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 3 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 3 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 3 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/ciclo/criterios.rs",
+        "linea": 131,
+        "descripcion": "aplicar valida tambien el objetivo ya escrito con la regla de control de new: con tarea.md en CRLF y objetivo de dos lineas el \\r interior rechaza la orden con caracter-de-control atribuido a los criterios nuevos, que son validos.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "TASK-010 planificada, tarea.md con CRLF y objetivo 'Que se quiere\\r\\n\\\\## no es seccion'; CambiarCriterios::nueva(..., [\"nuevo uno\"]).aplicar",
+          "esperado": "Ok con la seccion de criterios reescrita",
+          "obtenido": "rechazada motivo=caracter-de-control (los criterios nuevos ... no estan listos)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/ciclo/ronda_extra.rs",
+        "linea": 121,
+        "descripcion": "Ningun test tiene a la vez ## Ronda extra y ## Rondas extra: quitar la primera condicion manda la linea a la seccion singular y los tests siguen en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "            if cuerpo.seccion(RONDAS_EXTRA).is_none() && cuerpo.seccion(RONDA_EXTRA).is_some() {",
+          "mutacion": "            if cuerpo.seccion(RONDA_EXTRA).is_some() {",
+          "test": "ciclo::ronda_extra::tests::anade_la_linea_con_quien_la_autoriza"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/ciclo/criterios.rs",
+        "linea": 141,
+        "descripcion": "La seccion de criterios se escribe siempre con LF: en un tarea.md CRLF quedan finales de linea mezclados, al contrario que anadir_linea, que conserva CRLF.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "TASK-010 planificada, tarea.md con CRLF y objetivo de una linea; criterios [\"nuevo uno\"]",
+          "esperado": "## Criterios de aceptacion\\r\\n\\r\\n- [ ] nuevo uno\\r\\n\\r\\n",
+          "obtenido": "## Criterios de aceptacion\\n\\n- [ ] nuevo uno\\n\\n dentro de un fichero CRLF"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
