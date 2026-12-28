@@ -270,6 +270,19 @@ pub fn con_firma(mut e: Vec<(OsString, OsString)>, clave: &Path) -> Vec<(OsStrin
     e
 }
 
+/// `sha` verifica en `bare` con `allowed_signers` y la clave publica de
+/// `clave` (firma SSH buena de `prueba@example.com`): la firma de
+/// [`con_firma`] (la de `approve`, F4-2, y la de `criterios`, TASK-261).
+pub fn verificar_firma(f: &Fixture, bare: &Path, clave: &Path, sha: &str) {
+    let publica = std::fs::read_to_string(format!("{}.pub", clave.display())).unwrap();
+    let permitidos = f.raiz.join("allowed_signers");
+    std::fs::write(&permitidos, format!("prueba@example.com {publica}")).unwrap();
+    let permitidos = permitidos.to_string_lossy().replace('\\', "/");
+    let opcion = format!("gpg.ssh.allowedSignersFile={permitidos}");
+    let v = git_salida(bare, &f.entorno(), &["-c", &opcion, "verify-commit", sha]);
+    assert!(super::texto(&v.stderr).contains("Good \"git\" signature"));
+}
+
 /// Remoto con personas y configuracion, la tarea de [`FUNC`] planificada por
 /// el agente; el clon `a` tiene `origin` en GitHub y la identidad (cache) de
 /// ana.

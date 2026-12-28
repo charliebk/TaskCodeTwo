@@ -61,21 +61,30 @@
 //!   y quien la lanza; despues [`autorrevision::AnotarAutorrevision`] por la
 //!   transaccion, que anade la linea 4D que `review` exige.
 //!
+//! - `criterios [--json] TASK-NNN --criterio "<texto>"... [--confirmar so]`
+//!   y `ronda-extra [--json] TASK-NNN "<motivo>" [--confirmar so]`
+//!   (TASK-261): los argumentos y despues la persona, por terminal o
+//!   confirmada ([`con_persona`]); despues [`criterios::CambiarCriterios`]
+//!   (commit firmado) o [`ronda_extra::AnotarRondaExtra`] en seco y por la
+//!   transaccion.
+//!
 //! Lanzadas desde un worktree de tarea escriben el estado en el principal
 //! (lo localiza la transaccion). El entorno es el de `start`
 //! ([`crate::toma::Entorno`]).
 
 pub mod autorrevision;
+pub mod criterios;
 pub mod dependencias;
 pub mod liberar;
 pub mod modelos;
 pub mod operacion;
 pub mod resultado;
+pub mod ronda_extra;
 
 use std::path::Path;
 
 use crate::contrato::{Informe, Resultado, corto};
-use crate::estado::{self, Operacion, como_orden, con_arreglo, con_dueno};
+use crate::estado::{self, Estado, Operacion, como_orden, con_arreglo, con_dueno};
 use crate::git::{self, Git};
 use crate::i18n::catalogo::ciclo as txt;
 use crate::i18n::{Mensaje, Texto};
@@ -415,20 +424,162 @@ fn paso_dependencias(
         &txt::DEPENDENCIAS_SIN_PERSONA,
         (e.quien)(),
     )?;
-    let vista = estado::leer(g, e.dir)?;
     let op = dependencias::CambiarDependencias::nueva(id, &quien, quitar, poner, e.ahora);
-    // En seco sobre lo leido: los rechazos, sin esperar al push.
+    let t = en_seco_y_publicada(e, &op)?;
+    avisos.extend(crate::alta::aviso_descartadas(&op.descartadas()));
+    Ok(t.con_lista("dependencias", op.resultantes()))
+}
+
+/// La operacion `op` en seco sobre el estado leido (sus rechazos, sin
+/// esperar al push) y despues por la transaccion con el `ROADMAP.md`: el
+/// informe si sale `ok` o `sin-cambios`; si no, el rechazo (con su arreglo).
+/// La de `dependencias`, `criterios` y `ronda-extra`.
+fn en_seco_y_publicada(e: &Entorno<'_>, op: &dyn Operacion) -> Result<Informe, Informe> {
+    let vista = estado::leer(e.git, e.dir)?;
     if let Err(f) = op.aplicar(&vista) {
-        return Err(con_arreglo(f.informe(dependencias::NOMBRE)));
+        return Err(con_arreglo(f.informe(op.nombre())));
     }
-    let t = crate::roadmap::transaccion_con_roadmap(g, e.dir, e.catalogo, &op);
+    let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, op);
     match t.resultado {
-        Resultado::Ok | Resultado::SinCambios => {
-            avisos.extend(crate::alta::aviso_descartadas(&op.descartadas()));
-            Ok(t.con_lista("dependencias", op.resultantes()))
-        }
+        Resultado::Ok | Resultado::SinCambios => Ok(t),
         _ => Err(con_arreglo(t)),
     }
+}
+
+/// Quien lanza `op` sobre la tarea `id` cuando solo puede ser la persona
+/// (TASK-261, ADR F11-2: «por TTY o `--confirmar so`»), y `paso` con ella y
+/// la version confirmada:
+///
+/// - Sin `c`: el remoto ([`git::traer`]) y la persona por terminal
+///   ([`crate::identidad::exigir_persona`] con `sin_persona`); `paso` sin
+///   version.
+/// - Con `c` (`--confirmar so`), como `finish` confirmado: el cerrojo de la
+///   confirmacion hasta el final ([`crate::presencia::tomar_confirmacion`]),
+///   la version de la tarea leida sin traer nada con el texto `nuevo` que se
+///   va a escribir ([`operacion::version_de_tarea`]), el desafio, quien es
+///   tras el gesto ([`crate::presencia::quien_confirmado`], solo la persona)
+///   y, despues, el remoto y `paso` con esa version.
+fn con_persona(
+    e: &Entorno<'_>,
+    (op, id): (&str, &str),
+    sin_persona: &'static Texto,
+    (c, nuevo): (Option<&crate::presencia::Confirmacion<'_>>, &str),
+    paso: impl FnOnce(&crate::identidad::Quien, Option<&str>) -> Result<Informe, Informe>,
+) -> Result<Informe, Informe> {
+    use crate::presencia as p;
+    let Some(c) = c else {
+        git::traer(e.git, e.dir, op)?;
+        let quien = crate::identidad::exigir_persona(op, sin_persona, (e.quien)())?;
+        return paso(&quien, None);
+    };
+    let _cerrojo = p::tomar_confirmacion(e.git, e.dir, op, id)?;
+    let vista = estado::leer(e.git, e.dir)?;
+    let md = vista
+        .leer(&format!("{id}/tarea.md"))
+        .map_err(|f| f.informe(op))?;
+    let version = operacion::version_de_tarea(md.as_deref(), nuevo);
+    let d = p::Desafio::nuevo(op, &[(id, version.as_str())])?;
+    let quien = p::quien_confirmado(op, sin_persona, &d, c)?;
+    git::traer(e.git, e.dir, op)?;
+    paso(&quien, Some(&version))
+}
+
+/// Opcion de `criterios` con un criterio nuevo (repetible).
+pub const OPCION_CRITERIO: &str = "--criterio";
+
+/// `criterios TASK-NNN --criterio "<texto>"...` (TASK-261, criterio 1; sin
+/// `--json` ni `--confirmar so`, que quita `lib.rs` y llega como `c`): los
+/// argumentos antes de nada (sin `--criterio`, `uso motivo=sin-criterios`;
+/// sin su valor, `sin-criterio`; otra cosa, `argumentos-de-mas`); despues la
+/// persona ([`con_persona`]) y [`criterios::CambiarCriterios`] en seco y
+/// publicada. Con la ronda de diseno abierta, la linea lleva
+/// `arreglo=tc2 approve TASK-NNN --pedir-cambios`.
+pub fn orden_criterios(
+    args: &[String],
+    e: &Entorno<'_>,
+    c: Option<&crate::presencia::Confirmacion<'_>>,
+) -> Informe {
+    let u = |motivo: &str| uso(criterios::NOMBRE, motivo, &txt::USO_CRITERIOS);
+    let (id, resto) = match crate::tarea::id_primero(args) {
+        Ok(par) => par,
+        Err(motivo) => return u(motivo),
+    };
+    let mut lista = Vec::new();
+    let mut resto = resto.iter();
+    while let Some(opcion) = resto.next() {
+        if opcion != OPCION_CRITERIO {
+            return u("argumentos-de-mas");
+        }
+        match resto.next() {
+            Some(valor) => lista.push(valor.clone()),
+            None => return u("sin-criterio"),
+        }
+    }
+    if lista.is_empty() {
+        return u("sin-criterios");
+    }
+    let nuevo = crate::tarea::lista_de_criterios(&lista);
+    let r = con_persona(
+        e,
+        (criterios::NOMBRE, id),
+        &txt::CRITERIOS_SIN_PERSONA,
+        (c, &nuevo),
+        |quien, version| {
+            let op =
+                criterios::CambiarCriterios::nueva(id, quien, &lista, e.ahora).con_version(version);
+            en_seco_y_publicada(e, &op)
+        },
+    );
+    let i = match r {
+        Ok(i) | Err(i) => i,
+    };
+    let i = como_orden(i, criterios::NOMBRE, "id", id);
+    if i.valor("motivo") == Some(criterios::RONDA_ABIERTA) {
+        i.con("arreglo", format!("tc2 approve {id} --pedir-cambios"))
+    } else {
+        i
+    }
+}
+
+/// `ronda-extra TASK-NNN "<motivo>"` (TASK-261, criterio 2; sin `--json` ni
+/// `--confirmar so`, que quita `lib.rs` y llega como `c`): los argumentos
+/// antes de nada (sin motivo, `uso motivo=sin-motivo`; uno que no vale,
+/// `motivo-invalido`; mas, `argumentos-de-mas`); despues la persona
+/// ([`con_persona`]) y [`ronda_extra::AnotarRondaExtra`] en seco y publicada.
+pub fn orden_ronda_extra(
+    args: &[String],
+    e: &Entorno<'_>,
+    c: Option<&crate::presencia::Confirmacion<'_>>,
+) -> Informe {
+    let u = |motivo: &str| uso(ronda_extra::NOMBRE, motivo, &txt::USO_RONDA_EXTRA);
+    let (id, motivo) = match crate::tarea::id_primero(args) {
+        Err(motivo) => return u(motivo),
+        Ok((_, [])) => return u("sin-motivo"),
+        Ok((id, [m])) => (id, m.trim()),
+        Ok(_) => return u("argumentos-de-mas"),
+    };
+    if !motivo_valido(motivo) {
+        return uso(
+            ronda_extra::NOMBRE,
+            "motivo-invalido",
+            Mensaje::nuevo(&txt::MOTIVO_RONDA_INVALIDO).con("max", MOTIVO_MAX.to_string()),
+        );
+    }
+    let r = con_persona(
+        e,
+        (ronda_extra::NOMBRE, id),
+        &txt::RONDA_EXTRA_SIN_PERSONA,
+        (c, motivo),
+        |quien, version| {
+            let op = ronda_extra::AnotarRondaExtra::nueva(id, quien, motivo, e.ahora)
+                .con_version(version);
+            en_seco_y_publicada(e, &op)
+        },
+    );
+    let i = match r {
+        Ok(i) | Err(i) => i,
+    };
+    como_orden(i, ronda_extra::NOMBRE, "id", id)
 }
 
 /// `reasignar TASK-NNN <login>` (sin `--json`, que quita `lib.rs`). Sin

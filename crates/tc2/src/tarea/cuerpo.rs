@@ -160,13 +160,30 @@ impl Cuerpo {
         let lista = if criterios.is_empty() {
             CRITERIO_PLANTILLA.to_owned()
         } else {
-            let v: Vec<String> = criterios
-                .iter()
-                .map(|c| format!("- [ ] {}", c.trim()))
-                .collect();
-            v.join("\n")
+            lista_de_criterios(criterios)
         };
         Self::leer(&format!("{antes}{objetivo}{entre}{lista}{despues}"))
+    }
+
+    /// Anade `linea` al final de la seccion `titulo`, detras de su ultimo
+    /// texto, conservando la seccion tal cual (lineas en blanco, notas
+    /// libres y finales de linea: con CRLF, la linea va con CRLF); sin la
+    /// seccion, la crea con [`Cuerpo::poner_seccion`]. La misma regla para
+    /// `## Autorrevision` (TASK-175) y `## Rondas extra` (TASK-261).
+    pub fn anadir_linea(&mut self, titulo: &str, linea: &str) {
+        let texto = match self.seccion(titulo) {
+            Some(s) => {
+                let salto = if s.texto.contains("\r\n") {
+                    "\r\n"
+                } else {
+                    "\n"
+                };
+                let cuerpo = s.texto.trim_end_matches(['\r', '\n']);
+                format!("{cuerpo}{salto}{linea}{salto}{salto}")
+            }
+            None => format!("## {titulo}\n\n{linea}\n\n"),
+        };
+        self.poner_seccion(titulo, texto);
     }
 
     /// Texto del cuerpo: lo leido, byte a byte.
@@ -450,6 +467,26 @@ impl Retomada {
 /// Titulo de la seccion de la autorrevision (TASK-170b; la escribe
 /// `tc2 autorrevision`, TASK-175).
 pub const AUTORREVISION: &str = "Autorrevision";
+/// Titulo de la seccion de los criterios de aceptacion (F1-9; la reescribe
+/// `tc2 criterios`, TASK-261).
+pub const CRITERIOS: &str = "Criterios de aceptacion";
+/// Titulo de la seccion de las rondas extra de revision (F1-16; la escribe
+/// `tc2 ronda-extra`, TASK-261).
+pub const RONDAS_EXTRA: &str = "Rondas extra";
+/// Titulo en singular de [`RONDAS_EXTRA`], escrito a mano en tareas
+/// anteriores: se lee igual y `tc2 ronda-extra` anade en el si es el unico.
+pub const RONDA_EXTRA: &str = "Ronda extra";
+
+/// La lista de `## Criterios de aceptacion`: un `- [ ] <criterio>` por
+/// criterio, sin los espacios de alrededor, unidos con `\n` (sin salto
+/// final). La de `new` ([`Cuerpo::con_enunciado`]) y la de `tc2 criterios`.
+pub fn lista_de_criterios(criterios: &[String]) -> String {
+    let v: Vec<String> = criterios
+        .iter()
+        .map(|c| format!("- [ ] {}", c.trim()))
+        .collect();
+    v.join("\n")
+}
 /// Titulo de la seccion con el dato de un cambio del metodo (TASK-060b).
 const DATO_QUE_LO_MOTIVA: &str = "Dato que lo motiva";
 

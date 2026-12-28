@@ -16,6 +16,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`carril`](#carril) | Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes, from a caller on workflow_run of verificacion (docs/ci/carril.md). |
 | [`compatible`](#compatible) | Says whether this tc2 supports a range of protocol versions. |
 | [`confiar`](#confiar) | Trusts a command from the repo configuration so tc2 can run it; it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
+| [`criterios`](#criterios) | Rewrites the acceptance criteria of a task not yet started (planned, or in design without an approved plan or an open round) in a signed commit; it requires the person at their terminal or with --confirmar so: an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
 | [`dependencias`](#dependencias) | Changes the dependencies of an unapproved task (--quitar and --poner, repeatable); it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
 | [`descartar`](#descartar) | Discards a task with its reason, without deleting it. |
 | [`desinstalar`](#desinstalar) | Removes tc2 from the machine or the project; with --simular it only shows the plan. |
@@ -45,6 +46,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`review`](#review) | Pushes the task branch and opens its PR for review. |
 | [`revisoras`](#revisoras) | Picks the reviewers that apply to the changed paths. |
 | [`roadmap`](#roadmap) | Shows the order of the tasks by dependencies, for the whole team. |
+| [`ronda-extra`](#ronda-extra) | Adds to ## Rondas extra one more review round for a task in progress or under review, with who authorizes it; it requires the person at their terminal or with --confirmar so: an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
 | [`seleccion`](#seleccion) | Shows the roles that apply to a task, without writing anything. |
 | [`start`](#start) | Takes a task and opens its branch. |
 | [`status`](#status) | Summarizes the state of the project in a few lines. |
@@ -129,6 +131,14 @@ Trusts a command from the repo configuration so tc2 can run it; it requires the 
 
 ```text
 tc2 confiar [--json] <key>
+```
+
+## criterios
+
+Rewrites the acceptance criteria of a task not yet started (planned, or in design without an approved plan or an open round) in a signed commit; it requires the person at their terminal or with --confirmar so: an agent gets rechazada motivo=identidad rol=persona, exit code 3.
+
+```text
+tc2 criterios [--json] TASK-NNN --criterio "<text>"... [--confirmar so]
 ```
 
 ## dependencias
@@ -361,6 +371,14 @@ Shows the order of the tasks by dependencies, for the whole team.
 
 ```text
 tc2 roadmap [--comparar | --escribir | --grafo] [--json]
+```
+
+## ronda-extra
+
+Adds to ## Rondas extra one more review round for a task in progress or under review, with who authorizes it; it requires the person at their terminal or with --confirmar so: an agent gets rechazada motivo=identidad rol=persona, exit code 3.
+
+```text
+tc2 ronda-extra [--json] TASK-NNN "<reason>" [--confirmar so]
 ```
 
 ## seleccion

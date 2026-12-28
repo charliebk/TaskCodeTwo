@@ -302,7 +302,7 @@ impl Historico {
 /// Casillas `- [ ]` o `- [x]` de `## Criterios de aceptacion` (el tamano de
 /// F1-17, divergencia 7).
 pub fn criterios(cuerpo: &Cuerpo) -> usize {
-    cuerpo.seccion("Criterios de aceptacion").map_or(0, |s| {
+    cuerpo.seccion(crate::tarea::CRITERIOS).map_or(0, |s| {
         s.texto
             .lines()
             .filter(|l| ["- [ ]", "- [x]", "- [X]"].iter().any(|p| l.starts_with(p)))

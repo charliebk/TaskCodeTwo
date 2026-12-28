@@ -20,12 +20,11 @@ use std::path::Path;
 
 use comun::{
     Fixture, correr,
-    git::git_salida,
     remoto::{
         CONFIG_AUTOMATICO, FUNC, Preparar, como_persona, con_firma, cuenta, guardar_plan,
-        plan_redactado, planificada, preparar_hito,
+        plan_redactado, planificada, preparar_hito, verificar_firma,
     },
-    texto, valor,
+    valor,
 };
 use tc2::estado;
 use tc2::plan::{aprobar_en, aprobar_hito_en};
@@ -53,18 +52,6 @@ fn tc2_con(
 fn tc2(f: &Fixture, dir: &Path, args: &[&str]) -> (Option<i32>, String) {
     let (c, out, _) = tc2_con(dir, f.entorno_ssh(), args);
     (c, out)
-}
-
-/// `sha` verifica en `bare` con `allowed_signers` y la clave publica de
-/// `clave` (firma SSH buena de `prueba@example.com`).
-fn verificar_firma(f: &Fixture, bare: &Path, clave: &Path, sha: &str) {
-    let publica = std::fs::read_to_string(format!("{}.pub", clave.display())).unwrap();
-    let permitidos = f.raiz.join("allowed_signers");
-    std::fs::write(&permitidos, format!("prueba@example.com {publica}")).unwrap();
-    let permitidos = permitidos.to_string_lossy().replace('\\', "/");
-    let opcion = format!("gpg.ssh.allowedSignersFile={permitidos}");
-    let v = git_salida(bare, &f.entorno(), &["-c", &opcion, "verify-commit", sha]);
-    assert!(texto(&v.stderr).contains("Good \"git\" signature"));
 }
 
 /// Criterio 1 (E2E): el agente (sin terminal) no aprueba: `approve

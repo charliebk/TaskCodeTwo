@@ -81,24 +81,14 @@ impl Operacion for AnotarAutorrevision {
                 id,
             ));
         }
-        // La seccion se conserva tal cual (lineas en blanco, notas libres y
-        // finales de linea) y la linea va detras de su ultimo texto.
-        let previo = c.seccion(AUTORREVISION).map(|s| s.texto.clone());
-        if previo
-            .as_deref()
-            .is_some_and(|s| s.lines().any(|l| l.trim() == self.linea))
+        if c.seccion(AUTORREVISION)
+            .is_some_and(|s| s.texto.lines().any(|l| l.trim() == self.linea))
         {
             return Ok(Vec::new());
         }
-        let texto = match previo {
-            Some(s) => {
-                let salto = if s.contains("\r\n") { "\r\n" } else { "\n" };
-                let cuerpo = s.trim_end_matches(['\r', '\n']);
-                format!("{cuerpo}{salto}{}{salto}{salto}", self.linea)
-            }
-            None => format!("## {AUTORREVISION}\n\n{}\n\n", self.linea),
-        };
-        c.poner_seccion(AUTORREVISION, texto);
+        // La seccion se conserva tal cual (lineas en blanco, notas libres y
+        // finales de linea) y la linea va detras de su ultimo texto.
+        c.anadir_linea(AUTORREVISION, &self.linea);
         Ok(vec![Cambio::nuevo(
             format!("{id}/tarea.md"),
             t.escribir(&c),

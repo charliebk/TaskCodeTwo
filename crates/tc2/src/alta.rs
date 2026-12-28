@@ -72,47 +72,57 @@ impl Entrada {
     /// repetido, si queda un hueco de la plantilla (`<...>`) o si hay
     /// caracteres de control (el objetivo admite saltos de linea).
     pub fn listo(&self, exige_criterios: bool) -> Result<(), NoListo> {
-        let objetivo = self.objetivo.trim();
-        if objetivo.is_empty() && self.criterios.is_empty() && !exige_criterios {
+        if self.objetivo.trim().is_empty() && self.criterios.is_empty() && !exige_criterios {
             return Ok(());
         }
-        if self.criterios.is_empty() {
-            return Err(NoListo::SinCriterios);
+        criterios_listos(&self.objetivo, &self.criterios)
+    }
+}
+
+/// Si `criterios` (con su `objetivo`) estan listos (RF-01): la regla de
+/// [`Entrada::listo`] sin el borrador de la plantilla, la misma en `new`,
+/// `import` y `tc2 criterios` (TASK-261). No lo estan sin criterios, con uno
+/// vacio o repetido, con un hueco de la plantilla (`<...>`), con caracteres
+/// de control (el objetivo admite saltos de linea; un criterio, no) o con lo
+/// que rechazaria `plan`.
+pub(crate) fn criterios_listos(objetivo: &str, criterios: &[String]) -> Result<(), NoListo> {
+    let objetivo = objetivo.trim();
+    if criterios.is_empty() {
+        return Err(NoListo::SinCriterios);
+    }
+    let control = |s: &str, salto: bool| {
+        s.chars().any(|c| {
+            (c.is_control() && !(salto && c == '\n')) || matches!(c, '\u{2028}' | '\u{2029}')
+        })
+    };
+    if control(objetivo, true) || criterios.iter().any(|c| control(c, false)) {
+        return Err(NoListo::Control);
+    }
+    let hueco = |s: &str| s.starts_with('<') && s.ends_with('>');
+    if hueco(objetivo) {
+        return Err(NoListo::Plantilla);
+    }
+    let mut vistos = BTreeSet::new();
+    for c in criterios.iter().map(|c| c.trim()) {
+        if c.is_empty() {
+            return Err(NoListo::CriterioVacio);
         }
-        let control = |s: &str, salto: bool| {
-            s.chars().any(|c| {
-                (c.is_control() && !(salto && c == '\n')) || matches!(c, '\u{2028}' | '\u{2029}')
-            })
-        };
-        if control(objetivo, true) || self.criterios.iter().any(|c| control(c, false)) {
-            return Err(NoListo::Control);
-        }
-        let hueco = |s: &str| s.starts_with('<') && s.ends_with('>');
-        if hueco(objetivo) {
+        if hueco(c) {
             return Err(NoListo::Plantilla);
         }
-        let mut vistos = BTreeSet::new();
-        for c in self.criterios.iter().map(|c| c.trim()) {
-            if c.is_empty() {
-                return Err(NoListo::CriterioVacio);
-            }
-            if hueco(c) {
-                return Err(NoListo::Plantilla);
-            }
-            if !vistos.insert(crate::tarea::texto::plegar(c)) {
-                return Err(NoListo::Repetido);
-            }
+        if !vistos.insert(crate::tarea::texto::plegar(c)) {
+            return Err(NoListo::Repetido);
         }
-        // Y la misma regla que `plan` (A3-08): lo que `plan` rechazaria no
-        // se da de alta.
-        let enunciado = crate::plan::heuristica::Enunciado {
-            objetivo: objetivo.to_owned(),
-            criterios: self.criterios.clone(),
-        };
-        enunciado
-            .validar()
-            .map_err(|(motivo, _)| NoListo::de_plan(motivo))
     }
+    // Y la misma regla que `plan` (A3-08): lo que `plan` rechazaria no
+    // se da de alta.
+    let enunciado = crate::plan::heuristica::Enunciado {
+        objetivo: objetivo.to_owned(),
+        criterios: criterios.to_vec(),
+    };
+    enunciado
+        .validar()
+        .map_err(|(motivo, _)| NoListo::de_plan(motivo))
 }
 
 /// `motivo=` de una dependencia que no existe en el estado.

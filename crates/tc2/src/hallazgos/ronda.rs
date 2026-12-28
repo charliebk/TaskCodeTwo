@@ -411,7 +411,7 @@ pub fn abiertos_markdown(abiertos: &[AceptadoDe]) -> String {
 /// `## Ronda extra` (F1-16; uno por ronda). Lo que va dentro de un bloque de
 /// codigo (``` o ~~~) no cuenta.
 pub fn rondas_extra(cuerpo: &crate::tarea::Cuerpo) -> u32 {
-    let n: usize = ["Rondas extra", "Ronda extra"]
+    let n: usize = [crate::tarea::RONDAS_EXTRA, crate::tarea::RONDA_EXTRA]
         .into_iter()
         .filter_map(|t| cuerpo.seccion(t))
         .map(|s| elementos_de_lista(&s.texto))

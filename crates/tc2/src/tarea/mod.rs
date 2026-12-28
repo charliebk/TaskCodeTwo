@@ -24,8 +24,8 @@ pub use coste::{
     anotar_tokens_de_finish,
 };
 pub use cuerpo::{
-    AUTORREVISION, Autorrevision4d, Cuerpo, FilaTransicion, PAUSA, Parte4d, REANUDAR, Retomada,
-    Seccion, Transicion, linea_4d,
+    AUTORREVISION, Autorrevision4d, CRITERIOS, Cuerpo, FilaTransicion, PAUSA, Parte4d, REANUDAR,
+    RONDA_EXTRA, RONDAS_EXTRA, Retomada, Seccion, Transicion, linea_4d, lista_de_criterios,
 };
 pub use modelo::{
     ABIERTOS, Asignado, CERRADOS, COMPLEJIDADES, DESCARTADA, EN_CURSO, EN_DISENO, EN_REVISION,
