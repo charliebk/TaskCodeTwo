@@ -48,6 +48,10 @@ Separar el panel en tres familias con cabecera, color e icono propios (ADR F11-2
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 9420f959: helper buscado (Icono.vue unifica el SVG, peticion() en tests, listado de src desde manifiesto::calcular), usos buscados (buscar() con su unico llamador servidor.rs:566), criterios 1-3 citados, 7 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
