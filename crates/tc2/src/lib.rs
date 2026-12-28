@@ -74,6 +74,7 @@ pub mod recursos;
 pub mod referencia;
 pub mod regla4d;
 pub mod release;
+pub mod reparto;
 pub mod revision;
 pub mod roadmap;
 pub mod seleccion;

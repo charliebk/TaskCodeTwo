@@ -80,6 +80,10 @@ pub fn panel_de(g: &Git, dir: &Path, ahora: u64) -> Result<Panel, Informe> {
     if personas_ilegibles {
         avisos.push(Aviso::nuevo("personas_ilegibles", Vec::new()));
     }
+    // El mismo calculo de `next --personas N` (criterio 3 de TASK-273), con
+    // N las personas de la base (D2: al menos 1).
+    let n = personas.entradas().len().max(1);
+    let reparto = situacion::reparto(a.estado.as_ref(), &s, n).map_err(|f| f.informe(NOMBRE))?;
     let mut versiones = BTreeMap::new();
     let puertas = puertas_de(g, &a, &s, &mut avisos, &mut versiones);
     let (formato, rama_estado, develop) = match a.origen {
@@ -104,6 +108,7 @@ pub fn panel_de(g: &Git, dir: &Path, ahora: u64) -> Result<Panel, Informe> {
         personas: &personas,
         tarifas: &config.tarifas,
         avisos,
+        reparto: &reparto,
     }))
 }
 

@@ -403,8 +403,8 @@ fn pendiente_de_ti_sale_vacia_sin_puertas() {
 /// Criterio 3 de TASK-244: el contrato v1 solo crece. Las claves de la raiz,
 /// y las de cada tarea, de `bloqueadas`, `hitos`, `generado` y `proyecto`
 /// de la v1 original siguen (sin renombrar ni quitar); las unicas nuevas de la
-/// raiz son `coste` (TASK-243) y `pendiente_de_ti`, y la unica nueva de cada
-/// tarea es `coste` (TASK-243).
+/// raiz son `coste` (TASK-243), `pendiente_de_ti` y `reparto` (TASK-273), y
+/// la unica nueva de cada tarea es `coste` (TASK-243).
 #[test]
 fn contrato_v1_solo_crece_de_forma_aditiva() {
     let f = Fixture::nueva("panel-aditivo");
@@ -434,7 +434,20 @@ fn contrato_v1_solo_crece_de_forma_aditiva() {
         raiz.difference(&esperadas(&raiz_v1))
             .cloned()
             .collect::<Vec<_>>(),
-        ["coste", "pendiente_de_ti"]
+        ["coste", "pendiente_de_ti", "reparto"]
+    );
+    // TASK-273: `reparto`, campo aditivo con sus claves.
+    assert_eq!(
+        claves(&p["reparto"]),
+        esperadas(&[
+            "personas",
+            "cadenas",
+            "esperas",
+            "solapes",
+            "choca_con_todas",
+            "total_min",
+            "camino_critico_min",
+        ])
     );
     assert_eq!(
         claves(&p["proyecto"]),

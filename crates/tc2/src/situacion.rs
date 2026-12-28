@@ -6,14 +6,18 @@
 //! solo [`Estado::leer_varios`] (un `git cat-file --batch` sobre una
 //! [`crate::estado::Vista`]) y calcula el orden con [`grafo`].
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::estado::{Estado, Fallo, es_tarea_md, leidas};
+use crate::estimacion::Estimacion;
 use crate::grafo::{self, Hitos, Nodo};
 use crate::identidad::convertir_heredado;
+use crate::plan::plantillas::ruta_plan_final;
 use crate::plataforma::Personas;
+use crate::regla4d::alcance::duracion_estimada;
+use crate::reparto::{self, MINUTOS_POR_DEFECTO, Pieza, Reparto};
 use crate::roadmap::zona::{self, Rota};
-use crate::tarea::{Asignado, Documento};
+use crate::tarea::{Asignado, Documento, TERMINADA};
 
 pub use crate::estado::ROADMAP;
 
@@ -36,6 +40,9 @@ pub struct Ficha {
     /// Instante (segundos desde 1970) de la ultima fila de sus transiciones
     /// ([`crate::tarea::Cuerpo::ultima_fecha`], F3-10).
     pub ultima_transicion: Option<u64>,
+    /// Mediana de `estimacion.total` en minutos, si la tiene y es mayor que
+    /// 0 (formato 2; D3 de TASK-273, para el reparto en cadenas).
+    pub minutos: Option<u64>,
 }
 
 /// Segundos de un dia.
@@ -68,6 +75,16 @@ impl Ficha {
                 c,
             ),
         };
+        // La misma lectura que `estimacion::error_de_tarea`.
+        let minutos = match doc {
+            Documento::Formato1(..) => None,
+            Documento::Formato2(t, _) => t
+                .estimacion()
+                .and_then(|crudo| Estimacion::leer(crudo).ok())
+                .and_then(|e| e.total)
+                .map(|r| crate::estimacion::minutos(r.mediana))
+                .filter(|m| *m > 0),
+        };
         Self {
             nodo: Nodo::de(doc),
             titulo,
@@ -76,6 +93,7 @@ impl Ficha {
             motivo,
             en_pausa: cuerpo.en_pausa(),
             ultima_transicion: cuerpo.ultima_fecha(),
+            minutos,
         }
     }
 }
@@ -209,6 +227,77 @@ pub fn calcular(estado: &dyn Estado) -> Result<Situacion, Fallo> {
     })
 }
 
+/// El reparto en `n` cadenas de la situacion `s` de `estado` (ADR F11-2
+/// pieza 6, TASK-273): el unico calculo de `next --personas N` y del campo
+/// `reparto` del panel (criterio 3), y el unico sitio que lee los planes.
+///
+/// Entran las tareas vivas sin terminar del orden de trabajo (las en pausa
+/// tambien; las atascadas no estan en el orden), salvo las que esperan a una
+/// dependencia que no entra (descartada, ilegible o fuera a su vez): D4 del
+/// plan. Lee todos los `plan-final.md` en un solo [`Estado::leer_varios`]:
+/// sus zonas ([`reparto::zonas_del_plan`]) y, sin `estimacion`, su
+/// `Duracion estimada` ([`duracion_estimada`]); si no, [`MINUTOS_POR_DEFECTO`].
+pub fn reparto(estado: &dyn Estado, s: &Situacion, n: usize) -> Result<Reparto, Fallo> {
+    let mut fichas: BTreeMap<&str, &Ficha> = BTreeMap::new();
+    for f in &s.fichas {
+        fichas.entry(f.nodo.id.as_str()).or_insert(f);
+    }
+    let mut dentro: BTreeSet<&str> = s
+        .orden
+        .orden
+        .iter()
+        .map(String::as_str)
+        .filter(|id| {
+            fichas
+                .get(id)
+                .and_then(|f| f.nodo.estado())
+                .is_some_and(|e| e != TERMINADA)
+        })
+        .collect();
+    loop {
+        let fuera: Vec<&str> = dentro
+            .iter()
+            .copied()
+            .filter(|id| {
+                s.falta
+                    .get(*id)
+                    .is_some_and(|f| f.iter().any(|d| !dentro.contains(d.as_str())))
+            })
+            .collect();
+        if fuera.is_empty() {
+            break;
+        }
+        for id in fuera {
+            dentro.remove(id);
+        }
+    }
+    let ids: Vec<&str> = s
+        .orden
+        .orden
+        .iter()
+        .map(String::as_str)
+        .filter(|id| dentro.contains(id))
+        .collect();
+    let rutas: Vec<String> = ids.iter().map(|id| ruta_plan_final(id)).collect();
+    let planes = estado.leer_varios(&rutas)?;
+    let piezas: Vec<Pieza> = ids
+        .iter()
+        .zip(planes)
+        .map(|(id, plan)| Pieza {
+            id: (*id).to_owned(),
+            dependencias: s.falta.get(*id).cloned().unwrap_or_default(),
+            minutos: fichas
+                .get(id)
+                .and_then(|f| f.minutos)
+                .or_else(|| plan.as_deref().and_then(duracion_estimada))
+                .unwrap_or(MINUTOS_POR_DEFECTO),
+            zonas: plan.as_deref().and_then(reparto::zonas_del_plan),
+            en_marcha: s.en_marcha.iter().any(|m| m == id),
+        })
+        .collect();
+    Ok(reparto::proponer(&piezas, n))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -278,6 +367,41 @@ mod tests {
         .map(|(k, v)| (k.to_owned(), crate::prueba::cadenas(&v)))
         .collect();
         assert_eq!(s.falta, esperada);
+    }
+
+    /// R1-M2 (D3 de TASK-273): la duracion de una pieza es la mediana de
+    /// `estimacion.total` aunque su plan diga otra `Duracion estimada`; sin
+    /// estimacion, la del plan; sin las dos, [`MINUTOS_POR_DEFECTO`].
+    #[test]
+    fn reparto_prefiere_la_estimacion_a_la_duracion_del_plan() {
+        let plan = "# Plan\n\n## Enfoque propuesto\n\nDuracion estimada: 99 min\n".to_owned();
+        let mut t1 = Tarea::nueva("TASK-001", "t", "2026-01-01");
+        t1.poner_estimacion(&Estimacion {
+            calculada: "2026-01-01T00:00:00Z".to_owned(),
+            nivel: "carril".to_owned(),
+            n: 5,
+            por_fase: None,
+            total: Some(crate::estimacion::Rango {
+                mediana: 40.0,
+                p80: 80.0,
+            }),
+            agente: None,
+        });
+        let t2 = Tarea::nueva("TASK-002", "t", "2026-01-01");
+        let t3 = Tarea::nueva("TASK-003", "t", "2026-01-01");
+        let e = crate::estado::prueba::EnMemoria::de_rutas(&[
+            ("TASK-001/tarea.md", t1.escribir(&Cuerpo::leer(""))),
+            ("TASK-001/planificacion/plan-final.md", plan.clone()),
+            ("TASK-002/tarea.md", t2.escribir(&Cuerpo::leer(""))),
+            ("TASK-002/planificacion/plan-final.md", plan),
+            ("TASK-003/tarea.md", t3.escribir(&Cuerpo::leer(""))),
+        ]);
+        let Ok(s) = calcular(&e) else { unreachable!() };
+        assert_eq!(s.fichas[0].minutos, Some(40));
+        let Ok(r) = reparto(&e, &s, 1) else {
+            unreachable!()
+        };
+        assert_eq!(r.total_min, 40 + 99 + MINUTOS_POR_DEFECTO);
     }
 
     /// TASK-081 (D2a): la ultima fila cuenta tambien si es `pausa`. Los dias

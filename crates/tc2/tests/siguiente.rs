@@ -161,6 +161,104 @@ fn next_con_argumentos_de_mas_es_uso() {
     let (_, _, en) = next(&f, &f.raiz, "en", &["x"]);
     assert_eq!(
         (es.as_str(), en.as_str()),
-        ("uso: next [--json]\n", "usage: next [--json]\n")
+        (
+            "uso: next [--json] [--personas N]\n",
+            "usage: next [--json] [--personas N]\n"
+        )
+    );
+}
+
+/// Plan con la seccion `## Zonas` (y su `Duracion estimada`, si se da).
+fn plan_con_zonas(zonas: &[&str], minutos: Option<u64>) -> String {
+    let duracion = minutos.map_or_else(String::new, |m| format!("Duracion estimada: {m} min\n\n"));
+    let lista: String = zonas.iter().map(|z| format!("- `{z}`\n")).collect();
+    format!("# Plan\n\n## Enfoque propuesto\n\n{duracion}## Zonas\n\n{lista}")
+}
+
+/// TASK-273 C3: `next --personas 2 --json` y `panel --json` (con dos
+/// personas en la base) dan el mismo `reparto` sobre la misma foto, y no es
+/// trivial: dos cadenas con tareas y un solape por zonas entre ellas.
+#[test]
+fn reparto_igual_en_next_y_en_el_panel() {
+    let f = Fixture::nueva("next-reparto");
+    let (bare, clon) = f.remoto_y_clon();
+    f.subir_a_develop(
+        &clon,
+        &[(
+            ".taskcode/personas.yml",
+            "---\npersonas:\n  - {id: 1001, login: \"ana\"}\n  - {id: 1002, login: \"beto\"}\n",
+        )],
+        "personas",
+    );
+    let ficheros = vec![
+        (
+            "TASK-001/tarea.md".to_owned(),
+            tarea("TASK-001", 0, "planificada", &[]),
+        ),
+        (
+            "TASK-001/planificacion/plan-final.md".to_owned(),
+            plan_con_zonas(&["core/**"], Some(30)),
+        ),
+        (
+            "TASK-002/tarea.md".to_owned(),
+            tarea("TASK-002", 0, "planificada", &[]),
+        ),
+        (
+            "TASK-002/planificacion/plan-final.md".to_owned(),
+            plan_con_zonas(&["core/a/**"], None),
+        ),
+        (
+            "TASK-003/tarea.md".to_owned(),
+            tarea("TASK-003", 0, "planificada", &["TASK-001"]),
+        ),
+    ];
+    f.publicar_estado(&bare, &ficheros);
+    f.crudo(&clon, &["fetch", "-q", "origin"]);
+    let (c, out, err) = next(&f, &clon, "es", &["--personas", "2", "--json"]);
+    assert_eq!((c, err.as_str()), (Some(0), ""), "{out}");
+    let j: serde_json::Value = serde_json::from_str(&out).expect("JSON valido");
+    let (c, out_p, err_p) = comun::correr(&clon, f.entorno(), &["panel", "--json"]);
+    assert_eq!(c, Some(0), "{out_p}{err_p}");
+    let p: serde_json::Value = serde_json::from_str(&out_p).expect("JSON valido");
+    let p = &p["panel"];
+    // La misma foto del estado.
+    let commit = j["claves"]["commit"].as_str().unwrap();
+    assert!(
+        p["generado"]["rama_estado"]
+            .as_str()
+            .is_some_and(|s| s.starts_with(commit)),
+        "{p}"
+    );
+    assert_eq!(j["reparto"], p["reparto"], "{out}\n{out_p}");
+    // No trivial: TASK-002 (core/a/**) espera a que acabe TASK-001
+    // (core/**) en la otra persona; TASK-003, sin zonas, va al final.
+    assert_eq!(
+        j["reparto"],
+        serde_json::json!({
+            "personas": 2,
+            "cadenas": [
+                {"persona": 1, "tareas": ["TASK-001", "TASK-003"], "minutos": 85},
+                {"persona": 2, "tareas": ["TASK-002"], "minutos": 55},
+            ],
+            "esperas": [],
+            "solapes": [{
+                "tareas": ["TASK-001", "TASK-002"],
+                "personas": [1, 2],
+                "zonas": ["core/**", "core/a/**"],
+            }],
+            "choca_con_todas": ["TASK-003"],
+            "total_min": 140,
+            "camino_critico_min": 85,
+        })
+    );
+    // El aviso de las tareas sin zonas, en `avisos_persona`.
+    assert!(
+        j["avisos_persona"].to_string().contains("TASK-003"),
+        "{out}"
+    );
+    // Las claves planas de la linea, del mismo reparto.
+    assert_eq!(
+        j["claves"]["solapes"],
+        serde_json::json!(["TASK-001:TASK-002"])
     );
 }

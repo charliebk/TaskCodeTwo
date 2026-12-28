@@ -23,6 +23,7 @@ use crate::grafo::Fase;
 use crate::metricas::coste::{self, CosteProyecto, CosteTarea, Fuente, Tarifas};
 use crate::metricas::{FASES_TOKENS, Fila};
 use crate::plataforma::Personas;
+use crate::reparto::Reparto;
 use crate::situacion::{self, Situacion};
 use crate::tarea::{DESCARTADA, ESTADOS, TERMINADA};
 
@@ -86,6 +87,9 @@ pub struct Entrada<'a> {
     /// Avisos de la lectura que `situacion` no conoce (restos de la 0.16,
     /// cierres sin leer...).
     pub avisos: Vec<Aviso>,
+    /// El reparto en cadenas por persona ([`situacion::reparto`], el mismo
+    /// de `tc2 next --personas N`; TASK-273).
+    pub reparto: &'a Reparto,
 }
 
 /// El objeto del contrato v1.
@@ -120,6 +124,9 @@ pub struct Panel {
     /// Las que esperan a la persona (puertas `approve` y `merge-pr`), en
     /// orden de ID. Campo aditivo del contrato v1 (TASK-244).
     pub pendiente_de_ti: Vec<Pendiente>,
+    /// El reparto en cadenas por persona, con N las personas de la base
+    /// (ADR F11-2 pieza 6). Campo aditivo del contrato v1 (TASK-273).
+    pub reparto: Reparto,
 }
 
 /// Una tarea que espera a la persona en una puerta.
@@ -553,6 +560,7 @@ pub fn componer(e: &Entrada<'_>) -> Panel {
         tareas,
         avisos,
         pendiente_de_ti,
+        reparto: e.reparto.clone(),
     }
 }
 
