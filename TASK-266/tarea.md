@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-266-cerrojo-de-confirmacion-por-usuario"
@@ -72,6 +72,15 @@ confirmacion.lock pasa de por clon a por usuario, para que dos clones no interca
 
 - 4D — 73c6fc57: helper buscado (estado::Cerrojo reutilizado, tomar_en sustituido por tomar_en_carpeta, raiz_de_datos extraida de confianza::almacen, entorno_de_variables compartido con dir_claude), usos buscados (3 llamadas de tomar_confirmacion y 16 literales de Confirmacion), criterios 1-3 citados, 5 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 53 | 60 | 7 | 0.11 | 0.89 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 8 | 9 | 1 | 0.14 | 0.86 |
+| total | 61 | 69 | 8 | 0.12 | 0.88 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -80,3 +89,4 @@ confirmacion.lock pasa de por clon a por usuario, para que dos clones no interca
 | 2026-12-28T12:53:17Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-28T12:56:40Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T14:14:36Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-28T14:23:52Z | finish | automatico | persona | 0.1.0-rc.1 |
