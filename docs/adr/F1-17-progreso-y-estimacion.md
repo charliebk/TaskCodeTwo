@@ -690,3 +690,7 @@ borrada) fallan cada una por su motivo.
 - **Las zonas de ejemplo** de TaskCodeTwo son sintéticas; el reparto con
   zonas reales depende de las que se declaren.
 - **F9-4**: tres personas a la vez no se han probado.
+
+## Adenda (TASK-263, 2026-12-26) — el reparto se llama `reparto::proponer`
+
+El [ADR F11-2](F11-2-panel-puesto-de-trabajo.md) (pieza 6) construye el reparto de `next --personas N` de este ADR (D3a, punto 10) como módulo puro `reparto` junto a `grafo` y `estimacion`, con la función `reparto::proponer` en vez de `repartir`, porque ya existe `Traida::repartir` en `estado/frescura.rs:75` (Regla 4D, Disfraz por homónimo). El contrato no cambia: cadenas por persona, esperas y solapes por `zonas`, con el aviso «choca con todas» sin zona; la misma salida va al contrato del panel (tarea N10, TASK-273). Donde este ADR dice `repartir` se lee `reparto::proponer`. La decisión vive en F11-2.

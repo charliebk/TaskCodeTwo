@@ -650,3 +650,7 @@ H3):
 Evidencia: `crates/tc2/tests/liberar.rs` (C1..C8, C11, C12 y
 `la_rama_propia_no_debilita_ocupada`), `crates/tc2/tests/tablero.rs`
 (`c9_c10_inactivas_y_ya_no_tuyas`) y los unitarios de `ciclo/liberar.rs`.
+
+## Adenda (TASK-263, 2026-12-26) — el agente nunca asigna
+
+El [ADR F11-2](F11-2-panel-puesto-de-trabajo.md) (pieza 6) cambia la D3a de la adenda anterior para `reasignar`: deja de valer «el dueño siempre (también su agente)» y `reasignar` exige persona siempre, por terminal o `--confirmar so`, también sobre la tarea propia (tarea N20). `liberar` de la tarea propia por su agente sigue como estaba. Hasta que N20 esté integrada, el código sigue la D3a original. La decisión vive en F11-2.
