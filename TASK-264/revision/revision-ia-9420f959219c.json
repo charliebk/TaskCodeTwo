@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "tarea": "TASK-264",
+  "pr": 45,
+  "sha": "9420f959219c9253e6364c11f427b6ebb96ae4de",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 2,
+  "nuevos": 2,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 2 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 2 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/web/src/App.vue",
+        "linea": 91,
+        "descripcion": "Ningun test fija que en lectura el cliente no pida el chunk de Accion: quitando el v-if (fuente, dist y manifiesto coherentes) los 16 tests de panel:: siguen en verde; el navegador pediria /app-accion.js y recibiria 404.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "  <AccionNav v-if=\"trabajo\" :t=\"t\" :activa=\"pestana\" @elegir=\"elegir\" />",
+          "mutacion": "  <AccionNav :t=\"t\" :activa=\"pestana\" @elegir=\"elegir\" />",
+          "test": "panel::web::tests::la_app_trae_las_familias_y_el_tema"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/panel/servidor.rs",
+        "linea": 779,
+        "descripcion": "En lectura contexto(e, false) no construye Trabajos, asi que e no esta cableado: el sleep de 100 ms y la asercion de ejecutor vacio no pueden fallar y el comentario 'nada llega al ejecutor' no se comprueba con ellas.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer contexto(): trabajos: trabajo.then(|| Trabajos::nuevos(e)) con trabajo=false descarta e",
+            "en en_lectura_todo_lo_que_no_es_get_head_da_405 cambiar el responder de lectura para que haga lo que quiera con POST",
+            "ejecutar el test"
+          ],
+          "fallo_esperado": "la asercion e.0.lock().is_empty() sigue en verde siempre, porque e no llega a ningun Contexto de lectura"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
