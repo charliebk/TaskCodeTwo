@@ -48,7 +48,7 @@ Orden de construcción:
 | `crates/tc2/tests/panel_servidor.rs` | 851-861 | `LOCALAPPDATA` y `XDG_CACHE_HOME` = `f.datos()` |
 | `docs/adr/F11-2-panel-puesto-de-trabajo.md` | 148-152, 451 | adenda |
 
-## Reutilización (Regla 4D)
+## Reutilizacion (Regla 4D)
 
 - `estado::Cerrojo` tal cual (usado también en `estado/transaccion.rs:267`, `estado/montaje.rs:196`, `migrar.rs:1452`, `migrar/aplicar.rs:888`). Quitar `tomar_en` evita dos constructores casi iguales.
 - `presencia::tomar_confirmacion` y `FICHERO_CONFIRMACION` siguen siendo el único punto de entrada (ADR F11-2:151-152); mismo contrato de salida.
