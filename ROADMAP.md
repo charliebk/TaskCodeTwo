@@ -198,7 +198,7 @@ flowchart TD
 
 ## H0
 
-107 de 131 terminadas.
+107 de 132 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -226,6 +226,7 @@ flowchart TD
 | 310 | TASK-286 | reasignar solo por persona: el agente nunca asigna | TASK-263 | lista para empezar | — |
 | 311 | TASK-275 | Accion > Asignar: propuesta y confirmacion del responsable | TASK-265, TASK-273, TASK-274, TASK-134, TASK-286 | espera a TASK-265, TASK-273, TASK-274, TASK-134, TASK-286 | — |
 | 318 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
+| 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | espera a TASK-261 | — |
 
 ```mermaid
 flowchart TD
@@ -253,6 +254,7 @@ flowchart TD
   T286["TASK-286 · reasignar solo por persona: el agente nunca asigna"]:::lista
   T275["TASK-275 · Accion #gt; Asignar: propuesta y confirmacion del responsable"]:::espera
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
+  T287["TASK-287 · tc2 criterios con tarea.md en CRLF y test de la seccion en singular"]:::espera
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T258["TASK-258"]:::borde
@@ -299,6 +301,7 @@ flowchart TD
   T134 --> T275
   T286 --> T275
   T092 --> T222
+  T261 --> T287
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
