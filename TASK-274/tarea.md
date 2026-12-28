@@ -48,6 +48,10 @@ papel: responsable o miembro, con al menos un responsable (ADR F11-2, pieza 8). 
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — ee6965ea: helper buscado (Personas::leer, personas_de_base, leer_blobs, glob::compilar, Hallazgo/legado), usos buscados (aserciones de doctor y personas en tests), criterios citados, 19 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
