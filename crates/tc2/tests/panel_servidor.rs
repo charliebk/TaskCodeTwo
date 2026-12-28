@@ -625,23 +625,34 @@ fn origin_ajeno_se_rechaza() {
     assert_eq!(r.estado, 200, "{r:?}");
 }
 
-/// Solo `GET` y `HEAD` en modo lectura: el resto, con el `Origin` propio, da
-/// 405 con `Allow` (tambien un `POST` a la ruta del lote, TASK-246); sin
-/// `Origin`, 403 antes de mirar el metodo. `HEAD` no lleva cuerpo.
+/// Solo `GET` y `HEAD` en modo lectura: el resto (tambien `get` en
+/// minusculas y un metodo inventado), con el `Origin` propio, da 405 con
+/// `Allow` a toda ruta, la del chunk de Accion y la del lote incluidas
+/// (TASK-246 y criterio 2 de la TASK-264); sin `Origin`, 403 antes de mirar
+/// el metodo. `HEAD` no lleva cuerpo.
 #[test]
 fn solo_get_y_head() {
     let f = Fixture::nueva("panel-srv-metodos");
     let s = Servidor::arrancar(&f, &proyecto(&f, "uno"), &["--sin-navegador"], &[]);
     let bearer = format!("Bearer {}", s.token);
     let propio = format!("http://127.0.0.1:{}", s.puerto);
-    for m in ["POST", "PUT", "DELETE", "PATCH", "OPTIONS"] {
-        for ruta in ["/api/v1/panel", "/api/v1/trabajos"] {
+    for m in [
+        "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "TRACE", "FOO", "get",
+    ] {
+        for ruta in [
+            "/",
+            "/app.js",
+            "/app-accion.js",
+            "/api/v1/panel",
+            "/api/v1/trabajos",
+            "/no-existe",
+        ] {
             let r = s.pedir(m, ruta, &[("Authorization", &bearer), ("Origin", &propio)]);
             assert_eq!(r.estado, 405, "{m} {ruta}: {r:?}");
-            assert_eq!(r.cabecera("allow"), Some("GET, HEAD"), "{m}");
+            assert_eq!(r.cabecera("allow"), Some("GET, HEAD"), "{m} {ruta}");
+            let r = s.pedir(m, ruta, &[("Authorization", &bearer)]);
+            assert_eq!(r.estado, 403, "{m} {ruta} sin Origin: {r:?}");
         }
-        let r = s.pedir(m, "/api/v1/panel", &[("Authorization", &bearer)]);
-        assert_eq!(r.estado, 403, "{m} sin Origin: {r:?}");
     }
     let r = s.pedir("HEAD", "/api/v1/salud", &[("Authorization", &bearer)]);
     assert_eq!(r.estado, 200, "{r:?}");
@@ -653,6 +664,32 @@ fn solo_get_y_head() {
             .unwrap()
             > 0
     );
+}
+
+/// Criterio 1 de la TASK-264 con el servidor real: en `tc2 panel` (lectura)
+/// se sirven el indice y el bundle, pero el chunk de la familia Accion da
+/// 404; con `tc2 panel --trabajo`, el chunk se sirve. Prueba que el cableado
+/// real usa el modo, no solo `web::buscar`.
+#[test]
+fn accion_no_se_descarga_en_lectura() {
+    let f = Fixture::nueva("panel-srv-accion");
+    let repo = proyecto(&f, "uno");
+    let lectura = Servidor::arrancar(&f, &repo, &["--sin-navegador"], &[]);
+    for ruta in ["/", "/app.js"] {
+        assert_eq!(lectura.con_token(ruta).estado, 200, "{ruta}");
+    }
+    let r = lectura.con_token("/app-accion.js");
+    assert_eq!(r.estado, 404, "{r:?}");
+    assert_eq!(lectura.cerrar(), Some(0));
+
+    let trabajo = Servidor::arrancar(&f, &repo, &["--sin-navegador", "--trabajo"], &[]);
+    let r = trabajo.con_token("/app-accion.js");
+    assert_eq!(r.estado, 200, "{r:?}");
+    assert_eq!(
+        r.cabecera("content-type"),
+        Some("text/javascript; charset=utf-8")
+    );
+    assert!(r.cuerpo.contains("familia-accion"));
 }
 
 /// Sin token (o con uno malo) no se sirve nada; el token bueno se canjea por

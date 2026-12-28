@@ -24,9 +24,23 @@ pub const RECURSOS: &[Recurso] = &[
     ("/app.js", include_bytes!("../../web/dist/app.js"), JS),
 ];
 
-/// El recurso de `ruta`, si la tabla lo tiene.
-pub fn buscar(ruta: &str) -> Option<&'static Recurso> {
-    RECURSOS.iter().find(|(r, _, _)| *r == ruta)
+/// Lo que solo se sirve con `tc2 panel --trabajo` (TASK-264): el chunk de la
+/// familia Accion, que la app pide en diferido. Sin `--trabajo` da 404 como
+/// cualquier ruta fuera de las tablas.
+pub const RECURSOS_TRABAJO: &[Recurso] = &[(
+    "/app-accion.js",
+    include_bytes!("../../web/dist/app-accion.js"),
+    JS,
+)];
+
+/// El recurso de `ruta`, si la tabla lo tiene; [`RECURSOS_TRABAJO`] solo
+/// cuenta si `trabajo` (el servidor de `tc2 panel --trabajo`).
+pub fn buscar(ruta: &str, trabajo: bool) -> Option<&'static Recurso> {
+    let de_trabajo: &[Recurso] = if trabajo { RECURSOS_TRABAJO } else { &[] };
+    RECURSOS
+        .iter()
+        .chain(de_trabajo)
+        .find(|(r, _, _)| *r == ruta)
 }
 
 /// La primera carga externa de `texto`, si la hay: un `src=`/`href=`/`url(`/
@@ -55,7 +69,12 @@ mod tests {
     use std::path::Path;
 
     fn texto(ruta: &str) -> String {
-        String::from_utf8(buscar(ruta).expect("recurso").1.to_vec()).expect("utf-8")
+        String::from_utf8(buscar(ruta, true).expect("recurso").1.to_vec()).expect("utf-8")
+    }
+
+    /// Las dos tablas: lo que se sirve en los dos modos y lo de `--trabajo`.
+    fn todos() -> impl Iterator<Item = &'static Recurso> {
+        RECURSOS.iter().chain(RECURSOS_TRABAJO)
     }
 
     fn web() -> std::path::PathBuf {
@@ -68,7 +87,9 @@ mod tests {
     fn la_tabla_es_fija_y_embebe_web_dist() {
         let rutas: Vec<&str> = RECURSOS.iter().map(|(r, _, _)| *r).collect();
         assert_eq!(rutas, ["/", "/app.css", "/app.js"]);
-        for (ruta, bytes, mime) in RECURSOS {
+        let de_trabajo: Vec<&str> = RECURSOS_TRABAJO.iter().map(|(r, _, _)| *r).collect();
+        assert_eq!(de_trabajo, ["/app-accion.js"]);
+        for (ruta, bytes, mime) in todos() {
             assert!(ruta.starts_with('/') && !ruta.contains(".."), "{ruta}");
             assert!(!ruta.contains(':') && !ruta.contains('\\'), "{ruta}");
             assert!([HTML, CSS, JS].contains(mime), "{ruta}: {mime}");
@@ -80,8 +101,10 @@ mod tests {
             let en_disco = std::fs::read(web().join("dist").join(fichero)).expect("dist");
             assert_eq!(*bytes, en_disco.as_slice(), "{ruta}");
         }
-        assert!(buscar("/Cargo.toml").is_none());
-        assert!(buscar("/manifiesto.json").is_none());
+        for trabajo in [false, true] {
+            assert!(buscar("/Cargo.toml", trabajo).is_none());
+            assert!(buscar("/manifiesto.json", trabajo).is_none());
+        }
     }
 
     /// Criterio 2: ningun fichero de `web/dist` queda fuera de la tabla (un
@@ -99,27 +122,43 @@ mod tests {
             .filter(|n| n != distribucion::manifiesto::FICHERO)
             .collect();
         en_dist.sort();
-        let mut en_tabla: Vec<String> = RECURSOS
-            .iter()
+        let mut en_tabla: Vec<String> = todos()
             .map(|(r, _, _)| if *r == "/" { "index.html" } else { &r[1..] }.to_owned())
             .collect();
         en_tabla.sort();
         assert_eq!(en_dist, en_tabla);
     }
 
-    /// Criterio 1: el indice carga la app, el bundle trae las dos pestanas, el
-    /// selector de tema y los textos es/en, y la CSS el tema del sistema y el
-    /// forzado claro/oscuro.
+    /// Criterio 1 de la TASK-241 y de la TASK-264: el indice carga la app (y
+    /// no nombra el chunk de Accion: sin precarga); el bundle trae las
+    /// familias Informacion y Trabajo con sus pestanas, el selector de tema y
+    /// los textos es/en, y solo pide el chunk de Accion con `import()`; el
+    /// marcado de Accion (`familia-accion`, `pestana-bandeja`) vive solo en
+    /// ese chunk, que sin `--trabajo` no se sirve. La CSS trae el tema del
+    /// sistema y el forzado claro/oscuro.
     #[test]
-    fn la_app_trae_las_pestanas_y_el_tema() {
+    fn la_app_trae_las_familias_y_el_tema() {
         let html = texto("/");
         assert!(html.contains("/app.js") && html.contains("/app.css"));
+        assert!(!html.contains("app-accion"), "index.html precarga Accion");
         let js = texto("/app.js");
         // Lo que solo existe si la pestana y su componente estan montados (los
         // textos "Dashboard"/"Planificación" vienen de i18n y no lo prueban).
-        for id in ["pestana-dashboard", "pestana-planificacion"] {
-            assert!(js.contains(id), "boton {id}");
+        for id in [
+            "familia-informacion",
+            "familia-trabajo",
+            "pestana-dashboard",
+            "pestana-planificacion",
+        ] {
+            assert!(js.contains(id), "{id}");
         }
+        assert!(js.contains("app-accion.js"), "sin import() del chunk");
+        let accion = texto("/app-accion.js");
+        for id in ["familia-accion", "pestana-bandeja"] {
+            assert!(!js.contains(id), "{id} en app.js");
+            assert!(accion.contains(id), "{id} fuera del chunk");
+        }
+        assert!(buscar("/app-accion.js", false).is_none());
         for id in ["dashboard", "planificacion"] {
             let con_id = ["\"", "'", "`"]
                 .iter()
@@ -139,7 +178,7 @@ mod tests {
     /// `default-src 'self'` lo bloquearia.
     #[test]
     fn el_dist_no_carga_nada_externo_ni_evalua() {
-        for (ruta, _, _) in RECURSOS {
+        for (ruta, _, _) in todos() {
             let t = texto(ruta);
             assert_eq!(carga_externa(&t), None, "{ruta}");
             assert!(
@@ -148,6 +187,56 @@ mod tests {
             );
             assert!(!t.contains("<script>"), "{ruta}: script en linea");
             assert!(!t.contains("sourceMappingURL"), "{ruta}: sourcemap");
+        }
+    }
+
+    /// Criterio 3 de la TASK-264: lo que se sirve sin `--trabajo`
+    /// (Informacion, Trabajo y lo compartido) no hace peticiones que no sean
+    /// `GET`: ni `method:`, ni la ruta del lote, ni otras vias de envio. Hoy
+    /// el unico `fetch(` es el `GET` de `/api/v1/panel`.
+    #[test]
+    fn lo_que_se_sirve_en_lectura_no_escribe() {
+        for (ruta, _, mime) in RECURSOS {
+            if *mime != JS {
+                continue;
+            }
+            let t = texto(ruta);
+            for prohibido in [
+                "method:",
+                "/api/v1/trabajos",
+                "XMLHttpRequest",
+                "sendBeacon",
+                "WebSocket",
+                "EventSource",
+            ] {
+                assert!(!t.contains(prohibido), "{ruta}: {prohibido}");
+            }
+            assert_eq!(t.matches("fetch(").count(), 1, "{ruta}");
+            assert!(t.contains("fetch(`/api/v1/panel`") || t.contains("fetch(\"/api/v1/panel\""));
+        }
+    }
+
+    /// Criterio 3 de la TASK-264, sobre las fuentes: fuera de `web/src/accion/`
+    /// ningun fichero nombra `method` ni la ruta del lote. Falla aunque no se
+    /// haya regenerado el `dist` y fija la regla para las vistas que vengan.
+    /// Las fuentes salen del manifiesto ([`distribucion::manifiesto::calcular`]),
+    /// que ya recorre `src/**`.
+    #[test]
+    fn solo_accion_puede_escribir() {
+        let manifiesto = distribucion::manifiesto::calcular(&web()).expect("manifiesto");
+        let v: serde_json::Value = serde_json::from_str(&manifiesto).expect("json");
+        let fuentes: Vec<&String> = v["fuentes"]
+            .as_object()
+            .expect("fuentes")
+            .keys()
+            .filter(|r| r.starts_with("src/") && !r.starts_with("src/accion/"))
+            .collect();
+        assert!(fuentes.iter().any(|r| *r == "src/App.vue"), "{fuentes:?}");
+        for rel in fuentes {
+            let t = std::fs::read_to_string(web().join(rel)).expect("fuente");
+            for prohibido in ["method", "/api/v1/trabajos"] {
+                assert!(!t.contains(prohibido), "{rel}: {prohibido}");
+            }
         }
     }
 

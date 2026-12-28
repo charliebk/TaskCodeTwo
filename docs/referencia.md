@@ -35,7 +35,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`modelos`](#modelos) | Anota en ## Modelos el modelo que uso cada agente y sesion de ## Coste, leido de su transcripcion. |
 | [`new`](#new) | Da de alta una tarea con su titulo, objetivo y criterios. |
 | [`next`](#next) | Dice que tarea esta lista para empezar, por dependencias y prioridad. |
-| [`panel`](#panel) | Sin --json arranca el panel local en 127.0.0.1 (pagina con Dashboard y Planificacion; --puerto fija el puerto y --sin-navegador no lo abre; --trabajo admite ademas el lote de approve por POST con Origin propio, sin escribir panel.json); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). Sin --trabajo, de solo lectura. |
+| [`panel`](#panel) | Sin --json arranca el panel local en 127.0.0.1 (pagina con tres familias de pestanas: Informacion y Trabajo, de solo lectura, y Accion, que solo existe con --trabajo; --puerto fija el puerto y --sin-navegador no lo abre; --trabajo admite ademas el lote de approve por POST con Origin propio, sin escribir panel.json); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). Sin --trabajo, de solo lectura. |
 | [`pausa`](#pausa) | Pausa una tarea en curso y guarda una nota para retomarla. |
 | [`plan`](#plan) | Abre la fase de diseno de una tarea y guarda su plan; antes, tc2 identidad con TC2_TOKEN_PERSONA, en tu terminal, fuera del agente. |
 | [`reanudar`](#reanudar) | Retoma una tarea pausada. |
@@ -287,7 +287,7 @@ tc2 next [--json]
 
 ## panel
 
-Sin --json arranca el panel local en 127.0.0.1 (pagina con Dashboard y Planificacion; --puerto fija el puerto y --sin-navegador no lo abre; --trabajo admite ademas el lote de approve por POST con Origin propio, sin escribir panel.json); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). Sin --trabajo, de solo lectura.
+Sin --json arranca el panel local en 127.0.0.1 (pagina con tres familias de pestanas: Informacion y Trabajo, de solo lectura, y Accion, que solo existe con --trabajo; --puerto fija el puerto y --sin-navegador no lo abre; --trabajo admite ademas el lote de approve por POST con Origin propio, sin escribir panel.json); con --json da en JSON los datos del panel (tareas con estado, hito, persona, dependencias, tokens por fase y fechas). Sin --trabajo, de solo lectura.
 
 ```text
 tc2 panel [--json] [--puerto N] [--sin-navegador] [--trabajo]

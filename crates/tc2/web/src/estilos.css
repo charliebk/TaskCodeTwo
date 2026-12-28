@@ -7,6 +7,9 @@
   --suave: #57606a;
   --borde: #d0d7de;
   --acento: #0969da;
+  --informacion: #0969da;
+  --trabajo: #8250df;
+  --accion: #bc4c00;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -17,6 +20,9 @@
     --suave: #8b949e;
     --borde: #30363d;
     --acento: #58a6ff;
+    --informacion: #58a6ff;
+    --trabajo: #a371f7;
+    --accion: #f0883e;
   }
 }
 
@@ -27,6 +33,9 @@
   --suave: #8b949e;
   --borde: #30363d;
   --acento: #58a6ff;
+  --informacion: #58a6ff;
+  --trabajo: #a371f7;
+  --accion: #f0883e;
 }
 
 body {
@@ -65,26 +74,103 @@ body {
   border-radius: 4px;
 }
 
-.pestanas {
-  display: flex;
-  gap: 0.25rem;
-  padding: 0 1rem;
+/* Distintivo de modo (TASK-264): de `panel.modo`. */
+.modo {
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.85rem;
+  color: var(--suave);
+}
+
+.modo-trabajo {
+  border-color: var(--accion);
+  color: var(--accion);
+  font-weight: 600;
+}
+
+/* Tres familias de pestanas (ADR F11-2, TASK-264): barra, icono y nombre del
+   color de la familia, y una linea que dice que se hace ahi. */
+.familias {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--borde);
 }
 
-.pestanas button {
+.familia {
+  border: 1px solid var(--borde);
+  border-top: 4px solid var(--color);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem 0;
+}
+
+.familia-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color);
+}
+
+.familia-descripcion {
+  margin: 0.1rem 0 0.25rem;
+  color: var(--suave);
+  font-size: 0.85rem;
+}
+
+.familia [role="tablist"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.familia button {
   background: none;
   border: 0;
   border-bottom: 2px solid transparent;
   color: var(--suave);
-  padding: 0.6rem 0.9rem;
+  padding: 0.4rem 0.6rem;
   font: inherit;
   cursor: pointer;
 }
 
-.pestanas button[aria-selected="true"] {
+.familia button[aria-selected="true"] {
   color: var(--texto);
-  border-bottom-color: var(--acento);
+  font-weight: 600;
+  border-bottom-color: var(--color);
+}
+
+.icono {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+}
+
+/* Marco del contenido con el color de la familia activa. */
+.marco {
+  border-left: 4px solid var(--color);
+  margin: 1rem;
+}
+
+.franja {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.4rem 1rem;
+  color: var(--color);
+  border-bottom: 1px solid var(--borde);
+}
+
+.aviso {
+  margin: 0;
+  padding: 0.4rem 1rem;
+  font-weight: 600;
+  color: var(--accion);
+  border-bottom: 1px solid var(--borde);
 }
 
 .panel {
