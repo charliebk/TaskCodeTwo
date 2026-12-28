@@ -42,13 +42,15 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-274 (en revisión)
-- **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-262, TASK-134, TASK-269, TASK-276, TASK-281, TASK-282, TASK-283, TASK-285, TASK-286, TASK-287
+- **En marcha:** TASK-269 (en diseño), TASK-274 (en revisión)
+- **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-262, TASK-134, TASK-276, TASK-281, TASK-282, TASK-283, TASK-285, TASK-286, TASK-287
 - **Hitos sin título:** H0
 
 ## En curso
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-269 | PoC minima de la consola del agente | — | H0 | TASK-263 |
 
 ## En revisión
 
@@ -202,7 +204,7 @@ flowchart TD
 | 290 | TASK-265 | Confirmar so en todas las ordenes de persona | TASK-264, TASK-258, TASK-259 | espera a TASK-258, TASK-259 | — |
 | 292 | TASK-267 | Decisiones estructuradas del plan (decisiones.yml y respuestas.yml) | TASK-265, TASK-261 | espera a TASK-265 | — |
 | 293 | TASK-268 | Bandeja de decisiones en Accion | TASK-265, TASK-266, TASK-267 | espera a TASK-265, TASK-267 | — |
-| 294 | TASK-269 | PoC minima de la consola del agente | TASK-263 | lista para empezar | — |
+| 294 | TASK-269 | PoC minima de la consola del agente | TASK-263 | en diseño | — |
 | 295 | TASK-270 | Editor del plan en Accion | TASK-264, TASK-268 | espera a TASK-268 | — |
 | 296 | TASK-272 | Nueva tarea por intencion desde el panel | TASK-270 | espera a TASK-270 | — |
 | 298 | TASK-274 | Campo papel en personas.yml (solo esquema) | TASK-263 | en revisión | @charliebk |
@@ -227,7 +229,7 @@ flowchart TD
   T265["TASK-265 · Confirmar so en todas las ordenes de persona"]:::espera
   T267["TASK-267 · Decisiones estructuradas del plan (decisiones.yml y respuestas.yml)"]:::espera
   T268["TASK-268 · Bandeja de decisiones en Accion"]:::espera
-  T269["TASK-269 · PoC minima de la consola del agente"]:::lista
+  T269["TASK-269 · PoC minima de la consola del agente"]:::marcha
   T270["TASK-270 · Editor del plan en Accion"]:::espera
   T272["TASK-272 · Nueva tarea por intencion desde el panel"]:::espera
   T274["TASK-274 · Campo papel en personas.yml (solo esquema)"]:::marcha
