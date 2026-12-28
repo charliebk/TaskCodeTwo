@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-264-panel-tres-familias-de-pestanas"
@@ -75,6 +75,15 @@ Separar el panel en tres familias con cabecera, color e icono propios (ADR F11-2
 
 - 4D — 9420f959: helper buscado (Icono.vue unifica el SVG, peticion() en tests, listado de src desde manifiesto::calcular), usos buscados (buscar() con su unico llamador servidor.rs:566), criterios 1-3 citados, 7 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 72 | 53 | 19 | 0.35 | 1.35 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 57 | 8 | 49 | 6.48 | 7.48 |
+| total | 136 | 61 | 75 | 1.23 | 2.23 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -83,3 +92,4 @@ Separar el panel en tres familias con cabecera, color e icono propios (ADR F11-2
 | 2026-12-28T00:43:21Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-28T11:32:00Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T12:35:21Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-28T12:42:58Z | finish | automatico | persona | 0.1.0-rc.1 |
