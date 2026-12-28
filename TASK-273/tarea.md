@@ -48,6 +48,10 @@ zonas en el plan, modulo puro reparto con reparto::proponer, tc2 next --personas
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — da49e75e: helper buscado (solape, glob::compilar, Estimacion::leer, con_avisos), usos buscados (texto de uso de next en tests), criterios citados, 7 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
