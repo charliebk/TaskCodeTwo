@@ -48,6 +48,10 @@ confirmacion.lock pasa de por clon a por usuario, para que dos clones no interca
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 73c6fc57: helper buscado (estado::Cerrojo reutilizado, tomar_en sustituido por tomar_en_carpeta, raiz_de_datos extraida de confianza::almacen, entorno_de_variables compartido con dir_claude), usos buscados (3 llamadas de tomar_confirmacion y 16 literales de Confirmacion), criterios 1-3 citados, 5 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
