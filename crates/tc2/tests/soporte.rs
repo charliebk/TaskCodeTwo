@@ -164,7 +164,7 @@ fn correr_lanza_con_el_entorno_dado() {
         (
             Some(2),
             "next uso motivo=argumentos-de-mas\n".to_owned(),
-            "usage: next [--json]\n".to_owned()
+            "usage: next [--json] [--personas N]\n".to_owned()
         )
     );
 }
