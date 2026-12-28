@@ -152,6 +152,28 @@ quien no lo puede usar.
 cerrojo existentes (`presencia.rs:74`, `:80`) en vez de crear otros; un gesto
 por decisión estructurada evita la ráfaga de diálogos.
 
+### Adenda TASK-266 (2026-12-28): el cerrojo por usuario
+
+- **Ruta.** `confirmacion.lock` vive en la raíz de datos del usuario de `tc2`
+  (`instalacion::Entorno::raiz_de_datos`): `%LOCALAPPDATA%\taskcodetwo\` en
+  Windows, `$XDG_CACHE_HOME/taskcodetwo` o `~/.cache/taskcodetwo` en el resto;
+  la misma raíz que el almacén de confianza. Uno por usuario y máquina, de
+  cualquier clon. Se descartan `%APPDATA%` (roaming no pinta nada en un
+  cerrojo de máquina), `%TEMP%` (se limpia) y un mutex Win32 con nombre (FFI,
+  por sesión y solo Windows).
+- **Inyección.** La carpeta llega en `presencia::Confirmacion.carpeta_usuario`
+  (la fija `lib.rs`; los tests pasan la suya), sin variable `TC2_*` nueva:
+  `presencia::tomar_confirmacion(carpeta, op, ids)` sigue siendo el único
+  punto de entrada. Sin carpeta (ni `LOCALAPPDATA`, ni `XDG_CACHE_HOME`, ni
+  `HOME`) falla cerrado con `error` y sin diálogo; no vuelve al cerrojo por
+  clon.
+- **Sigue siendo un cerrojo del SO** (`File::try_lock`): se suelta al terminar
+  o morir el proceso, y el fichero que queda no bloquea. Los
+  `confirmacion.lock` viejos de cada clon se dejan: vacíos e inertes.
+- **No es frontera de seguridad.** Un proceso con otro `LOCALAPPDATA` se lo
+  salta, pero solo consigue otro diálogo de Windows Hello que la persona tiene
+  que aceptar; el cerrojo evita diálogos intercalados, no autoriza nada.
+
 ## Pieza 3 — Editor del plan
 
 | Alternativa | Descripción | Veredicto |
