@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "tarea": "TASK-266",
+  "pr": 46,
+  "sha": "73c6fc57be177b6b545867861e3ca3298ed24709",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 2,
+  "nuevos": 2,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 2 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 2 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "MEN-1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/presencia.rs",
+        "linea": 163,
+        "descripcion": "Ningun test fija que el cerrojo de la confirmacion se tome sin esperar: con una espera de 3 s siguen en verde los unitarios de presencia y T1a, T1b y T2, y un segundo --confirmar so esperaria y abriria su dialogo en vez de salir ya confirmacion-ocupada.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "    match estado::Cerrojo::tomar_en_carpeta(carpeta, FICHERO_CONFIRMACION, Duration::ZERO) {",
+          "mutacion": "    match estado::Cerrojo::tomar_en_carpeta(carpeta, FICHERO_CONFIRMACION, Duration::from_secs(3)) {",
+          "test": "un_cerrojo_huerfano_no_bloquea"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "MEN-2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/tests/panel_servidor.rs",
+        "linea": 851,
+        "descripcion": "El comentario dice que el hijo del panel toma el cerrojo en la raiz de datos de la fixture, pero con la clave desechable sin frase el panel rechaza antes de lanzarlo (clave-sin-proteger o confirmacion-no-disponible); ningun test ejercita que el hijo del panel use el cerrojo del usuario.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "en src/panel/accion.rs anadir LOCALAPPDATA y XDG_CACHE_HOME a quitada()",
+            "cargo test -p tc2 --test panel_servidor post_como_curl_da_403_con_el_servidor_real"
+          ],
+          "fallo_esperado": "el test sigue en verde porque accion::ejecutar rechaza con clave-sin-proteger antes de lanzar el hijo, asi que nada demuestra que el hijo del panel tome el cerrojo del usuario"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
