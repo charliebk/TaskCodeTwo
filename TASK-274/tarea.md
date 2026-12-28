@@ -51,6 +51,7 @@ papel: responsable o miembro, con al menos un responsable (ADR F11-2, pieza 8). 
 ## Autorrevision
 
 - 4D — ee6965ea: helper buscado (Personas::leer, personas_de_base, leer_blobs, glob::compilar, Hallazgo/legado), usos buscados (aserciones de doctor y personas en tests), criterios citados, 19 tests mutados
+- 4D ronda 1 — 7bc5d394: helper buscado (Personas::por_login reutilizado), usos buscados (login_de, secciones), criterios citados, 3 tests mutados
 
 ## Transiciones
 
