@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-266-cerrojo-de-confirmacion-por-usuario"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura"], reglas: ["M04", "S02", "S14"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "sonnet", skills: ["taskcodetwo:code-quality-reviewer"], regla: null, reglas: ["M04", "S09", "S12", "S14", "S16"], avisos: ["no-instalado:taskcodetwo:code-quality-reviewer"]}
 estimacion:
   calculada: "2026-12-28T12:56:40Z"
   nivel: "carril+complejidad"
@@ -59,3 +59,4 @@ confirmacion.lock pasa de por clon a por usuario, para que dos clones no interca
 | 2026-12-28T12:43:48Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T12:53:17Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-28T12:56:40Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-28T14:14:36Z | review | automatico | agente | 0.1.0-rc.1 |
