@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-274-campo-papel-en-personas-yml-solo-esquema"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ papel: responsable o miembro, con al menos un responsable (ADR F11-2, pieza 8). 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-28T18:51:11Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-28T19:01:36Z | approve | automatico | persona | 0.1.0-rc.1 |
