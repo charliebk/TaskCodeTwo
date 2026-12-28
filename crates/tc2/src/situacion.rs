@@ -369,6 +369,41 @@ mod tests {
         assert_eq!(s.falta, esperada);
     }
 
+    /// R1-M2 (D3 de TASK-273): la duracion de una pieza es la mediana de
+    /// `estimacion.total` aunque su plan diga otra `Duracion estimada`; sin
+    /// estimacion, la del plan; sin las dos, [`MINUTOS_POR_DEFECTO`].
+    #[test]
+    fn reparto_prefiere_la_estimacion_a_la_duracion_del_plan() {
+        let plan = "# Plan\n\n## Enfoque propuesto\n\nDuracion estimada: 99 min\n".to_owned();
+        let mut t1 = Tarea::nueva("TASK-001", "t", "2026-01-01");
+        t1.poner_estimacion(&Estimacion {
+            calculada: "2026-01-01T00:00:00Z".to_owned(),
+            nivel: "carril".to_owned(),
+            n: 5,
+            por_fase: None,
+            total: Some(crate::estimacion::Rango {
+                mediana: 40.0,
+                p80: 80.0,
+            }),
+            agente: None,
+        });
+        let t2 = Tarea::nueva("TASK-002", "t", "2026-01-01");
+        let t3 = Tarea::nueva("TASK-003", "t", "2026-01-01");
+        let e = crate::estado::prueba::EnMemoria::de_rutas(&[
+            ("TASK-001/tarea.md", t1.escribir(&Cuerpo::leer(""))),
+            ("TASK-001/planificacion/plan-final.md", plan.clone()),
+            ("TASK-002/tarea.md", t2.escribir(&Cuerpo::leer(""))),
+            ("TASK-002/planificacion/plan-final.md", plan),
+            ("TASK-003/tarea.md", t3.escribir(&Cuerpo::leer(""))),
+        ]);
+        let Ok(s) = calcular(&e) else { unreachable!() };
+        assert_eq!(s.fichas[0].minutos, Some(40));
+        let Ok(r) = reparto(&e, &s, 1) else {
+            unreachable!()
+        };
+        assert_eq!(r.total_min, 40 + 99 + MINUTOS_POR_DEFECTO);
+    }
+
     /// TASK-081 (D2a): la ultima fila cuenta tambien si es `pausa`. Los dias
     /// son completos; la regla de la actividad (y su margen para un reloj
     /// adelantado) vive en `ciclo::liberar::actividad_conocida` (TASK-125).

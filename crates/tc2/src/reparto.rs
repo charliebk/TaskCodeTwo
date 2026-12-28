@@ -162,8 +162,9 @@ fn restante(piezas: &[Pieza], dependientes: &[Vec<usize>]) -> Vec<u64> {
 /// `personas` (como minimo 1) con listas y tiempo simulado (F1-17, punto
 /// 10). Prioridad: en marcha primero; despues mas trabajo restante por el
 /// camino mas largo; a igualdad, el orden de trabajo. La persona es la que
-/// lleva mas tiempo libre (a igualdad, la de numero menor). Con una persona
-/// el total es la suma.
+/// termino su dependencia, si esta libre; si no, la que lleva mas tiempo
+/// libre (a igualdad, la de numero menor). Con una persona el total es la
+/// suma.
 pub fn proponer(piezas: &[Pieza], personas: usize) -> Reparto {
     let n = personas.max(1);
     let len = piezas.len();
@@ -209,10 +210,21 @@ pub fn proponer(piezas: &[Pieza], personas: usize) -> Reparto {
                 })
                 .min_by_key(|&i| (!piezas[i].en_marcha, Reverse(largo[i]), i));
             let Some(i) = lista else { break };
-            let Some(p) = (0..n)
-                .filter(|&p| libre[p] <= t)
-                .min_by_key(|&p| (libre[p], p))
-            else {
+            // R1-I1: una cadena lineal sigue con quien termino su
+            // dependencia (la que acabo mas tarde; a igualdad, la persona de
+            // numero menor) si esta libre; si no, la que lleva mas tiempo
+            // libre. Asi no salen esperas cruzadas que no hacen falta.
+            let suya = deps[i]
+                .iter()
+                .filter_map(|&d| hecha[d])
+                .filter(|&(p, _, _)| libre[p] <= t)
+                .max_by_key(|&(p, _, f)| (f, Reverse(p)))
+                .map(|(p, _, _)| p);
+            let Some(p) = suya.or_else(|| {
+                (0..n)
+                    .filter(|&p| libre[p] <= t)
+                    .min_by_key(|&p| (libre[p], p))
+            }) else {
                 break;
             };
             let fin = t + piezas[i].minutos;
@@ -374,17 +386,23 @@ mod tests {
         }
     }
 
-    /// C1: B (larga, `web/**`) y A (`core/a/**`) arrancan a la vez; C espera
-    /// a B y cae en la persona de A (espera cruzada); D (`**`, choca con
-    /// todas las zonas) no corre a la vez que B ni que C aunque haya persona
-    /// libre, y sale en `solapes` con A y con C, que estan en otra cadena. A
-    /// y C (misma cadena) no son solape, ni D>B (misma cadena) espera.
+    /// C1: B (larga, `web/**`) y A (`core/a/**`) arrancan a la vez; C
+    /// espera a las dos y sigue con la persona de B, la que acabo mas tarde
+    /// (R1-I1): espera cruzada a A. D (`**`, choca con todas las zonas) no
+    /// corre a la vez que C aunque haya persona libre. A sale en `solapes`
+    /// con C y con D, que estan en la otra cadena; ni D>B ni C>B (misma
+    /// cadena) son esperas.
     #[test]
     fn esperas_cruzadas_y_solapes_por_zonas() {
         let piezas = [
             pieza("TASK-001", 90, &[], Some(&["core/a/**"])),
             pieza("TASK-002", 100, &[], Some(&["web/**"])),
-            pieza("TASK-003", 20, &["TASK-002"], Some(&["core/a/x/**"])),
+            pieza(
+                "TASK-003",
+                20,
+                &["TASK-001", "TASK-002"],
+                Some(&["core/a/x/**"]),
+            ),
             pieza("TASK-004", 10, &["TASK-002"], Some(&["**"])),
         ];
         let r = proponer(&piezas, 2);
@@ -398,18 +416,18 @@ mod tests {
             Reparto {
                 personas: 2,
                 cadenas: vec![
-                    cadena(1, &["TASK-002", "TASK-004"], 110),
-                    cadena(2, &["TASK-001", "TASK-003"], 110),
+                    cadena(1, &["TASK-002", "TASK-003", "TASK-004"], 130),
+                    cadena(2, &["TASK-001"], 90),
                 ],
                 esperas: vec![Espera {
                     tarea: "TASK-003".to_owned(),
-                    persona: 2,
-                    espera_a: "TASK-002".to_owned(),
-                    de: 1,
+                    persona: 1,
+                    espera_a: "TASK-001".to_owned(),
+                    de: 2,
                 }],
                 solapes: vec![
+                    solape("TASK-001", "TASK-003", &["core/a/**", "core/a/x/**"]),
                     solape("TASK-001", "TASK-004", &["**", "core/a/**"]),
-                    solape("TASK-003", "TASK-004", &["**", "core/a/x/**"]),
                 ],
                 choca_con_todas: Vec::new(),
                 total_min: 130,
@@ -421,8 +439,40 @@ mod tests {
             .linea();
         assert_eq!(
             linea,
-            "next ok personas=2 cadena-1=TASK-002,TASK-004 cadena-2=TASK-001,TASK-003 total-min=130 camino-critico-min=120 esperas=TASK-003>TASK-002 solapes=TASK-001:TASK-004,TASK-003:TASK-004"
+            "next ok personas=2 cadena-1=TASK-002,TASK-003,TASK-004 cadena-2=TASK-001 total-min=130 camino-critico-min=120 esperas=TASK-003>TASK-001 solapes=TASK-001:TASK-003,TASK-001:TASK-004"
         );
+    }
+
+    /// R1-I1: una cadena lineal sigue con la persona que termino la
+    /// dependencia: una sola cadena, sin esperas, y el total es la suma.
+    #[test]
+    fn cadena_lineal_sin_esperas() {
+        let piezas = [
+            pieza("TASK-001", 10, &[], Some(&["a/**"])),
+            pieza("TASK-002", 10, &["TASK-001"], Some(&["b/**"])),
+            pieza("TASK-003", 10, &["TASK-002"], Some(&["c/**"])),
+        ];
+        let r = proponer(&piezas, 2);
+        assert_eq!(
+            r.cadenas,
+            [
+                cadena(1, &["TASK-001", "TASK-002", "TASK-003"], 30),
+                cadena(2, &[], 0)
+            ]
+        );
+        assert!(r.esperas.is_empty(), "{r:?}");
+        assert_eq!((r.total_min, r.camino_critico_min), (30, 30));
+    }
+
+    /// R1-M1: las en marcha arrancan antes que las demas aunque les quede
+    /// menos trabajo.
+    #[test]
+    fn en_marcha_primero() {
+        let mut en_curso = pieza("TASK-002", 10, &[], None);
+        en_curso.en_marcha = true;
+        let piezas = [pieza("TASK-001", 50, &[], None), en_curso];
+        let r = proponer(&piezas, 1);
+        assert_eq!(r.cadenas, [cadena(1, &["TASK-002", "TASK-001"], 60)]);
     }
 
     /// C2: sin zonas, las tareas chocan con todas y van en serie con
