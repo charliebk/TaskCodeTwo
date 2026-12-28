@@ -1,0 +1,136 @@
+{
+  "version": 3,
+  "tarea": "TASK-274",
+  "pr": 48,
+  "sha": "ee6965ea25c61025733e25ae71b31c116a8e71fa",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 2,
+  "menores": 4,
+  "nuevos": 6,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 6 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 2 IMPORTANTE, 4 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 6 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "I1",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/doctor/personas.rs",
+        "linea": 148,
+        "descripcion": "Un patron de exclusion de GitLab (`!ruta`) se compila como glob literal que nunca casa y se ignora; la ruta excluida conserva los duenos de la regla anterior y doctor da `ok` cuando en GitLab queda sin dueno, contra la promesa documentada de 'nunca un ok falso'. Deberia tratarse como patron-no-valido.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "codeowners(lista ana=responsable, [(\".gitlab/CODEOWNERS\", \"/.taskcode/ @ana\\n!/.taskcode/personas.yml\\n\")])",
+          "esperado": "personas codeowners aviso (patron-no-valido o taskcode-sin-dueno)",
+          "obtenido": "personas codeowners ok"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "I2",
+        "severidad": "IMPORTANTE",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/doctor/personas.rs",
+        "linea": 204,
+        "descripcion": "La busqueda de login sin distinguir mayusculas copia la de `Personas::por_login` (plataforma/personas.rs:307) en vez de reutilizarla: `lista.por_login(l).is_some_and(Persona::es_responsable)`.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer plataforma/personas.rs:307-312: por_login hace login.to_lowercase() y compara con p.login.to_lowercase()",
+            "leer doctor/personas.rs:202-205: el cierre es_responsable repite la misma comparacion to_lowercase sobre responsables()"
+          ],
+          "fallo_esperado": "dos implementaciones de la misma busqueda de login que pueden divergir si cambia la regla de comparacion"
+        },
+        "regla_4d": "duplicacion"
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M1",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/doctor/personas.rs",
+        "linea": 137,
+        "descripcion": "Las cabeceras de seccion de GitLab tambien se aplican en .github/CODEOWNERS, donde GitHub no tiene secciones: una regla sin duenos hereda los de la cabecera y sale ok aunque en GitHub la ruta quede sin dueno.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "codeowners(lista ana=responsable, [(\".github/CODEOWNERS\", \"[Equipo] @ana\\n/.taskcode/\\n\")])",
+          "esperado": "personas codeowners aviso motivo=taskcode-sin-dueno ruta=.github/CODEOWNERS",
+          "obtenido": "personas codeowners ok"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/doctor/personas.rs",
+        "linea": 136,
+        "descripcion": "Ningun test fija que se quite el BOM inicial; sin el, la primera regla deja de anclarse y de casar.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "for linea in texto.trim_start_matches('\\u{feff}').lines() {",
+          "mutacion": "for linea in texto.lines() {",
+          "test": "duenos_efectivos_de_taskcode"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/doctor/personas.rs",
+        "linea": 246,
+        "descripcion": "El desempate documentado ('el primero entre iguales') no lo fija ningun test: con `<=` gana el ultimo fichero y todo sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "if peor.as_ref().is_none_or(|(p, _, _)| v < *p) {",
+          "mutacion": "if peor.as_ref().is_none_or(|(p, _, _)| v <= *p) {",
+          "test": "secciones_de_gitlab_unen_duenos"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M4",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/doctor/personas.rs",
+        "linea": 194,
+        "descripcion": "Los roles de GitLab (`@@maintainer`) se toman como el login `@maintainer` y se informan como no responsables en vez de no verificables.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "codeowners(lista ana=responsable, [(\".gitlab/CODEOWNERS\", \"/.taskcode/ @@maintainer\\n\")])",
+          "esperado": "personas codeowners aviso motivo=dueno-no-verificable ruta=.gitlab/CODEOWNERS duenos=@@maintainer",
+          "obtenido": "personas codeowners aviso motivo=sin-responsables ruta=.gitlab/CODEOWNERS duenos=@@maintainer"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
