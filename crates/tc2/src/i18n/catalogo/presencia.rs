@@ -56,8 +56,12 @@ crate::i18n::textos! {
         en: "tc2 {orden} {id} did not answer within {segundos} s and was stopped",
     }
     CONFIRMACION_OCUPADA {
-        es: "{op} {id}: otra confirmacion personal (un lote del panel u otro --confirmar so) esta en marcha en este clon; no se ha pedido ningun gesto ni se ha escrito nada: espera a que acabe",
-        en: "{op} {id}: another personal confirmation (a panel batch or another --confirmar so) is running in this clone; no gesture was requested and nothing was written: wait for it to finish",
+        es: "{op} {id}: otra confirmacion personal (un lote del panel u otro --confirmar so) de tu usuario esta en marcha en esta maquina (en este u otro clon); no se ha pedido ningun gesto ni se ha escrito nada: espera a que acabe",
+        en: "{op} {id}: another personal confirmation (a panel batch or another --confirmar so) of your user is running on this machine (in this or another clone); no gesture was requested and nothing was written: wait for it to finish",
+    }
+    CONFIRMACION_SIN_CARPETA {
+        es: "{op} {id}: no hay carpeta de datos del usuario (LOCALAPPDATA, XDG_CACHE_HOME o HOME) para el cerrojo de la confirmacion personal; no se ha pedido ningun gesto ni se ha escrito nada",
+        en: "{op} {id}: there is no user data folder (LOCALAPPDATA, XDG_CACHE_HOME or HOME) for the personal confirmation lock; no gesture was requested and nothing was written",
     }
     LOTE_DEMASIADAS {
         es: "un lote de approve --confirmar so admite como mucho {max} tareas",

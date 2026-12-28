@@ -848,6 +848,9 @@ fn post_como_curl_da_403_con_el_servidor_real() {
     let f = Fixture::nueva("panel-srv-trabajo");
     let repo = proyecto(&f, "uno");
     let clave = f.clave_ssh();
+    // TASK-266: el hijo toma el cerrojo de la confirmacion en la raiz de
+    // datos del usuario; la de la fixture, no el perfil real.
+    let datos = f.datos();
     let s = Servidor::arrancar(
         &f,
         &repo,
@@ -858,6 +861,8 @@ fn post_como_curl_da_403_con_el_servidor_real() {
             ("GIT_CONFIG_VALUE_0", Path::new("ssh")),
             ("GIT_CONFIG_KEY_1", Path::new("user.signingkey")),
             ("GIT_CONFIG_VALUE_1", &clave),
+            ("LOCALAPPDATA", &datos),
+            ("XDG_CACHE_HOME", &datos),
         ],
     );
     assert_eq!(s.token.len(), 64, "{}", s.url);

@@ -7,8 +7,8 @@
 //! esta en curso, otro sale [`Lanzado::Ocupado`] (409) sin lanzar nada. El
 //! hueco se libera al terminar, salga bien o mal, y tambien si el hilo se
 //! interrumpe ([`Hueco`]). El panel no toma ningun cerrojo de fichero: el
-//! de un escritor entre procesos es `confirmacion.lock` y lo toma el hijo
-//! ([`crate::presencia::tomar_confirmacion`]). Tras reiniciar el panel el
+//! de un escritor entre procesos es `confirmacion.lock`, uno por usuario
+//! (TASK-266), y lo toma el hijo ([`crate::presencia::tomar_confirmacion`]). Tras reiniciar el panel el
 //! trabajo ya no existe (404) y la bandeja se recalcula de la rama de
 //! estado.
 

@@ -73,9 +73,10 @@ const ESPERA_CORTA: Duration = Duration::from_secs(30);
 /// misma constante.
 pub const MAX_LOTE: usize = 5;
 
-/// Fichero del cerrojo de la confirmacion personal en la carpeta propia de
-/// la comun (TASK-246): uno solo por clon para todo `--confirmar so`. No es
-/// el de la rama de estado (`estado.lock`), que bloquearia los commits del
+/// Fichero del cerrojo de la confirmacion personal (TASK-246) en la raiz de
+/// datos del usuario ([`Confirmacion::carpeta_usuario`], TASK-266): uno por
+/// usuario y maquina para todo `--confirmar so`, de cualquier clon. No es el
+/// de la rama de estado (`estado.lock`), que bloquearia los commits del
 /// propio lote.
 pub const FICHERO_CONFIRMACION: &str = "confirmacion.lock";
 
@@ -142,15 +143,24 @@ fn ids_de(tareas: &[(String, String)]) -> String {
         .join(",")
 }
 
-/// Toma el cerrojo de la confirmacion personal del clon de `dir`
-/// ([`FICHERO_CONFIRMACION`]) sin esperar: lo toma todo `--confirmar so`
-/// (una tarea o un lote) antes de pedir ningun gesto, y lo suelta al acabar.
-/// Ocupado: `rechazada motivo=confirmacion-ocupada` de `op` sobre `ids`
-/// (riesgos C1.3 y R1 del plan de TASK-246: un segundo dialogo no se cuela
-/// durante un lote).
-pub fn tomar_confirmacion(g: &Git, dir: &Path, op: &str, ids: &str) -> Paso<estado::Cerrojo> {
-    let comun = git::estado::dir_comun(g, dir, op)?;
-    match estado::Cerrojo::tomar_en(&comun, FICHERO_CONFIRMACION, Duration::ZERO) {
+/// Toma el cerrojo de la confirmacion personal del usuario
+/// ([`FICHERO_CONFIRMACION`] en `carpeta`, la de
+/// [`Confirmacion::carpeta_usuario`]) sin esperar: lo toma todo
+/// `--confirmar so` (una tarea o un lote, de cualquier clon) antes de pedir
+/// ningun gesto, y lo suelta al acabar. Ocupado: `rechazada
+/// motivo=confirmacion-ocupada` de `op` sobre `ids` (riesgos C1.3 y R1 del
+/// plan de TASK-246, y TASK-266: un segundo dialogo no se cuela durante un
+/// lote ni desde otro clon). Sin carpeta, `error` sin dialogo (falla
+/// cerrado).
+pub fn tomar_confirmacion(carpeta: Option<&Path>, op: &str, ids: &str) -> Paso<estado::Cerrojo> {
+    let Some(carpeta) = carpeta else {
+        return Err(Informe::nuevo(op, Resultado::Error).diagnostico(
+            Mensaje::nuevo(&txt::CONFIRMACION_SIN_CARPETA)
+                .con("op", op)
+                .con("id", ids),
+        ));
+    };
+    match estado::Cerrojo::tomar_en_carpeta(carpeta, FICHERO_CONFIRMACION, Duration::ZERO) {
         Ok(c) => Ok(c),
         Err(estado::ErrorCerrojo::Ocupado) => Err(Informe::nuevo(op, Resultado::Rechazada)
             .con("motivo", "confirmacion-ocupada")
@@ -208,6 +218,10 @@ pub struct Confirmacion<'a> {
     pub fuente: &'a dyn FuenteToken,
     /// Quien es, con las credenciales que llevan ese token.
     pub resolver: &'a dyn Fn(Box<dyn Credenciales>) -> Paso<Quien>,
+    /// Carpeta del cerrojo de la confirmacion, una por usuario y maquina
+    /// (TASK-266): la raiz de datos de `tc2` en produccion, una de prueba en
+    /// los tests. `None` falla cerrado ([`tomar_confirmacion`]).
+    pub carpeta_usuario: Option<&'a Path>,
 }
 
 /// Como esta protegida la clave de firma.
@@ -961,5 +975,39 @@ mod tests {
             version_de(Some("")),
             "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
         );
+    }
+
+    /// T3a (TASK-266, criterio 3): un `confirmacion.lock` huerfano (con lo
+    /// que dejara un proceso muerto) no bloquea; con el cerrojo tomado, otro
+    /// intento sale `confirmacion-ocupada`; al soltarlo el fichero se queda y
+    /// otro intento lo toma.
+    #[test]
+    fn un_cerrojo_huerfano_no_bloquea() -> std::io::Result<()> {
+        let dir = crate::git::prueba::carpeta("confirmacion-huerfano")?;
+        let fichero = dir.join(FICHERO_CONFIRMACION);
+        std::fs::write(&fichero, "pid=999999\n")?;
+        let tomar = || tomar_confirmacion(Some(&dir), "approve", "TASK-001");
+        let primero = tomar();
+        assert!(
+            primero.is_ok(),
+            "{:?}",
+            primero.as_ref().err().map(Informe::linea)
+        );
+        assert_eq!(
+            tomar().err().map(|i| i.linea()).as_deref(),
+            Some("approve rechazada motivo=confirmacion-ocupada")
+        );
+        drop(primero);
+        assert!(fichero.is_file());
+        assert!(tomar().is_ok());
+        Ok(())
+    }
+
+    /// Sin carpeta de datos del usuario (TASK-266, D3): `error` sin pedir
+    /// ningun gesto (falla cerrado, no vuelve al cerrojo por clon).
+    #[test]
+    fn sin_carpeta_de_usuario_falla_cerrado() {
+        let i = tomar_confirmacion(None, "approve", "TASK-001").err();
+        assert_eq!(i.map(|i| i.linea()).as_deref(), Some("approve error"));
     }
 }

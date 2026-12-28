@@ -1,7 +1,8 @@
-//! Cerrojo local del clon (`.git/taskcodetwo/estado.lock`, ADR F1-2 con el
-//! nombre de [`crate::huella`]): la
-//! persona y sus agentes del mismo clon no escriben la rama de estado a la
-//! vez.
+//! Cerrojo de un fichero. El de la rama de estado es local del clon
+//! (`.git/taskcodetwo/estado.lock`, ADR F1-2 con el nombre de
+//! [`crate::huella`]): la persona y sus agentes del mismo clon no escriben la
+//! rama de estado a la vez. El de la confirmacion personal vive en la carpeta
+//! de datos del usuario (TASK-266, [`crate::presencia::tomar_confirmacion`]).
 //!
 //! Es un cerrojo del sistema operativo sobre el fichero (`File::try_lock`):
 //! si el proceso muere, el sistema lo suelta, asi que no puede quedar
@@ -31,23 +32,28 @@ pub enum ErrorCerrojo {
 }
 
 impl Cerrojo {
-    /// Toma el cerrojo de la carpeta comun `comun`, esperando como mucho
-    /// `espera`. El fichero vive en la carpeta propia de la 2.0, que se
-    /// crea si no existe.
+    /// Toma el cerrojo de la rama de estado de la carpeta comun `comun`,
+    /// esperando como mucho `espera`. El fichero vive en la carpeta propia
+    /// de la 2.0, que se crea si no existe.
     pub fn tomar(comun: &Path, espera: Duration) -> Result<Self, ErrorCerrojo> {
-        Self::tomar_en(comun, FICHERO, espera)
+        let dir = crate::huella::dir_propio(comun).map_err(ErrorCerrojo::Io)?;
+        Self::tomar_en_carpeta(&dir, FICHERO, espera)
     }
 
-    /// [`Cerrojo::tomar`] sobre el fichero `nombre` de la carpeta propia (el
-    /// de la confirmacion del lote, TASK-246, es otro que el de la rama de
-    /// estado: no la bloquea). Con `espera` cero se intenta una vez.
-    pub fn tomar_en(comun: &Path, nombre: &str, espera: Duration) -> Result<Self, ErrorCerrojo> {
-        let dir = crate::huella::dir_propio(comun).map_err(ErrorCerrojo::Io)?;
+    /// Toma el cerrojo del fichero `nombre` de `carpeta` (que se crea si no
+    /// existe), esperando como mucho `espera`; con `espera` cero se intenta
+    /// una vez. Un fichero que ya existe no cuenta: solo el cerrojo del SO.
+    pub fn tomar_en_carpeta(
+        carpeta: &Path,
+        nombre: &str,
+        espera: Duration,
+    ) -> Result<Self, ErrorCerrojo> {
+        std::fs::create_dir_all(carpeta).map_err(ErrorCerrojo::Io)?;
         let fichero = OpenOptions::new()
             .create(true)
             .truncate(false)
             .write(true)
-            .open(dir.join(nombre))
+            .open(carpeta.join(nombre))
             .map_err(ErrorCerrojo::Io)?;
         let limite = Instant::now() + espera;
         loop {

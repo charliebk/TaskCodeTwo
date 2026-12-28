@@ -354,6 +354,15 @@ impl Entorno {
         v
     }
 
+    /// Raiz de datos del usuario de `tc2`: la ultima de
+    /// [`Entorno::raices_de_cache`] (`%LOCALAPPDATA%\taskcodetwo` en Windows,
+    /// `$XDG_CACHE_HOME/taskcodetwo` o `~/.cache/taskcodetwo` en el resto).
+    /// Alli viven el almacen de confianza y el cerrojo de la confirmacion
+    /// personal (TASK-266).
+    pub fn raiz_de_datos(&self) -> Option<PathBuf> {
+        self.raices_de_cache().pop()
+    }
+
     /// Carpeta de configuracion de Claude Code (`CLAUDE_CONFIG_DIR` o
     /// `~/.claude`).
     pub fn dir_claude(&self) -> Option<PathBuf> {

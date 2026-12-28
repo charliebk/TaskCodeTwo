@@ -111,6 +111,37 @@ impl Fixture {
         ]
     }
 
+    /// Carpeta de datos locales de la fixture: hace de `LOCALAPPDATA` y de
+    /// `XDG_CACHE_HOME` (TASK-266), para no tocar el perfil real.
+    pub fn datos(&self) -> PathBuf {
+        self.raiz.join("datos-locales")
+    }
+
+    /// La carpeta del cerrojo de la confirmacion que usaria `tc2` con
+    /// [`Fixture::entorno_datos`]: la raiz de datos del usuario calculada
+    /// como en produccion (TASK-266).
+    pub fn carpeta_usuario(&self) -> PathBuf {
+        let datos = self.datos().to_string_lossy().into_owned();
+        tc2::instalacion::Entorno::de_variables(
+            tc2::instalacion::Sistema::actual(),
+            PathBuf::new(),
+            std::process::id(),
+            |k| matches!(k, "LOCALAPPDATA" | "XDG_CACHE_HOME").then(|| datos.clone()),
+        )
+        .raiz_de_datos()
+        .expect("raiz de datos de la fixture")
+    }
+
+    /// `LOCALAPPDATA` y `XDG_CACHE_HOME` en [`Fixture::datos`], para lanzar
+    /// el binario sin tocar el perfil real (TASK-266).
+    pub fn entorno_datos(&self) -> Vec<(OsString, OsString)> {
+        let datos = self.datos().into_os_string();
+        vec![
+            ("LOCALAPPDATA".into(), datos.clone()),
+            ("XDG_CACHE_HOME".into(), datos),
+        ]
+    }
+
     /// Puerto Git de la capa con la configuracion aislada.
     pub fn git(&self) -> Git {
         Git::nuevo().con_entorno(self.entorno())

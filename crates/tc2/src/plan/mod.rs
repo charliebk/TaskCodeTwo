@@ -461,8 +461,9 @@ pub fn aprobar_confirmado(
 /// El lote de `approve` por el camino confirmado (TASK-245; lote de
 /// TASK-246, criterios 2 y 3). Antes de pedir ningun gesto y sin escribir
 /// nada: tope ([`crate::presencia::MAX_LOTE`]) e IDs sin repetir (`uso`);
-/// el cerrojo de la confirmacion ([`crate::presencia::tomar_confirmacion`],
-/// que se tiene hasta el final); en un lote, que cada tarea siga esperando
+/// el cerrojo de la confirmacion del usuario
+/// ([`crate::presencia::tomar_confirmacion`], TASK-266, que se tiene hasta
+/// el final); en un lote, que cada tarea siga esperando
 /// `approve` (`no-pendiente`); la version del plan de cada una leida aqui
 /// ([`crate::presencia::version_del_plan`]) y, si se dio la vista, igual a
 /// ella (`version-cambiada`: se rechaza el lote entero). Despues, un solo
@@ -486,7 +487,7 @@ pub fn aprobar_lote_confirmado(
     let lote = ids.len() > 1;
     let previo = (|| {
         let sin = |i: Informe| (None, i);
-        let cerrojo = p::tomar_confirmacion(e.git, e.dir, op, &ids.join(",")).map_err(sin)?;
+        let cerrojo = p::tomar_confirmacion(c.carpeta_usuario, op, &ids.join(",")).map_err(sin)?;
         let vista = crate::estado::leer(e.git, e.dir).map_err(sin)?;
         let mut versiones: Vec<(&str, String)> = Vec::new();
         for (id, vista_de) in tareas {

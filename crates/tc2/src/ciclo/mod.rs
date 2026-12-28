@@ -454,7 +454,8 @@ fn en_seco_y_publicada(e: &Entorno<'_>, op: &dyn Operacion) -> Result<Informe, I
 ///   ([`crate::identidad::exigir_persona`] con `sin_persona`); `paso` sin
 ///   version.
 /// - Con `c` (`--confirmar so`), como `finish` confirmado: el cerrojo de la
-///   confirmacion hasta el final ([`crate::presencia::tomar_confirmacion`]),
+///   confirmacion del usuario hasta el final
+///   ([`crate::presencia::tomar_confirmacion`], TASK-266),
 ///   la version de la tarea leida sin traer nada con el texto `nuevo` que se
 ///   va a escribir ([`operacion::version_de_tarea`]), el desafio, quien es
 ///   tras el gesto ([`crate::presencia::quien_confirmado`], solo la persona)
@@ -472,7 +473,7 @@ fn con_persona(
         let quien = crate::identidad::exigir_persona(op, sin_persona, (e.quien)())?;
         return paso(&quien, None);
     };
-    let _cerrojo = p::tomar_confirmacion(e.git, e.dir, op, id)?;
+    let _cerrojo = p::tomar_confirmacion(c.carpeta_usuario, op, id)?;
     let vista = estado::leer(e.git, e.dir)?;
     let md = vista
         .leer(&format!("{id}/tarea.md"))

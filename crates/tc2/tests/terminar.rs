@@ -1904,10 +1904,12 @@ fn t1_finish_confirmado_solo_cierra_con_la_confirmacion() {
         let confirmador = Fijo::nuevo(v.clone(), &r);
         let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
         let resolver = resolver(&r, comun::remoto::cuenta(7, "ana"));
+        let usuario = f.carpeta_usuario();
         let c = tc2::presencia::Confirmacion {
             confirmador: &confirmador,
             fuente: &fuente,
             resolver: &resolver,
+            carpeta_usuario: Some(&usuario),
         };
         let i = finish_confirmado(&g, &clon, &c);
         assert_eq!(
@@ -1923,15 +1925,17 @@ fn t1_finish_confirmado_solo_cierra_con_la_confirmacion() {
     let confirmador = Fijo::nuevo(concedida(), &r);
     let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
     let resolver = resolver(&r, comun::remoto::cuenta(7, "ana"));
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
-    // TASK-246 (H5 de la ronda 1): con otra confirmacion en marcha en el
-    // clon (`confirmacion.lock` tomado), `confirmacion-ocupada` sin pedir el
-    // gesto ni escribir.
-    let tomado = tc2::presencia::tomar_confirmacion(&g, &clon, "finish", "TASK-001")
+    // TASK-246 (H5 de la ronda 1): con otra confirmacion del usuario en
+    // marcha (`confirmacion.lock` tomado, TASK-266), `confirmacion-ocupada`
+    // sin pedir el gesto ni escribir.
+    let tomado = tc2::presencia::tomar_confirmacion(Some(&usuario), "finish", "TASK-001")
         .unwrap_or_else(|i| panic!("{}", i.linea()));
     let i = finish_confirmado(&g, &clon, &c);
     assert_eq!(
@@ -1983,10 +1987,12 @@ fn t2_1_finish_confirmado_rechaza_al_agente_y_las_puertas() {
     let confirmador = Fijo::nuevo(concedida(), &r);
     let fuente = Tokens::de(&[TOKEN_AGENTE], &r);
     let resolver = resolver(&r, comun::remoto::cuenta(7, "ana"));
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
     let i = finish_confirmado(&g, &clon, &c);
     assert_eq!(
@@ -2001,10 +2007,12 @@ fn t2_1_finish_confirmado_rechaza_al_agente_y_las_puertas() {
     let (bare, clon, _wt) = en_revision(&f, &g, repo(&f), &FEATURE);
     let antes = rama_estado(&f, &bare);
     let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let usuario = f.carpeta_usuario();
     let c = tc2::presencia::Confirmacion {
         confirmador: &confirmador,
         fuente: &fuente,
         resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
     };
     let i = finish_confirmado(&g, &clon, &c);
     assert_eq!(

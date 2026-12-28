@@ -118,7 +118,7 @@ pub fn abrir(git: &Git, dir: &Path, op: &str) -> Result<Repo, Informe> {
 /// (`%LOCALAPPDATA%\taskcodetwo` o `$XDG_CACHE_HOME/taskcodetwo`, la misma
 /// que la cache del lanzador, F1-14).
 pub fn almacen(e: &instalacion::Entorno) -> Option<PathBuf> {
-    e.raices_de_cache().pop().map(|r| r.join("confianza"))
+    e.raiz_de_datos().map(|r| r.join("confianza"))
 }
 
 /// La orden de `clave` en `config`, tal como se hashea. En
