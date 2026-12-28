@@ -288,7 +288,7 @@ pub fn peticion_rol(d: &Datos<'_>, rol: &Rol, otros: &[Rol]) -> String {
 /// Lo que tiene que traer el plan final.
 fn que_trae(seccion_roles: &str) -> String {
     format!(
-        "## Que tiene que traer el plan final\n\n- Enfoque propuesto, concreto: que se crea, que se extiende, en que orden.\n- `## {REUTILIZACION}`: lo que ya existe y se reutiliza (fichero:linea y sus usos) y, si algo se crea nuevo, por que no sirve lo que hay. Busca todos los usos antes de proponer algo nuevo y no copies con pequenas diferencias. Sin esta seccion rellena, `tc2 approve` rechaza el plan.\n{seccion_roles}- Riesgos aceptados y que los contiene.\n- Plan de pruebas.\n- Lo que necesita decision de una persona antes de implementar. **El checkpoint humano es obligatorio**: este plan no vale hasta que alguien lo apruebe con `tc2 approve`.\n\n"
+        "## Que tiene que traer el plan final\n\n- Enfoque propuesto, concreto: que se crea, que se extiende, en que orden.\n- `## {REUTILIZACION}`: lo que ya existe y se reutiliza (fichero:linea y sus usos) y, si algo se crea nuevo, por que no sirve lo que hay. Busca todos los usos antes de proponer algo nuevo y no copies con pequenas diferencias. Sin esta seccion rellena, `tc2 approve` rechaza el plan.\n- `## {ZONAS}`: las globs de lo que toca la tarea, una por linea: un guion y la glob entre comillas invertidas; sin ella, en `tc2 next --personas N` la tarea choca con todas y va en serie.\n{seccion_roles}- Riesgos aceptados y que los contiene.\n- Plan de pruebas.\n- Lo que necesita decision de una persona antes de implementar. **El checkpoint humano es obligatorio**: este plan no vale hasta que alguien lo apruebe con `tc2 approve`.\n\n"
     )
 }
 
@@ -359,6 +359,12 @@ pub fn peticion_unificador(d: &Datos<'_>, roles: &[Rol]) -> String {
 /// Titulo de la seccion de reutilizacion del plan: el que ya escribe taskctl
 /// (TASK-170a). `tc2 approve` la exige rellena.
 pub const REUTILIZACION: &str = "Reutilizacion (Regla 4D)";
+
+/// Titulo de la seccion opcional del plan con las zonas (globs) que toca la
+/// tarea, una por linea entre comillas invertidas: la lee
+/// [`crate::reparto::zonas_del_plan`] (ADR F11-2 pieza 6, TASK-273). El
+/// esqueleto no la lleva; la pide [`que_trae`].
+pub const ZONAS: &str = "Zonas";
 
 /// Hueco de [`REUTILIZACION`] en el esqueleto: con el, la seccion esta sin
 /// rellenar.

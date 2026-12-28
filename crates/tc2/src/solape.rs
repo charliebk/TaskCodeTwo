@@ -10,7 +10,9 @@
 //! Es siempre un aviso: nunca cambia el resultado de `start` (F1-17, D4a).
 //!
 //! Punto de extension de F4-1: [`Toca`] ganara las `zonas` (globs) de la
-//! tarea y [`cruzar`] la regla de prefijo de F1-17 (punto 11).
+//! tarea y [`cruzar`] la regla de prefijo de F1-17 (punto 11). La regla de
+//! prefijo entre zonas ya vive aqui ([`zonas_solapan`], TASK-273): la usa el
+//! reparto en cadenas ([`crate::reparto`]); `start` la reutilizara.
 //!
 //! [`calcular`] corre tras el `fetch` de `start` y sin red: un
 //! `for-each-ref` de `refs/remotes/origin/`, el `diff` de la rama propia y
@@ -138,6 +140,39 @@ pub fn cruzar(propia: &BTreeSet<String>, otras: &[Toca]) -> Vec<Cruce> {
         .collect();
     v.sort_by(|a, b| a.id.cmp(&b.id));
     v
+}
+
+/// Prefijo literal de una zona (F1-17, punto 11): sus componentes hasta el
+/// primero con comodin (`*`, `?`, `[` o `{`), sin los `./` iniciales (como
+/// [`crate::glob::compilar`]).
+fn prefijo(zona: &str) -> Vec<&str> {
+    let mut z = zona;
+    while let Some(r) = z.strip_prefix("./") {
+        z = r;
+    }
+    z.split('/')
+        .take_while(|c| !c.contains(['*', '?', '[', '{']))
+        .filter(|c| !c.is_empty())
+        .collect()
+}
+
+/// Las zonas de `a` y de `b` que solapan (F1-17, punto 11; TASK-273): dos
+/// zonas solapan si el prefijo literal de una es prefijo del de la otra
+/// **por componentes** (`src/a/**` no solapa con `src/ab/**`; `core/*.rs`
+/// si con `core/a/**`). Da las globs que participan, ordenadas y sin
+/// repetir; vacio si no solapan.
+pub fn zonas_solapan(a: &[String], b: &[String]) -> Vec<String> {
+    let mut v = BTreeSet::new();
+    for x in a {
+        for y in b {
+            let (px, py) = (prefijo(x), prefijo(y));
+            if px.starts_with(&py) || py.starts_with(&px) {
+                v.insert(x.clone());
+                v.insert(y.clone());
+            }
+        }
+    }
+    v.into_iter().collect()
 }
 
 /// Nombre de la operacion en los informes de error de git (no se ven: un
@@ -453,6 +488,27 @@ mod tests {
             quien: format!("@{}", id.to_lowercase()),
             ficheros: conjunto(ficheros),
         }
+    }
+
+    /// TASK-273 C1: la regla de prefijo de F1-17 (punto 11) va por
+    /// componentes, no por caracteres ni por globs enteras.
+    #[test]
+    fn zonas_solapan_por_prefijo_de_componentes() {
+        let z = |a: &str, b: &str| zonas_solapan(&[a.to_owned()], &[b.to_owned()]);
+        assert_eq!(z("core/a/**", "core/a/x/**"), ["core/a/**", "core/a/x/**"]);
+        assert_eq!(z("core/*.rs", "core/a/**"), ["core/*.rs", "core/a/**"]);
+        assert_eq!(z("./web/**", "web/api/x.ts"), ["./web/**", "web/api/x.ts"]);
+        assert!(z("web/**", "core/**").is_empty());
+        assert!(z("src/a/**", "src/ab/**").is_empty());
+        assert!(z("src/a.rs", "src/a.rs.bak").is_empty());
+        assert_eq!(z("**", "core/a/**"), ["**", "core/a/**"]);
+        // Varias por lado: solo las que participan, ordenadas y sin repetir.
+        let a = crate::prueba::cadenas(&["web/**", "core/a/**", "core/b/**"]);
+        let b = crate::prueba::cadenas(&["core/a/x/**", "core/a/y/**"]);
+        assert_eq!(
+            zonas_solapan(&a, &b),
+            ["core/a/**", "core/a/x/**", "core/a/y/**"]
+        );
     }
 
     #[test]
