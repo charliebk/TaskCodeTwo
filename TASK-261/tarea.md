@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-261-orden-de-tc2-para-reescribir-criterios"
@@ -27,7 +27,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-26"
-actualizado: "2026-12-27"
+actualizado: "2026-12-28"
 dependencias: []
 ---
 ## Objetivo
@@ -80,6 +80,15 @@ Revision (1 ronda, verde): 0 CRITICO, 0 IMPORTANTE y 3 MENOR, aceptados por cicl
 
 - 4D — 10da01a3: helpers buscados y extraidos (criterios_listos, lista_de_criterios, anadir_linea, CRITERIOS/RONDAS_EXTRA, en_seco_y_publicada, con_persona, version_de_tarea), todos sus usos sustituidos, criterios citados, 8 tests mutados (13 mutaciones, 0 supervivientes)
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 72 | 96 | 24 | 0.25 | 0.75 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 57 | 45 | 12 | 0.27 | 1.27 |
+| total | 131 | 141 | 10 | 0.07 | 0.93 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -88,3 +97,4 @@ Revision (1 ronda, verde): 0 CRITICO, 0 IMPORTANTE y 3 MENOR, aceptados por cicl
 | 2026-12-26T10:06:43Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-27T21:37:38Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-27T23:39:26Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-28T00:34:29Z | finish | automatico | persona | 0.1.0-rc.1 |
