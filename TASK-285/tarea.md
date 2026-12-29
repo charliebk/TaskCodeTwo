@@ -48,6 +48,10 @@ Cerrar el seguimiento de la adenda TASK-245 de F11-1: tc2 finish exige la identi
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 7f1b85c9: helper buscado (identidad::exigir_persona, comun::terminar::lanzar_como, tarea_en), usos buscados (lanzar en tests/terminar.rs y equipo.rs), criterios citados (N19, RR-04, F11-2 C1), 4 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
