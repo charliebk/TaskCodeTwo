@@ -81,6 +81,7 @@ agente.
   (`ciclo/liberar.rs:7`, D3a de la TASK-081 en la adenda F3-10 de
   [F1-2](F1-2-escrituras-atomicas-ids-y-toma.md)); el test de `Reasignar`
   pasa una tarea de su dueño a otra persona con la fila `reasignar … agente`.
+  (Corregido por la TASK-286, N20: ver su adenda en la Pieza 6.)
 - El `finish` de terminal no exige persona; solo lo hace el camino confirmado
   (adenda TASK-245 de F11-1, punto 5, que deja «`finish` exige persona
   siempre» como seguimiento sin tarea).
@@ -370,6 +371,32 @@ Asignar) depende de N20. Función `reparto::proponer`, no `repartir` (ya existe 
 
 **Motivo.** Decisiones 6 y 7 de Carlos; reutiliza `grafo`, `estimacion`,
 `solape.rs` y `reasignar` en vez de un segundo cálculo.
+
+### Adenda TASK-286 (2026-12-29): `reasignar` exige persona (N20)
+
+**Hecho.** `tc2 reasignar` solo lo lanza una persona en su terminal
+(`TC2_TOKEN_PERSONA`). La regla va en la operación, `Reasignar::aplicar`
+(`ciclo/liberar.rs`), tras el estado, «ya la lleva» y el permiso de
+`Dejar::permiso`: si quien la lanza no es persona (`decidido_por !=
+"persona"`), `rechazada motivo=requiere-persona` con el diagnóstico nuevo
+`REASIGNAR_SIN_PERSONA`, también sobre la tarea propia y sobre una libre. Como
+la operación se aplica en seco antes de escribir, el rechazo sale con código 3
+sin tocar la rama de estado. `activa`, `fuera-de-lista` y `sinred` salen antes,
+como hasta ahora; a quien ya la lleva sigue sin cambios (no asigna ni escribe).
+Lo fijan el unitario `n20_el_agente_nunca_asigna` y, por el binario,
+`n20_el_agente_no_reasigna_la_propia_y_si_la_libera` de `tests/liberar.rs`
+(que comprueba también que el agente sí libera su propia tarea); la persona
+reasigna por terminal en `c3_reasignar_y_el_nuevo_sigue_en_la_rama`.
+`liberar` y `start` no cambian.
+
+- **Residuo declarado: `--confirmar so`.** El camino confirmado de
+  `reasignar` (persona sin terminal) no existe todavía; lo traen N2 y N11. Hasta
+  entonces la persona reasigna por terminal.
+- **Residuo declarado: A5 / RN-06.** Un agente con un TTY fabricado y el
+  token de la persona pasaría como persona; lo contiene C1, como en la
+  TASK-285.
+- Sin variable de escape ni migración: las reasignaciones ya hechas por el
+  agente quedan como están.
 
 ## Pieza 7 — Cuatro entradas de proyecto
 

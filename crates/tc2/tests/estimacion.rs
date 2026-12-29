@@ -15,7 +15,7 @@ use std::path::Path;
 use comun::{
     Fixture,
     ops::sin_catalogo,
-    remoto::Preparar,
+    remoto::{Preparar, como_persona, cuenta},
     tareas::{self, bloque_estimacion, leer2},
     texto, valor,
 };
@@ -423,11 +423,7 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
     // El ciclo no toca la estimacion (la rama, publicada: si no, `reasignar`
     // no deja la tarea).
     f.git_ssh(&a, &["push", "-q", "origin", "feature/task-006-abierta"]);
-    for args in [
-        vec!["pausa", "TASK-006"],
-        vec!["reanudar", "TASK-006"],
-        vec!["reasignar", "TASK-006", "beto"],
-    ] {
+    for args in [vec!["pausa", "TASK-006"], vec!["reanudar", "TASK-006"]] {
         let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &args);
         assert_eq!(c, Some(0), "{args:?}: {out} {err}");
         assert_eq!(valor(&out, "estimacion"), None, "{out}");
@@ -437,6 +433,17 @@ fn c5_start_recalcula_y_el_ciclo_no_la_toca() {
             "{args:?}"
         );
     }
+    // `reasignar` solo lo lanza una persona en su terminal (TASK-286).
+    let out = como_persona(&a, f.entorno_ssh(), cuenta(1001, "ana"), |e| {
+        tc2::ciclo::dejar_en(e, "TASK-006", Some("beto"))
+    });
+    assert!(out.starts_with("reasignar ok id=TASK-006 "), "{out}");
+    assert_eq!(valor(&out, "estimacion"), None, "{out}");
+    assert_eq!(
+        bloque_estimacion(&f.publicado(&bare, "TASK-006/tarea.md")),
+        nuevo,
+        "reasignar"
+    );
     let b = f.clon_de(&bare, "b", 1002, "beto");
     let (c, out, err) = comun::correr(&b, f.entorno_ssh(), &["liberar", "TASK-006"]);
     assert_eq!(c, Some(0), "{out} {err}");

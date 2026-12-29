@@ -713,6 +713,14 @@ fn de_una_tarea(
     de_varias(nombre, (json, idioma), |e| vec![orden(e)])
 }
 
+/// Si la orden `nombre` borra el progreso de su tarea en vez de refrescarlo:
+/// `descartar`, `liberar` y `reasignar` (la tarea deja de ser de quien la
+/// llevaba). Aparte para probarlo sin el binario (TASK-286: `reasignar` del
+/// agente ya no llega a escribir).
+fn quita_el_progreso(nombre: &str) -> bool {
+    [ciclo::DESCARTAR, ciclo::LIBERAR, ciclo::REASIGNAR].contains(&nombre)
+}
+
 /// [`de_una_tarea`] de una orden que da una linea por tarea (el lote de
 /// `approve --confirmar so`, TASK-246): cada informe con su progreso, en
 /// orden, y el codigo de salida del ultimo (el cierre del lote).
@@ -737,7 +745,7 @@ fn de_varias(
         let s = con_progreso(i, |id| {
             if hecho {
                 Ok(progreso::Refresco::Escrito)
-            } else if [ciclo::DESCARTAR, ciclo::LIBERAR, ciclo::REASIGNAR].contains(&nombre) {
+            } else if quita_el_progreso(nombre) {
                 progreso::quitar(&g, &dir, id)
             } else {
                 progreso::refrescar(&g, &dir, id, ahora)
@@ -1198,6 +1206,18 @@ fn orden_new(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// TASK-286 (D4): `descartar`, `liberar` y `reasignar` borran el progreso
+    /// de la tarea; el resto de ordenes de una tarea lo refrescan.
+    #[test]
+    fn quita_el_progreso_solo_al_soltar_la_tarea() {
+        for nombre in [ciclo::DESCARTAR, ciclo::LIBERAR, ciclo::REASIGNAR] {
+            assert!(quita_el_progreso(nombre), "{nombre}");
+        }
+        for nombre in [toma::NOMBRE, ciclo::REPLANIFICAR, "review", "pausa", "x"] {
+            assert!(!quita_el_progreso(nombre), "{nombre}");
+        }
+    }
 
     /// MEN-1 de la ronda 1 de TASK-086: la base de la rama actual es la
     /// `base:` de la tarea con esa `rama:`; sin tarea, `None` (el prefijo);

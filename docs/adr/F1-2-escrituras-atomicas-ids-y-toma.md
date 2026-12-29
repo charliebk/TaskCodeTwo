@@ -653,4 +653,4 @@ Evidencia: `crates/tc2/tests/liberar.rs` (C1..C8, C11, C12 y
 
 ## Adenda (TASK-263, 2026-12-26) — el agente nunca asigna
 
-El [ADR F11-2](F11-2-panel-puesto-de-trabajo.md) (pieza 6) cambia la D3a de la adenda anterior para `reasignar`: deja de valer «el dueño siempre (también su agente)» y `reasignar` exige persona siempre, por terminal o `--confirmar so`, también sobre la tarea propia (tarea N20). `liberar` de la tarea propia por su agente sigue como estaba. Hasta que N20 esté integrada, el código sigue la D3a original. La decisión vive en F11-2.
+El [ADR F11-2](F11-2-panel-puesto-de-trabajo.md) (pieza 6) cambia la D3a de la adenda anterior para `reasignar`: deja de valer «el dueño siempre (también su agente)» y `reasignar` exige persona siempre, por terminal o `--confirmar so`, también sobre la tarea propia (tarea N20). `liberar` de la tarea propia por su agente sigue como estaba. La TASK-286 (N20) lo lleva al código: ver la «Adenda TASK-286» de la pieza 6 de F11-2 (el agente que reasigna sale `rechazada motivo=requiere-persona`, también sobre la propia y sobre una libre). La decisión vive en F11-2.

@@ -10,6 +10,9 @@
 //!   motivo=activa`) y lanzada por una persona en un terminal (el agente no
 //!   quita a nadie una tarea: `requiere-persona`). Un `asignado_a` heredado
 //!   de la 0.16 no espera los dias, pero tambien lo decide una persona.
+//!   [`Reasignar`] ademas solo lo lanza una persona (TASK-286, N20 y
+//!   decision 6 del ADR F11-2: el agente nunca asigna): el agente se rechaza
+//!   con `requiere-persona` tambien sobre su propia tarea y sobre una libre.
 //! - Actividad (D2a): la mas reciente de la ultima fila de `## Transiciones`
 //!   (la pausa no exime) y del ultimo commit de `origin/<rama>`, que llega
 //!   de fuera ya traido (la rama no esta en la rama de estado). Sin ninguna
@@ -24,7 +27,8 @@
 //!   igual. `en-revision` se rechaza (tiene PR: se reasigna). Una ya libre,
 //!   `sin-cambios`.
 //! - [`Reasignar`]: solo `asignado_a`, a la persona de la lista que llega
-//!   ya validada; conserva el estado. Ya suya, `sin-cambios`.
+//!   ya validada; conserva el estado. Ya suya, `sin-cambios` (tambien si la
+//!   lanza el agente: no asigna ni escribe).
 
 use std::cell::RefCell;
 
@@ -398,6 +402,16 @@ impl Operacion for Reasignar {
             return Ok(Vec::new());
         }
         self.d.permiso(&t, &cuerpo, REASIGNAR)?;
+        // TASK-286 (N20, decision 6 del ADR F11-2): el agente nunca asigna,
+        // tampoco su propia tarea ni una libre. Va tras `permiso` para que
+        // `activa` y el `requiere-persona` sobre ajena salgan como antes.
+        if self.d.base.decidido_por != "persona" {
+            return Err(Fallo::de_tarea(
+                "requiere-persona",
+                Mensaje::nuevo(&txt::REASIGNAR_SIN_PERSONA),
+                &self.d.base.id,
+            ));
+        }
         self.d.anotar_anterior(&t);
         t.asignado_a = Some(self.a.clone());
         Ok(self.d.base.escribir(t, cuerpo, REASIGNAR))
@@ -408,7 +422,9 @@ impl Operacion for Reasignar {
 /// catalogo): `liberar|TASK-NNN|<id>|<login>|<actividad o ->|<dias>|<ahora>`
 /// o `reasignar|TASK-NNN|<id>|<login>|<id destino>|<login destino>|<actividad
 /// o ->|<dias>|<ahora>`. Exigen red y no quedan pendientes; si se
-/// re-ejecutaran, sin persona delante: `decidido_por: agente`.
+/// re-ejecutaran, sin persona delante: `decidido_por: agente`, con lo que un
+/// `reasignar` reconstruido se rechazaria `requiere-persona` (TASK-286). No
+/// pasa: [`Operacion::exige_red`] es `true` y nunca se re-ejecutan.
 pub fn desde_anotacion(a: &str) -> Option<Box<dyn Operacion>> {
     let AnotacionConDueno {
         orden: nombre,
@@ -462,6 +478,11 @@ mod tests {
     /// Beto en un terminal.
     fn beto() -> Quien {
         Quien::Persona(cuenta(9, "beto"))
+    }
+
+    /// Ana en un terminal (reasignar solo lo lanza una persona, TASK-286).
+    fn ana_persona() -> Quien {
+        Quien::Persona(cuenta(7, "ana"))
     }
 
     fn persona(id: u64, login: &str) -> Asignado {
@@ -559,26 +580,71 @@ mod tests {
         assert_eq!(de_vuelta, Some((REPLANIFICAR.to_owned(), a)));
     }
 
-    /// C3 (unitario): reasignar cambia solo `asignado_a` (al objeto de la
-    /// lista) y anade la fila; el estado se conserva. Ya suya, nada.
+    /// C3 (unitario): reasignar (una persona en su terminal, TASK-286)
+    /// cambia solo `asignado_a` (al objeto de la lista) y anade la fila; el
+    /// estado se conserva. Ya suya, nada.
     #[test]
     fn reasignar_escribe_solo_el_asignado() {
         let yo = ana().asignado();
         for e in ABIERTOS {
             let antes = md("TASK-001", e, Some(yo.clone()), 0);
             let s = estado(&[("TASK-001", antes.clone())]);
-            let op = Reasignar::nueva("TASK-001", &ana(), persona(9, "beto"), AHORA, None, 7);
+            let op = Reasignar::nueva(
+                "TASK-001",
+                &ana_persona(),
+                persona(9, "beto"),
+                AHORA,
+                None,
+                7,
+            );
             let esperado = antes
                 .replace(
                     "asignado_a: {id: 7, login: \"ana\"}",
                     "asignado_a: {id: 9, login: \"beto\"}",
                 )
                 .replace("actualizado: \"2026-11-01\"", "actualizado: \"2026-11-17\"")
-                + &fila("reasignar", "agente");
+                + &fila("reasignar", "persona");
             assert_eq!(texto(&op.aplicar(&s)), esperado, "{e}");
             assert_eq!(op.dejar().anterior().as_deref(), Some("ana"));
             // A quien ya la lleva: sin cambios.
-            let op = Reasignar::nueva("TASK-001", &ana(), persona(7, "ana"), AHORA, None, 7);
+            let op = Reasignar::nueva(
+                "TASK-001",
+                &ana_persona(),
+                persona(7, "ana"),
+                AHORA,
+                None,
+                7,
+            );
+            assert_eq!(op.aplicar(&s), Ok(Vec::new()), "{e}");
+        }
+    }
+
+    /// TASK-286, criterio 1 (unitario, N20): el agente nunca asigna. En cada
+    /// estado abierto, sobre su propia tarea y sobre una libre, `reasignar`
+    /// lanzado por el agente se rechaza `requiere-persona` sin cambiar el
+    /// dueno ni anotar el anterior; a quien ya la lleva, sin cambios.
+    #[test]
+    fn n20_el_agente_nunca_asigna() {
+        for e in ABIERTOS {
+            for dueno in [Some(ana().asignado()), None] {
+                let s = estado(&[("TASK-001", md("TASK-001", e, dueno.clone(), 0))]);
+                let op = Reasignar::nueva("TASK-001", &ana(), persona(9, "beto"), AHORA, None, 7);
+                let r = op.aplicar(&s);
+                assert_eq!(motivo(&r), Some("requiere-persona"), "{e} {dueno:?}");
+                assert_eq!(op.dejar().anterior(), None, "{e} {dueno:?}");
+                // La misma, lanzada por una persona, si se escribe.
+                let op = Reasignar::nueva(
+                    "TASK-001",
+                    &ana_persona(),
+                    persona(9, "beto"),
+                    AHORA,
+                    None,
+                    7,
+                );
+                assert!(op.aplicar(&s).is_ok_and(|c| c.len() == 1), "{e} {dueno:?}");
+            }
+            let s = estado(&[("TASK-001", md("TASK-001", e, Some(persona(9, "beto")), 0))]);
+            let op = Reasignar::nueva("TASK-001", &ana(), persona(9, "beto"), AHORA, None, 7);
             assert_eq!(op.aplicar(&s), Ok(Vec::new()), "{e}");
         }
     }
@@ -671,8 +737,9 @@ mod tests {
     }
 
     /// C6 (unitario): el agente no quita a nadie una tarea aunque haya
-    /// pasado N (`requiere-persona`); sobre la propia procede; una sin dueno,
-    /// cualquiera.
+    /// pasado N (`requiere-persona`); sobre la propia procede `liberar`; una
+    /// sin dueno, cualquiera. `reasignar` del agente nunca procede (TASK-286:
+    /// `n20_el_agente_nunca_asigna`).
     #[test]
     fn el_agente_no_quita_tareas() {
         let vieja = |a: Option<Asignado>| md("TASK-001", "en-curso", a, 30 * DIA);
@@ -721,9 +788,16 @@ mod tests {
             let r = Reasignar::nueva(id, &ana(), persona(9, "beto"), AHORA, None, 7).aplicar(&s);
             assert_eq!(motivo(&r), Some(esperado), "{id}");
         }
-        // En revision si se reasigna (D6a).
-        let r =
-            Reasignar::nueva("TASK-003", &ana(), persona(9, "beto"), AHORA, None, 7).aplicar(&s);
+        // En revision si se reasigna (D6a), por una persona (TASK-286).
+        let r = Reasignar::nueva(
+            "TASK-003",
+            &ana_persona(),
+            persona(9, "beto"),
+            AHORA,
+            None,
+            7,
+        )
+        .aplicar(&s);
         assert!(r.is_ok_and(|c| c.len() == 1));
     }
 

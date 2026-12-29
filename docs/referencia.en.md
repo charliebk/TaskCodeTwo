@@ -39,7 +39,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`pausa`](#pausa) | Pauses a task in progress and saves a note to resume it. |
 | [`plan`](#plan) | Opens the design phase of a task and saves its plan; first, tc2 identidad with TC2_TOKEN_PERSONA, in your terminal, outside the agent. |
 | [`reanudar`](#reanudar) | Resumes a paused task. |
-| [`reasignar`](#reasignar) | Hands a task over to another person. |
+| [`reasignar`](#reasignar) | Hands a task over to another person. Only a person runs it at their terminal; the agent is rejected with requiere-persona. |
 | [`release`](#release) | Publishes a version: opens and merges the develop to main PR with its notes. |
 | [`replanificar`](#replanificar) | Sends a task in progress back to its plan (unapproved) to redo it, keeping its branch and worktree. |
 | [`resultado`](#resultado) | Writes the ## Resultado of a task under review with the text of a file. |
@@ -319,7 +319,7 @@ tc2 reanudar [--json] TASK-NNN
 
 ## reasignar
 
-Hands a task over to another person.
+Hands a task over to another person. Only a person runs it at their terminal; the agent is rejected with requiere-persona.
 
 ```text
 tc2 reasignar [--json] TASK-NNN <login>

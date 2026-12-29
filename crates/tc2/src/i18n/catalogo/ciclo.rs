@@ -48,8 +48,8 @@ crate::i18n::textos! {
         en: "usage: reasignar [--json] TASK-NNN <login>",
     }
     QUE_REASIGNAR {
-        es: "Pasa una tarea a otra persona.",
-        en: "Hands a task over to another person.",
+        es: "Pasa una tarea a otra persona. Solo la lanza una persona en su terminal; el agente se rechaza con requiere-persona.",
+        en: "Hands a task over to another person. Only a person runs it at their terminal; the agent is rejected with requiere-persona.",
     }
     ACTIVA {
         es: "la tarea {id} la lleva {login} y tuvo actividad hace {dias} dias (filas de Transiciones o commits de su rama publicada): solo su dueno puede lanzar tc2 {orden} sobre ella antes de {umbral} dias sin actividad (clave dias_sin_actividad)",
@@ -58,6 +58,10 @@ crate::i18n::textos! {
     REQUIERE_PERSONA {
         es: "la tarea {id} la lleva {quien}: quitarsela a otra persona lo decide una persona en un terminal (tc2 {orden} con TC2_TOKEN_PERSONA), no el agente",
         en: "task {id} is taken by {quien}: taking it from someone else is decided by a person at a terminal (tc2 {orden} with TC2_TOKEN_PERSONA), not by the agent",
+    }
+    REASIGNAR_SIN_PERSONA {
+        es: "reasignar {id} lo decide una persona en su terminal (tc2 reasignar con TC2_TOKEN_PERSONA), no el agente: el agente nunca asigna, tampoco su propia tarea (decision 6 del ADR F11-2); para soltar la tuya, tc2 liberar {id}",
+        en: "reassigning {id} is decided by a person at their terminal (tc2 reasignar with TC2_TOKEN_PERSONA), not by the agent: the agent never assigns, not even its own task (decision 6 of ADR F11-2); to drop yours, tc2 liberar {id}",
     }
     FUERA_DE_LISTA {
         es: "{login} no es una persona de {ruta} en {base}: reasigna a un login de la lista (un bot o un login mal escrito no valen)",
