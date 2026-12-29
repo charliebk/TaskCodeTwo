@@ -48,6 +48,10 @@ Desafio con verbo y camino Hello para approve --pedir-cambios, reasignar, libera
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 5df7473c: helper buscado (Desafio, tomar_confirmacion, quien_confirmado, version_de_la_rama, git::traer, exigir_version; tres copias del esquema unidas en previo_confirmado), usos buscados (Desafio::nuevo, con_persona, aprobar_lote_confirmado, terminar_confirmado, version_vista retirado), criterios citados (N2 pieza 2.4 de F11-2, D2 de TASK-258), 5 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
