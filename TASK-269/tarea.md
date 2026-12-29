@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-269-poc-minima-de-la-consola-del-agente"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura"], reglas: ["M04", "S02", "S14"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], inventario: "4ae8a71a30bc", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "sonnet", skills: ["taskcodetwo:code-quality-reviewer"], regla: null, reglas: ["M04", "S09", "S12", "S14", "S16"], avisos: ["no-instalado:taskcodetwo:code-quality-reviewer"]}
 estimacion:
   calculada: "2026-12-29T01:40:50Z"
   nivel: "carril+complejidad+tamano"
@@ -59,3 +59,4 @@ Medir en Windows las seis condiciones de salida de la consola (ADR F11-2, pieza 
 | 2026-12-28T23:10:34Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T23:19:22Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-29T01:40:50Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-29T01:50:45Z | review | automatico | agente | 0.1.0-rc.1 |
