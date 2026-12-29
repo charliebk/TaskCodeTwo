@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-259 (en revisión)
-- **Listas para empezar:** TASK-133, TASK-257, TASK-262, TASK-134, TASK-276, TASK-281, TASK-282, TASK-283, TASK-271, TASK-287, TASK-288, TASK-289
+- **En marcha:** ninguna
+- **Listas para empezar:** TASK-133, TASK-257, TASK-262, TASK-134, TASK-265, TASK-276, TASK-281, TASK-282, TASK-283, TASK-271, TASK-287, TASK-288, TASK-289, TASK-290
 - **Hitos sin título:** H0
 
 ## En curso
@@ -52,9 +52,7 @@ Ninguna.
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-259 | Trailers Origen y Lote en los commits del lote de approve | @charliebk | H11 | TASK-246 |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -142,13 +140,12 @@ flowchart TD
 
 ## H11 — Panel web: dashboard y planificación
 
-13 de 21 terminadas.
+14 de 21 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 165 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-213, TASK-243, TASK-241 | lista para empezar | — |
 | 169 | TASK-257 | Windows Hello con la cara: presencia sin intencion en --confirmar so | — | lista para empezar | — |
-| 171 | TASK-259 | Trailers Origen y Lote en los commits del lote de approve | TASK-246 | en revisión | @charliebk |
 | 172 | TASK-260 | Rechazar lotes de mas de una tarea con Windows Hello facial | TASK-246, TASK-257 | espera a TASK-257 | — |
 | 174 | TASK-262 | Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19 | — | lista para empezar | — |
 | 186 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-122, TASK-213, TASK-241 | lista para empezar | — |
@@ -159,7 +156,6 @@ flowchart TD
 flowchart TD
   T133["TASK-133 · F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea"]:::lista
   T257["TASK-257 · Windows Hello con la cara: presencia sin intencion en --confirmar so"]:::lista
-  T259["TASK-259 · Trailers Origen y Lote en los commits del lote de approve"]:::marcha
   T260["TASK-260 · Rechazar lotes de mas de una tarea con Windows Hello facial"]:::espera
   T262["TASK-262 · Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19"]:::lista
   T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::lista
@@ -174,7 +170,6 @@ flowchart TD
   T213 --> T133
   T243 --> T133
   T241 --> T133
-  T246 --> T259
   T246 --> T260
   T257 --> T260
   T130 --> T134
@@ -186,7 +181,6 @@ flowchart TD
   T134 --> T136
   T135 --> T136
   classDef lista fill:#d4f7d4,stroke:#2e7d32
-  classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
 ```
@@ -197,7 +191,7 @@ flowchart TD
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 290 | TASK-265 | Confirmar so en todas las ordenes de persona | TASK-264, TASK-258, TASK-259 | espera a TASK-259 | — |
+| 290 | TASK-265 | Confirmar so en todas las ordenes de persona | TASK-264, TASK-258, TASK-259 | lista para empezar | — |
 | 292 | TASK-267 | Decisiones estructuradas del plan (decisiones.yml y respuestas.yml) | TASK-265, TASK-261 | espera a TASK-265 | — |
 | 293 | TASK-268 | Bandeja de decisiones en Accion | TASK-265, TASK-266, TASK-267 | espera a TASK-265, TASK-267 | — |
 | 295 | TASK-270 | Editor del plan en Accion | TASK-264, TASK-268 | espera a TASK-268 | — |
@@ -217,11 +211,11 @@ flowchart TD
 | 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | lista para empezar | — |
 | 320 | TASK-288 | PoC N6b: contencion de permisos de la consola del agente | TASK-269 | lista para empezar | — |
 | 321 | TASK-289 | finish confirmado: test del confirmador real por el binario y rechazos en la referencia | TASK-258 | lista para empezar | — |
-| 322 | TASK-290 | Trailers del lote: claves reservadas en el sello y tests del agrupado | TASK-259 | espera a TASK-259 | — |
+| 322 | TASK-290 | Trailers del lote: claves reservadas en el sello y tests del agrupado | TASK-259 | lista para empezar | — |
 
 ```mermaid
 flowchart TD
-  T265["TASK-265 · Confirmar so en todas las ordenes de persona"]:::espera
+  T265["TASK-265 · Confirmar so en todas las ordenes de persona"]:::lista
   T267["TASK-267 · Decisiones estructuradas del plan (decisiones.yml y respuestas.yml)"]:::espera
   T268["TASK-268 · Bandeja de decisiones en Accion"]:::espera
   T270["TASK-270 · Editor del plan en Accion"]:::espera
@@ -241,11 +235,11 @@ flowchart TD
   T287["TASK-287 · tc2 criterios con tarea.md en CRLF y test de la seccion en singular"]:::lista
   T288["TASK-288 · PoC N6b: contencion de permisos de la consola del agente"]:::lista
   T289["TASK-289 · finish confirmado: test del confirmador real por el binario y rechazos en la referencia"]:::lista
-  T290["TASK-290 · Trailers del lote: claves reservadas en el sello y tests del agrupado"]:::espera
+  T290["TASK-290 · Trailers del lote: claves reservadas en el sello y tests del agrupado"]:::lista
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T258["TASK-258"]:::terminada
-  T259["TASK-259"]:::borde
+  T259["TASK-259"]:::terminada
   T261["TASK-261"]:::terminada
   T264["TASK-264"]:::terminada
   T266["TASK-266"]:::terminada
@@ -300,7 +294,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 287.
+Total: 288.
 
 <details>
 <summary>Ver la lista</summary>
@@ -583,6 +577,7 @@ Total: 287.
 - TASK-255 — carril con workflow_run sin pull_request_target y E2E sin la politica 33943 (parte b de TASK-205) (H0)
 - TASK-256 — Fricciones del ciclo halladas en las TASK-236 a 238 (H0)
 - TASK-258 — finish por POST del panel con una tarea y la punta de la rama exigida (H11)
+- TASK-259 — Trailers Origen y Lote en los commits del lote de approve (H11)
 - TASK-261 — Orden de tc2 para reescribir criterios de una tarea con permiso de la persona (H11)
 - TASK-263 — ADR: el panel como puesto de trabajo unico de la persona (H11)
 - TASK-264 — Panel: tres familias de pestanas Informacion, Trabajo y Accion (H0)

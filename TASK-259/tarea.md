@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel", "seguridad"]
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-259-trailers-origen-y-lote-en-los-commits"
@@ -67,6 +67,15 @@ Seguimiento de la TASK-246: los commits de un lote de approve llevan trailers Or
 
 - 4D — 6d919f28: helper buscado (Sello::Firmado, construir_commit_sellado, Desafio::nonce, sacar_vistas->sacar_valor, trailer_de movido, aprobacion_vigente, patron ya_no_tuyas y hallazgo worktree), usos buscados (constructores de Sello, lectores de mensajes de la rama de estado, aprobar_lote_confirmado), criterios citados (seguimiento adenda TASK-246 de F11-1), 17 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 60 | 83 | 23 | 0.27 | 0.73 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 13 | 14 | 1 | 0.07 | 0.93 |
+| total | 84 | 96 | 12 | 0.13 | 0.87 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -75,3 +84,4 @@ Seguimiento de la TASK-246: los commits de un lote de approve llevan trailers Or
 | 2026-12-29T18:08:15Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-29T18:08:52Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T19:35:14Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-29T19:49:12Z | finish | automatico | persona | 0.1.0-rc.1 |
