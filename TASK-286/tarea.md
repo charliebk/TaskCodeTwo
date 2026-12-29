@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "fix"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-286-reasignar-solo-por-persona-el-agente"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura"], reglas: ["M02", "S02", "S14"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M02"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "sonnet", skills: ["taskcodetwo:code-quality-reviewer"], regla: null, reglas: ["M02", "S09", "S12", "S14", "S16"], avisos: ["no-instalado:taskcodetwo:code-quality-reviewer"]}
 estimacion:
   calculada: "2026-12-29T14:30:02Z"
   nivel: "carril"
@@ -59,3 +59,4 @@ Quitar al agente del dueno el camino de tc2 reasignar (D3a de la TASK-081, ciclo
 | 2026-12-29T13:26:52Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T13:32:35Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-29T14:30:02Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-29T15:37:58Z | review | automatico | agente | 0.1.0-rc.1 |
