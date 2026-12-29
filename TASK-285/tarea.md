@@ -46,7 +46,19 @@ Cerrar el seguimiento de la adenda TASK-245 de F11-1: tc2 finish exige la identi
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+**Implementado** (commit 7f1b85c9, PR 50):
+- `finish` exige la persona por cualquier camino: `identidad::exigir_persona` es la primera sentencia de `terminar::paso`, antes de `git::traer`, la configuracion y la lectura del estado. El agente se rechaza con codigo 3, `motivo=identidad rol=persona`, sin escribir nada.
+- `FINISH_SIN_PERSONA` y `QUE_FINISH` reescritos en es/en con RR-04; referencia regenerada.
+- Tests: helpers `ana_persona` y `lanzar_finish` (sin tocar `ana()` ni `lanzar`); `equipo.rs` cierra como persona; tres tests nuevos n19 (terminal del agente sin escribir, E2E sin TTY con codigo 3, la persona cierra igual).
+- ADR: adenda TASK-285 en F11-2 y remision en F11-1 (adenda TASK-245, punto 5).
+
+**Verificacion**: `tc2 verificar --perfil rapida` en verde (2943 s); 4 mutantes del implementador y 2 del revisor, todos en rojo.
+
+**Revision** (ronda 1, code-quality-reviewer, independiente): VERDE, 0 hallazgos. Observaciones fuera del diff, no corregidas: la linea 84 de F11-2 (hechos de partida historicos) sigue diciendo que el finish de terminal no exige persona, lo corrige la adenda; `QUE_FINISH` repite la idea del rechazo del agente (redundante, no incorrecto).
+
+**Fuera de alcance (declarado)**: `lote fin` sigue cerrando sin exigir persona (D4), porque depende del merge del PR por la persona en GitHub.
+
+**Riesgo 1** (que el vigilante no pueda cerrar): el cierre de esta misma tarea por el vigilante es la prueba real.
 
 ## Autorrevision
 
