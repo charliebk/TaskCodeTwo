@@ -22,6 +22,7 @@ use super::aplicar;
 use super::{NOMBRE, Plan, PlanCadena, arbol_sucio};
 use crate::contrato::{Informe, Resultado};
 use crate::git::estado as ge;
+use crate::git::estado::trailer_de;
 use crate::git::{self, Cambio, Git, RamaPropia, Subcomando};
 use crate::huella::RAMA_CADENA;
 use crate::i18n::Mensaje;
@@ -46,14 +47,6 @@ fn mensaje(c: &PlanCadena, base: &str, previa: &str, hash: &str) -> String {
         c.hasta,
         distribucion::sha256::hex(c.config.as_bytes())
     )
-}
-
-/// El valor del trailer `clave` de `mensaje`, si esta.
-fn trailer_de<'a>(mensaje: &'a str, clave: &str) -> Option<&'a str> {
-    mensaje
-        .lines()
-        .find_map(|l| l.strip_prefix(clave)?.strip_prefix(':'))
-        .map(str::trim)
 }
 
 fn rechazada(motivo: &str, texto: Mensaje) -> Informe {

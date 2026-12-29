@@ -87,6 +87,10 @@ crate::i18n::textos! {
         es: "un lote de approve --confirmar so necesita --vistas TASK-NNN=<version>,... con la version vista de cada tarea, ni mas ni menos",
         en: "an approve --confirmar so batch needs --vistas TASK-NNN=<version>,... with the seen version of every task, no more and no less",
     }
+    LOTE_ORIGEN {
+        es: "--origen solo admite panel (sin ella, cli), una vez y con --confirmar so",
+        en: "--origen only accepts panel (without it, cli), once and with --confirmar so",
+    }
     LOTE_NO_PENDIENTE {
         es: "{id} ya no espera approve (ya aprobada o en otro estado): no se ha pedido ningun gesto ni se ha escrito nada; recarga la bandeja",
         en: "{id} no longer waits for approve (already approved or in another state): no gesture was requested and nothing was written; reload the inbox",

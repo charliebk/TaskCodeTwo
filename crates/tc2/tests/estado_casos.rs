@@ -451,6 +451,7 @@ impl Operacion for Firmada {
     fn sello(&self) -> estado::Sello {
         estado::Sello::Firmado {
             trailers: vec![("Plan-Blob", self.ruta.clone())],
+            fijos: vec![],
         }
     }
 }

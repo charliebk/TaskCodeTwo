@@ -93,6 +93,10 @@ crate::i18n::textos! {
         es: "aviso: {id} ya no es tuya: esta libre para quien la empiece; tu worktree sigue en {ruta} y la rama no se ha tocado",
         en: "warning: {id} is no longer yours: it is free for whoever starts it; your worktree is still at {ruta} and the branch was not touched",
     }
+    AVISO_LOTES_RECIENTES {
+        es: "aviso: aprobacion por lote {lote} ({origen}, {hechas} de {n}) el {cuando} por {quien}: {ids}; si no la lanzaste tu, guarda un plan nuevo de cada tarea (tc2 plan guardar) para anularla",
+        en: "warning: batch approval {lote} ({origen}, {hechas} of {n}) on {cuando} by {quien}: {ids}; if you did not launch it, save a new plan for each task (tc2 plan guardar) to void it",
+    }
     AVISO_PR_SIN_REVISION {
         es: "aviso: con PR abierto listo y sin pasar a revision: {ids}",
         en: "warning: with an open ready pull request but not in review: {ids}",

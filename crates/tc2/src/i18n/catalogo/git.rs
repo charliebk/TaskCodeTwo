@@ -66,6 +66,10 @@ crate::i18n::textos! {
         es: "git no pudo firmar el commit ({error}): configura gpg.format y user.signingkey con tu clave de firma y vuelve a lanzarlo desde tu terminal",
         en: "git could not sign the commit ({error}): set gpg.format and user.signingkey to your signing key and run it again from your terminal",
     }
+    TRAILER_INVALIDO {
+        es: "trailer invalido para el commit firmado: {clave}; no se firma nada",
+        en: "invalid trailer for the signed commit: {clave}; nothing is signed",
+    }
 
     // Donde se lanza.
     LANZALO_EN_EL_WORKTREE {

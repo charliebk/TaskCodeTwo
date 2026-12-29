@@ -106,6 +106,33 @@ pub(super) fn worktree(g: &Git, dir: &Path) -> Hallazgo {
     }
 }
 
+/// Los lotes de `approve` de las ultimas 72 h en la rama de estado que lee
+/// `board`, sin `fetch` (TASK-259, D7): `ok` sin ninguno, `aviso
+/// motivo=aprobaciones-por-lote lotes=<id12>:<hechas>/<n>,...` con alguno,
+/// `no-comprobado` si no se puede leer. Un fallo aqui no tumba `doctor`.
+pub(super) fn lotes(g: &Git, dir: &Path) -> Hallazgo {
+    let h = |e: Estado| Hallazgo::nuevo("estado", "lotes", e);
+    let Some((principal, r)) = referencia(g, dir).filter(|(p, r)| existe_ref(g, p, r)) else {
+        return h(Estado::NoComprobado).motivo("sin-rama-de-estado");
+    };
+    match crate::git::estado::lotes_recientes(g, &principal, &r) {
+        Ok(v) if v.is_empty() => h(Estado::Ok),
+        Ok(v) => {
+            let claves: Vec<String> = v
+                .iter()
+                .map(crate::git::estado::LoteReciente::clave)
+                .collect();
+            h(Estado::Aviso)
+                .motivo("aprobaciones-por-lote")
+                .con("lotes", claves.join(","))
+        }
+        Err(i) => h(Estado::NoComprobado).motivo(match i.valor("motivo") {
+            Some(m) => m.to_owned(),
+            None => i.resultado.texto().to_owned(),
+        }),
+    }
+}
+
 /// Un hallazgo por accion del plan de `init` (sin los rulesets).
 pub(super) fn instalacion(g: &Git, dir: &Path) -> Vec<Hallazgo> {
     let sin_token = || -> Box<dyn Credenciales> { Box::new(CredencialesFijas::nuevas()) };

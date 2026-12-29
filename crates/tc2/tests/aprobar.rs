@@ -866,6 +866,22 @@ fn confirmar_so_por_el_binario_va_al_camino_confirmado() {
             vec!["finish", "TASK-001", "TASK-002", "--confirmar", "so"],
             "finish uso motivo=argumentos-de-mas",
         ),
+        // TASK-259: `--origen` solo con `--confirmar so` y solo `panel`.
+        (
+            vec![
+                "approve",
+                "TASK-001",
+                "--confirmar",
+                "so",
+                "--origen",
+                "otro",
+            ],
+            "approve uso motivo=origen-invalido",
+        ),
+        (
+            vec!["approve", "TASK-001", "--origen", "panel"],
+            "approve uso motivo=argumentos-de-mas",
+        ),
     ] {
         let (c, out, _) = tc2_con(&a, f.entorno_ssh(), &args);
         assert_eq!((c, out.as_str()), (Some(2), linea), "{args:?}");
@@ -926,7 +942,7 @@ fn lote_confirmado(
         .map(|(id, v)| ((*id).to_owned(), Some((*v).to_owned())))
         .collect();
     comun::remoto::con_quien_de(a, e, &agente, tc2::fecha::ahora(), |e| {
-        tc2::plan::aprobar_lote_confirmado(e, &t, c)
+        tc2::plan::aprobar_lote_confirmado(e, &t, tc2::plan::aprobar::OrigenLote::Cli, c)
     })
     .iter()
     .map(tc2::contrato::Informe::linea)
@@ -943,6 +959,116 @@ fn commits_desde(f: &Fixture, bare: &Path, antes: &str) -> Vec<String> {
     .lines()
     .map(str::to_owned)
     .collect()
+}
+
+/// El valor del trailer `clave` del commit `sha` de `bare`, como lo lee git.
+fn trailer(f: &Fixture, bare: &Path, sha: &str, clave: &str) -> String {
+    f.crudo(
+        bare,
+        &[
+            "log",
+            "-1",
+            &format!("--format=%(trailers:key={clave},valueonly)"),
+            sha,
+        ],
+    )
+    .trim()
+    .to_owned()
+}
+
+/// TASK-259: `board --sin-plataforma` en `a` (su linea de contrato y sus
+/// avisos en espanol) y los hallazgos `estado lotes` de `doctor`.
+fn board_y_doctor(f: &Fixture, a: &Path) -> (String, Vec<String>, Vec<String>) {
+    use tc2::tablero::{Conectada, Consulta};
+    let g = f.git();
+    let sin = |_: &tc2::plataforma::Personas| -> Result<Conectada, Consulta> {
+        Err(Consulta::NoConfigurada)
+    };
+    let e = tc2::tablero::Entorno {
+        dir: a,
+        git: &g,
+        conectar: &sin,
+    };
+    let idioma = tc2::i18n::Idioma::Es;
+    let (_, i, avisos) = tc2::tablero::board_en(&e, tc2::tablero::Modo::SinPlataforma, idioma)
+        .unwrap_or_else(|i| panic!("{}", i.linea()));
+    let (hs, _) = tc2::doctor::comprobar(&tc2::doctor::Entorno {
+        dir: a,
+        git: &g,
+        conectar: &sin,
+        claude: None,
+    })
+    .unwrap_or_else(|i| panic!("{}", i.linea()));
+    let doctor = hs
+        .iter()
+        .filter(|h| h.area == "estado" && h.id == "lotes")
+        .map(tc2::doctor::Hallazgo::linea)
+        .collect();
+    (i.linea(), tc2::tablero::textos(&avisos, idioma), doctor)
+}
+
+/// T1b de TASK-259: `approve --confirmar so --origen panel` (lo que lanza el
+/// panel) deja un commit firmado con `Origen: panel` y `Lote: <id> 1/1`;
+/// `--origen` con otro valor, sin valor, repetida o con `=` pegado, `uso
+/// motivo=origen-invalido` sin pedir el gesto ni escribir.
+#[test]
+fn origen_panel_llega_al_commit_y_otro_es_uso() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("approve-259-origen");
+    let (bare, a) = planificada(&f);
+    let clave = f.clave_ssh();
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let lanzar = |args: &[&str]| -> Vec<String> {
+        let args: Vec<String> = args.iter().map(|x| (*x).to_owned()).collect();
+        comun::remoto::con_quien_de(
+            &a,
+            con_firma(f.entorno_ssh(), &clave),
+            &agente,
+            tc2::fecha::ahora(),
+            |e| tc2::plan::orden_approve_confirmado(&args, e, &c),
+        )
+        .iter()
+        .map(tc2::contrato::Informe::linea)
+        .collect()
+    };
+    let antes = f.huella(&bare, &a);
+    for malo in [
+        &["TASK-001", "--origen", "cli"][..],
+        &["TASK-001", "--origen", "otro"],
+        &["TASK-001", "--origen"],
+        &["TASK-001", "--origen", "panel", "--origen", "panel"],
+        &["TASK-001", "--origen=panel"],
+    ] {
+        assert_eq!(
+            lanzar(malo),
+            ["approve uso motivo=origen-invalido"],
+            "{malo:?}"
+        );
+        assert_eq!(f.huella(&bare, &a), antes, "{malo:?}");
+    }
+    assert!(r.lineas().is_empty(), "{:?}", r.lineas());
+    let out = lanzar(&["TASK-001", "--origen", "panel"]);
+    assert_eq!(out.len(), 1, "{out:?}");
+    assert!(
+        out[0].starts_with("approve ok id=TASK-001 commit="),
+        "{out:?}"
+    );
+    let sha = f.punta(&bare);
+    verificar_firma(&f, &bare, &clave, &sha);
+    assert_eq!(trailer(&f, &bare, &sha, "Origen"), "panel");
+    let lote = trailer(&f, &bare, &sha, "Lote");
+    assert!(lote.ends_with(" 1/1") && lote.len() == 36, "{lote}");
 }
 
 /// P2.1 (criterio 2 de TASK-246): un lote de tres pide **un** desafio (una
@@ -991,6 +1117,12 @@ fn lote_de_tres_pide_un_desafio_y_deja_tres_commits() {
     assert_eq!(f.huella(&bare, &a), antes);
     drop(tomado);
 
+    // T2 y T3 de TASK-259: antes del lote, ni `board` ni `doctor` avisan.
+    let (linea, avisos, doctor) = board_y_doctor(&f, &a);
+    assert!(!linea.contains("lotes-recientes"), "{linea}");
+    assert!(!avisos.iter().any(|x| x.contains("lote")), "{avisos:?}");
+    assert_eq!(doctor, ["estado lotes ok"]);
+
     let base = f.punta(&bare);
     let out = lote_confirmado(&a, firma, &vistas, &c);
     assert_eq!(out.len(), 4, "{out:?}");
@@ -1011,20 +1143,48 @@ fn lote_de_tres_pide_un_desafio_y_deja_tres_commits() {
     );
     let commits = commits_desde(&f, &bare, &base);
     assert_eq!(commits.len(), 3, "{commits:?}");
-    for ((sha, blob), linea) in commits.iter().zip(&blobs).zip(&out) {
+    let mut lotes = Vec::new();
+    for (k, ((sha, blob), linea)) in commits.iter().zip(&blobs).zip(&out).enumerate() {
         assert_eq!(valor(linea, "commit"), sha.get(..12), "{linea}");
         verificar_firma(&f, &bare, &clave, sha);
-        let trailer = f.crudo(
-            &bare,
-            &[
-                "log",
-                "-1",
-                "--format=%(trailers:key=Plan-Blob,valueonly)",
-                sha,
-            ],
+        assert_eq!(trailer(&f, &bare, sha, "Plan-Blob"), *blob);
+        // T1 de TASK-259: `Origen` y `Lote` dentro de lo firmado, con el
+        // mismo id y `k/3` en orden.
+        assert_eq!(trailer(&f, &bare, sha, "Origen"), "cli");
+        let lote = trailer(&f, &bare, sha, "Lote");
+        let (id, kn) = lote.split_once(' ').unwrap_or_else(|| panic!("{lote}"));
+        assert_eq!(kn, format!("{}/3", k + 1), "{lote}");
+        assert!(
+            id.len() == 32 && id.bytes().all(|b| b.is_ascii_hexdigit()),
+            "{lote}"
         );
-        assert_eq!(trailer.trim(), blob);
+        lotes.push(id.to_owned());
     }
+    lotes.dedup();
+    assert_eq!(lotes.len(), 1, "{lotes:?}");
+    // T2 y T3 de TASK-259: tras el lote, `board` da la clave y un aviso con
+    // las tres tareas; `doctor`, el hallazgo con el mismo lote.
+    let id12 = &lotes[0][..12];
+    let (linea, avisos, doctor) = board_y_doctor(&f, &a);
+    assert!(
+        linea.contains(&format!(" lotes-recientes={id12}:3/3")),
+        "{linea}"
+    );
+    let del_lote: Vec<&String> = avisos.iter().filter(|x| x.contains(id12)).collect();
+    assert_eq!(del_lote.len(), 1, "{avisos:?}");
+    assert!(
+        del_lote[0].starts_with(&format!(
+            "aviso: aprobacion por lote {id12} (cli, 3 de 3) el "
+        )) && del_lote[0].contains(" por ana: TASK-001, TASK-002, TASK-003; "),
+        "{}",
+        del_lote[0]
+    );
+    assert_eq!(
+        doctor,
+        [format!(
+            "estado lotes aviso motivo=aprobaciones-por-lote lotes={id12}:3/3"
+        )]
+    );
     // H4 de la ronda 1: un lote con tareas ya aprobadas se rechaza entero
     // antes del gesto (`no-pendiente`), sin otro desafio ni commit.
     let punta = f.punta(&bare);

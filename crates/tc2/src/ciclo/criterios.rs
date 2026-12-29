@@ -101,6 +101,7 @@ impl Operacion for CambiarCriterios {
     fn sello(&self) -> Sello {
         Sello::Firmado {
             trailers: Vec::new(),
+            fijos: Vec::new(),
         }
     }
 
@@ -236,7 +237,8 @@ mod tests {
         assert_eq!(
             op.sello(),
             Sello::Firmado {
-                trailers: Vec::new()
+                trailers: Vec::new(),
+                fijos: Vec::new()
             }
         );
         assert!(op.exige_red());

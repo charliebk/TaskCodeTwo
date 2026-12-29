@@ -3,7 +3,8 @@
 //! el trabajo asincrono estan en `servidor.rs` y `trabajo.rs`.
 //!
 //! [`ejecutar`] lanza **un** hijo por lote: `tc2 approve TASK-a TASK-b ...
-//! --confirmar so --vistas TASK-a=<v>,...` (o `tc2 finish TASK-NNN
+//! --confirmar so --vistas TASK-a=<v>,... --origen panel` (TASK-259: cada
+//! commit lleva `Origen: panel`) (o `tc2 finish TASK-NNN
 //! --confirmar so`, solo de una tarea; por el POST desde la TASK-258, que
 //! ya rechaza el lote, y el hijo exige la punta firmada): el propio ejecutable ([`std::env::current_exe`], nunca un `tc2` del
 //! `PATH`), sin entrada estandar y con un entorno sin tokens ni agentes de
@@ -198,6 +199,11 @@ pub fn ejecutar(verbo: Verbo, vistas: &[Vista], e: &Entorno<'_>) -> Result<Vec<S
             .map(|v| format!("{}={}", v.id, v.version))
             .collect();
         args.extend([crate::plan::VISTAS.to_owned(), pares.join(",")]);
+        // TASK-259: el commit de cada tarea dira `Origen: panel`.
+        args.extend([
+            crate::plan::ORIGEN.to_owned(),
+            crate::plan::aprobar::OrigenLote::Panel.texto().to_owned(),
+        ]);
     }
     let orden = Orden {
         programa: e.programa.clone(),
@@ -348,7 +354,11 @@ mod tests {
                     ["approve", "TASK-001", "--confirmar", "so", "--vistas"]
                         .map(str::to_owned)
                         .into_iter()
-                        .chain([format!("TASK-001={v}")])
+                        .chain([
+                            format!("TASK-001={v}"),
+                            "--origen".to_owned(),
+                            "panel".to_owned(),
+                        ])
                         .collect(),
                 ),
                 Verbo::Finish => (
@@ -458,6 +468,8 @@ mod tests {
                 "so".to_owned(),
                 "--vistas".to_owned(),
                 format!("TASK-001={v},TASK-002={v}"),
+                "--origen".to_owned(),
+                "panel".to_owned(),
             ]
         );
         assert_eq!(o[0].1, plazo(2));
