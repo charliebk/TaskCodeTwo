@@ -352,18 +352,10 @@ type Vistas = Vec<(String, String)>;
 /// `TASK-NNN=<version>` ([`crate::presencia::version_valida`]):
 /// `uso motivo=vistas-invalidas`.
 fn sacar_vistas(args: &[String]) -> Result<(Vec<String>, Option<Vistas>), Informe> {
-    let posiciones: Vec<usize> = args
-        .iter()
-        .enumerate()
-        .filter(|(_, a)| *a == VISTAS || a.starts_with(&format!("{VISTAS}=")))
-        .map(|(i, _)| i)
-        .collect();
-    let p = match posiciones.as_slice() {
-        [] => return Ok((args.to_vec(), None)),
-        [p] if args[*p] == VISTAS => *p,
-        _ => return Err(vistas_invalidas()),
+    let (resto, valor) = sacar_valor(args, VISTAS).ok_or_else(vistas_invalidas)?;
+    let Some(valor) = valor else {
+        return Ok((resto, None));
     };
-    let valor = args.get(p + 1).ok_or_else(vistas_invalidas)?;
     let mut vistas = Vec::new();
     for par in valor.split(',') {
         match par.split_once('=') {
@@ -373,13 +365,55 @@ fn sacar_vistas(args: &[String]) -> Result<(Vec<String>, Option<Vistas>), Inform
             _ => return Err(vistas_invalidas()),
         }
     }
+    Ok((resto, Some(vistas)))
+}
+
+/// Separa `<opcion> <valor>` de `args`: el resto y el valor (`None` si no
+/// esta). Repetida, sin valor o con `=` pegado: `None` entero, que cada
+/// opcion convierte en su `uso`. Lo comparten `--vistas` y `--origen`.
+fn sacar_valor(args: &[String], opcion: &str) -> Option<(Vec<String>, Option<String>)> {
+    let posiciones: Vec<usize> = args
+        .iter()
+        .enumerate()
+        .filter(|(_, a)| *a == opcion || a.starts_with(&format!("{opcion}=")))
+        .map(|(i, _)| i)
+        .collect();
+    let p = match posiciones.as_slice() {
+        [] => return Some((args.to_vec(), None)),
+        [p] if args[*p] == opcion => *p,
+        _ => return None,
+    };
+    let valor = args.get(p + 1)?.clone();
     let resto = args
         .iter()
         .enumerate()
         .filter(|(i, _)| *i != p && *i != p + 1)
         .map(|(_, a)| a.clone())
         .collect();
-    Ok((resto, Some(vistas)))
+    Some((resto, Some(valor)))
+}
+
+/// `--origen panel` (TASK-259): lo pasa el panel al lanzar el lote. Sin
+/// ella, `cli`. Otro valor, repetida o sin valor: `uso
+/// motivo=origen-invalido`. Declarativo, no prueba nada (D3).
+pub const ORIGEN: &str = "--origen";
+
+/// Separa `--origen <valor>` de `args`: el resto y el origen del lote.
+fn sacar_origen(args: &[String]) -> Result<(Vec<String>, aprobar::OrigenLote), Informe> {
+    let invalido = || {
+        uso_lote(
+            "origen-invalido",
+            Mensaje::nuevo(&crate::i18n::catalogo::presencia::LOTE_ORIGEN),
+        )
+    };
+    let (resto, valor) = sacar_valor(args, ORIGEN).ok_or_else(invalido)?;
+    let origen = match valor.as_deref() {
+        None => aprobar::OrigenLote::Cli,
+        Some(v) => aprobar::OrigenLote::desde(v)
+            .filter(|o| *o == aprobar::OrigenLote::Panel)
+            .ok_or_else(invalido)?,
+    };
+    Ok((resto, origen))
 }
 
 /// Las tareas del lote con su version vista: sin `--vistas`, solo una
@@ -425,14 +459,16 @@ pub fn orden_approve_confirmado(
             "confirmar-solo-tarea",
         )]
     };
-    let (args, vistas) = match sacar_vistas(args) {
+    let (args, vistas, origen) = match sacar_origen(args)
+        .and_then(|(args, origen)| sacar_vistas(&args).map(|(a, v)| (a, v, origen)))
+    {
         Ok(x) => x,
         Err(i) => return vec![i],
     };
     match args.as_slice() {
         [] => vec![uso_approve("sin-id")],
         ids if ids.iter().all(|id| crate::tarea::id_valido(id)) => match con_vistas(ids, vistas) {
-            Ok(t) => aprobar_lote_confirmado(e, &t, c),
+            Ok(t) => aprobar_lote_confirmado(e, &t, origen, c),
             Err(i) => vec![i],
         },
         [id] if id == HITO => solo_tarea(),
@@ -453,7 +489,7 @@ pub fn aprobar_confirmado(
     id: &str,
     c: &crate::presencia::Confirmacion<'_>,
 ) -> Informe {
-    aprobar_lote_confirmado(e, &[(id.to_owned(), None)], c)
+    aprobar_lote_confirmado(e, &[(id.to_owned(), None)], aprobar::OrigenLote::Cli, c)
         .pop()
         .unwrap_or_else(|| Informe::nuevo(aprobar::NOMBRE, Resultado::Error))
 }
@@ -472,10 +508,14 @@ pub fn aprobar_confirmado(
 /// `approve` de siempre de cada tarea en orden, un commit cada una, que solo
 /// sella la version confirmada ([`Aprobar::con_version`]); en el primer
 /// fallo se para y el resto sale `motivo=no-tocada`. Una tarea da su linea
-/// de hoy; un lote, una por tarea y la de cierre `lote=N hechas=k`.
+/// de hoy; un lote, una por tarea y la de cierre `lote=N hechas=k`. Cada
+/// commit, tambien el de un lote de 1, lleva dentro de lo firmado los
+/// trailers `Origen: <origen>` y `Lote: <nonce del desafio> <k>/<N>`
+/// ([`aprobar::MarcaLote`], TASK-259).
 pub fn aprobar_lote_confirmado(
     e: &Entorno<'_>,
     tareas: &[TareaVista],
+    origen: aprobar::OrigenLote,
     c: &crate::presencia::Confirmacion<'_>,
 ) -> Vec<Informe> {
     use crate::presencia as p;
@@ -506,9 +546,9 @@ pub fn aprobar_lote_confirmado(
         let pares: Vec<(&str, &str)> = versiones.iter().map(|(id, v)| (*id, v.as_str())).collect();
         let d = p::Desafio::nuevo(op, &pares).map_err(sin)?;
         let quien = p::quien_confirmado(op, &txt::APROBAR_SIN_PERSONA, &d, c).map_err(sin)?;
-        Ok((cerrojo, versiones, quien))
+        Ok((cerrojo, versiones, quien, d.nonce))
     })();
-    let (cerrojo, versiones, quien) = match previo {
+    let (cerrojo, versiones, quien, nonce) = match previo {
         Ok(x) => x,
         Err((culpable, i)) => return rechazo_del_lote(&ids, culpable, i),
     };
@@ -520,12 +560,18 @@ pub fn aprobar_lote_confirmado(
     let mut lineas = Vec::new();
     let mut parada: Option<Informe> = None;
     let mut hechas = 0;
-    for (id, version) in &versiones {
+    for (k, (id, version)) in versiones.iter().enumerate() {
         if parada.is_some() {
             lineas.push(no_tocada(id));
             continue;
         }
-        match paso_aprobar_version(&e, id, Some(version)) {
+        let marca = aprobar::MarcaLote {
+            id: nonce.clone(),
+            k: k + 1,
+            n: versiones.len(),
+            origen,
+        };
+        match paso_aprobar_version(&e, id, Some(version), Some(&marca)) {
             Ok(i) => {
                 hechas += 1;
                 lineas.push(como_orden(i, op, "id", id));
@@ -649,18 +695,25 @@ fn rechazo_del_lote(ids: &[&str], culpable: Option<&str>, i: Informe) -> Vec<Inf
 }
 
 fn paso_aprobar(e: &Entorno<'_>, id: &str) -> Result<Informe, Informe> {
-    paso_aprobar_version(e, id, None)
+    paso_aprobar_version(e, id, None, None)
 }
 
-/// [`paso_aprobar`]; con `version`, solo si el plan es esa version.
+/// [`paso_aprobar`]; con `version`, solo si el plan es esa version; con
+/// `marca`, el commit lleva los trailers del lote (TASK-259).
 fn paso_aprobar_version(
     e: &Entorno<'_>,
     id: &str,
     version: Option<&str>,
+    marca: Option<&aprobar::MarcaLote>,
 ) -> Result<Informe, Informe> {
     let (op, config) = persona_y_config(e, |q| {
-        Aprobar::nueva(id, q, e.ahora).map(|a| match version {
+        let a = Aprobar::nueva(id, q, e.ahora)?;
+        let a = match version {
             Some(v) => a.con_version(v),
+            None => a,
+        };
+        Some(match marca {
+            Some(m) => a.con_lote(m.clone()),
             None => a,
         })
     })?;
@@ -860,6 +913,35 @@ pub(crate) fn o_guion(s: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// TASK-259 (D3): sin `--origen`, `cli`; con `--origen panel`, `panel`
+    /// y el resto sin la opcion; otro valor, sin valor, repetida o con `=`
+    /// pegado, `uso motivo=origen-invalido`.
+    #[test]
+    fn origen_cli_por_defecto_y_panel_solo_declarado() {
+        let a = |v: &[&str]| -> Vec<String> { v.iter().map(|x| (*x).to_owned()).collect() };
+        let ok = |v: &[&str]| sacar_origen(&a(v)).map_err(|i| i.linea());
+        assert_eq!(
+            ok(&["TASK-001"]),
+            Ok((a(&["TASK-001"]), aprobar::OrigenLote::Cli))
+        );
+        assert_eq!(
+            ok(&["TASK-001", "--origen", "panel", "TASK-002"]),
+            Ok((a(&["TASK-001", "TASK-002"]), aprobar::OrigenLote::Panel))
+        );
+        for malo in [
+            &["TASK-001", "--origen", "cli"][..],
+            &["TASK-001", "--origen"],
+            &["--origen", "panel", "--origen", "panel"],
+            &["--origen=panel"],
+        ] {
+            assert_eq!(
+                ok(malo),
+                Err("approve uso motivo=origen-invalido".to_owned()),
+                "{malo:?}"
+            );
+        }
+    }
 
     /// H3 de la ronda 1 de TASK-246: el tope del lote en su borde. Cinco
     /// entran; seis, `uso motivo=demasiadas max=5`; un ID repetido,

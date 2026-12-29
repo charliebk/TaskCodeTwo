@@ -555,7 +555,7 @@ En el repo E2E o en uno de prueba, con una tarea en `approve` y otra mergeada en
 ### Seguimientos
 
 - `finish` por `POST` con N=1 y la punta de la rama exigida justo antes de `integrar`, rechazando `-` (decisión 1). Hecho en la TASK-258 (adenda TASK-258).
-- Trailers `Origen: panel` y `Lote: <id> k/N` en los commits del lote, tras comprobar que los lectores (`AnotacionConDueno::leer`, la detección de `Plan-Blob`) ignoran un trailer desconocido.
+- Trailers `Origen: panel` y `Lote: <id> k/N` en los commits del lote, tras comprobar que los lectores (`AnotacionConDueno::leer`, la detección de `Plan-Blob`) ignoran un trailer desconocido. Hecho en la TASK-259 (adenda TASK-259).
 - Rechazo de un lote de más de una tarea si `tc2 doctor` detecta un sensor facial (lo define la TASK-257).
 
 ## Adenda TASK-263 (2026-12-26) — el panel como puesto de trabajo
@@ -595,3 +595,43 @@ La sección «Dirección: el panel como gestor de tareas» y el modo trabajo aco
 ### Pruebas automáticas
 
 `panel::servidor::tests::post_de_finish_solo_con_una_tarea` (T1.1), `tests/panel_servidor.rs::post_como_curl_da_403_con_el_servidor_real` (T1.2, `finish` de dos tareas con el servidor real), y en `tests/terminar.rs`: `t258_finish_confirmado_con_la_punta_cambiada_tras_el_gesto_no_cierra` (T2.1), `t258_finish_confirmado_sin_punta_no_pide_el_gesto` (T2.2) y `t258_finish_confirmado_de_un_hotfix_no_integra` (T2.3); el control positivo sigue siendo `t1_finish_confirmado_solo_cierra_con_la_confirmacion`.
+
+## Adenda TASK-259: trailers `Origen` y `Lote` en los commits del lote de `approve`
+
+- Estado: **aceptada** con las decisiones por defecto del plan (D1-D9, lo recomendado y más seguro).
+- Tarea: TASK-259, seguimiento de la adenda TASK-246. Código: `crates/tc2/src/git/estado.rs` (`Sello::Firmado { fijos }`, `construir_commit_sellado`, `trailer_de`, `lotes_desde`, `lotes_a_avisar`, `lotes_recientes`), `crates/tc2/src/plan/aprobar.rs` (`OrigenLote`, `MarcaLote`, `Aprobar::con_lote`), `crates/tc2/src/plan/mod.rs` (`aprobar_lote_confirmado`, `--origen`, `sacar_valor`), `crates/tc2/src/panel/accion.rs`, `crates/tc2/src/tablero.rs`, `crates/tc2/src/doctor/estado.rs` y los catálogos `git`, `presencia` y `tablero`.
+
+### Formato
+
+Cada commit de `aprobar_lote_confirmado` (también el de un lote de una tarea) lleva, tras `Plan-Blob` y en el mismo párrafo, dentro del mensaje firmado:
+
+```
+Origen: panel|cli
+Lote: <nonce del desafío, 32 hex> <k>/<N>
+```
+
+El id del lote es el `nonce` del `Desafio` que firmó la persona con el gesto: no hay identificador nuevo. El formato se escribe y se lee solo en `MarcaLote`. Los trailers van como `fijos` literales de `Sello::Firmado` y se validan antes de `commit-tree -S` (clave de letras y `-`; valor ASCII imprimible, no vacío y sin saltos de línea): si no, `error motivo=trailer-invalido` sin firmar nada. Así no se puede colar un `Plan-Blob` falso dentro de lo firmado. Antes de escribirlos se comprobó, con un test en verde sobre `develop` (`lectores_ignoran_trailers_desconocidos`), que `aprobacion_vigente`, `anotacion_de`, `AnotacionConDueno::leer` y los trailers de git ignoran un trailer que no conocen.
+
+### Decisiones, alternativas y motivo
+
+| # | Decisión | Alternativas | Motivo |
+|---|---|---|---|
+| D1 | Todos los commits de `aprobar_lote_confirmado` llevan `Origen` y `Lote`, también con N=1 (`1/1`). `approve` de terminal sin `--confirmar so` y `approve --hito` no cambian. | Solo con N ≥ 2. | Un solo camino de escritura; el lector decide qué avisar. |
+| D2 | Id = `nonce` completo; `board` y `doctor` muestran 12. | Id del trabajo del panel. | El `nonce` está firmado y existe también desde la terminal. |
+| D3 | **`Origen` es declarativo, no prueba**: `panel` solo con `--origen panel` (lo pasa el panel), `cli` en los demás casos; `--origen` con otro valor, sin valor, repetida o con `=` pegado, `uso motivo=origen-invalido` sin pedir el gesto. | `panel` siempre que haya `--vistas`. | Quien lanza el hijo puede escribir lo que quiera en la línea de órdenes: el trailer dice desde dónde se declaró, no quién estaba delante. |
+| D4 | Trailers literales en `Sello::Firmado { fijos }`, validados en el único punto que firma. | Un método más del trait `Operacion`. | Impide inyectar trailers en un commit firmado. |
+| D5 | Reciente = 72 h por la fecha del commit (`%ct`); constante sin configuración. Un commit del futuro cuenta como reciente. | `dias_sin_actividad`. | Una configuración inválida lo apagaría en silencio; es otra semántica. |
+| D6 | `tc2 board` avisa por stderr de cada lote con N declarado ≥ 2 en la ventana («aprobación por lote … (origen, k de N) … si no la lanzaste tú, guarda un plan nuevo de cada tarea») y añade `lotes-recientes=<id12>:<hechas>/<N>,...`. Si la lectura falla, no avisa ni rompe. `status` y `espejo` no cambian. | Avisar también de N=1. | Un `approve` suelto no es un lote; el aviso es para el gesto que vale N. |
+| D7 | `tc2 doctor` da `estado lotes` (`ok`, `aviso motivo=aprobaciones-por-lote lotes=...`, `no-comprobado`), con el mismo lector y sin `fetch`. | Solo en `board`. | `doctor` es el sitio de la revisión periódica. |
+| D8 | Una línea `Lote:` ilegible (id que no es de 32 hex, `k` fuera de `1..=N`, sin origen válido) se ignora. | Avisar de ella. | Un commit sin firmar con `Lote:` solo haría ruido (R5). |
+| D9 | No se trocea. | 259a escritura, 259b lectura. | El contrato `Lote: <id> k/N` necesita su lector en la misma entrega. |
+
+### Lo que no garantiza (límites honestos)
+
+- **`Origen` no prueba nada** (D3): es una declaración de quien lanza el hijo.
+- **Falsos negativos**: un binario anterior o un `git commit -S` suelto no llevan los trailers (TASK-257, A5 de la adenda TASK-245).
+- **Avisos falsos**: un commit sin firmar con `Lote:` bien formado en la rama de estado avisa; no da permisos (R5). El lector solo mira los 100 commits más nuevos con `Lote:` de la ventana.
+
+### Pruebas automáticas
+
+`git::estado::tests_stdin::lectores_ignoran_trailers_desconocidos` (T0, en verde sobre `develop` antes de escribir), `git::estado::tests_stdin::fijo_con_salto_de_linea_no_se_firma` (T1c), `git::estado::tests_stdin::lotes_a_avisar_por_ventana_y_tamano` (T2b), `plan::aprobar::tests::marca_de_lote_ida_y_vuelta`, `panel::accion::tests::un_lote_lanza_un_solo_hijo_con_las_vistas` y `accion_lanza_un_hijo_limpio` (`--origen panel`), y en `tests/aprobar.rs`: `lote_de_tres_pide_un_desafio_y_deja_tres_commits` (T1, T2 y T3: trailers con firma verificada, aviso de `board` y hallazgo de `doctor`), `origen_panel_llega_al_commit_y_otro_es_uso` (T1b) y los casos de `--origen` por el binario en `confirmar_so_por_el_binario_va_al_camino_confirmado`. Ninguna abre Windows Hello.

@@ -46,6 +46,86 @@ pub const NOMBRE_CAMBIOS: &str = "approve-pedir-cambios";
 /// Clave del trailer que ata la aprobacion al plan (F1-5, F1-6).
 pub const PLAN_BLOB: &str = "Plan-Blob";
 
+/// Clave del trailer con quien lanzo un lote de `approve` (TASK-259):
+/// declarativo, no prueba nada.
+pub const ORIGEN: &str = "Origen";
+
+/// Clave del trailer `Lote: <id> <k>/<N>` de cada commit de un lote de
+/// `approve` (TASK-259).
+pub const LOTE: &str = "Lote";
+
+/// Desde donde se lanzo un lote de `approve` (TASK-259, D3): `panel` solo
+/// con `--origen panel` (lo pasa el panel); `cli` en los demas casos.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OrigenLote {
+    /// El panel web.
+    Panel,
+    /// La terminal.
+    Cli,
+}
+
+impl OrigenLote {
+    /// El valor del trailer y de `--origen`.
+    pub fn texto(self) -> &'static str {
+        match self {
+            Self::Panel => "panel",
+            Self::Cli => "cli",
+        }
+    }
+
+    /// El origen de `texto`; `None` si no es uno del conjunto cerrado.
+    pub fn desde(texto: &str) -> Option<Self> {
+        [Self::Panel, Self::Cli]
+            .into_iter()
+            .find(|o| o.texto() == texto)
+    }
+}
+
+/// Lo que marca cada commit de un lote de `approve` confirmado (TASK-259):
+/// el `nonce` del desafio que firmo la persona (32 hex) como `id`, la
+/// posicion `k` (desde 1) de las `n` del lote y el origen. Unica definicion
+/// del formato de los trailers `Origen` y `Lote`: los escribe
+/// [`MarcaLote::trailers`] y los lee [`MarcaLote::leer`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MarcaLote {
+    /// El `nonce` del desafio.
+    pub id: String,
+    /// Posicion en el lote, desde 1.
+    pub k: usize,
+    /// Tareas del lote.
+    pub n: usize,
+    /// Desde donde se lanzo.
+    pub origen: OrigenLote,
+}
+
+impl MarcaLote {
+    /// Los trailers `Origen: <origen>` y `Lote: <id> <k>/<n>`, en ese orden.
+    pub fn trailers(&self) -> Vec<(&'static str, String)> {
+        vec![
+            (ORIGEN, self.origen.texto().to_owned()),
+            (LOTE, format!("{} {}/{}", self.id, self.k, self.n)),
+        ]
+    }
+
+    /// La marca de `mensaje`, si lleva los dos trailers bien formados: id de
+    /// 32 hex en minusculas y `1 <= k <= n`. Una linea `Lote:` ilegible se
+    /// ignora (D8): `None`.
+    pub fn leer(mensaje: &str) -> Option<Self> {
+        use crate::git::estado::trailer_de;
+        let origen = OrigenLote::desde(trailer_de(mensaje, ORIGEN)?)?;
+        let (id, kn) = trailer_de(mensaje, LOTE)?.split_once(' ')?;
+        let (k, n) = kn.split_once('/')?;
+        let (k, n): (usize, usize) = (k.parse().ok()?, n.parse().ok()?);
+        let id_vale = id.len() == 32 && id.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
+        (id_vale && (1..=n).contains(&k)).then(|| Self {
+            id: id.to_owned(),
+            k,
+            n,
+            origen,
+        })
+    }
+}
+
 /// Fase de la fila que se escribe: la orden.
 const FASE: &str = NOMBRE;
 
@@ -65,6 +145,9 @@ pub struct Aprobar {
     /// `--confirmar so`): si el `plan-final.md` que se va a sellar es otro,
     /// `rechazada motivo=version-cambiada` sin commit.
     version: Option<String>,
+    /// La marca del lote confirmado (TASK-259): sus trailers van tras el
+    /// `Plan-Blob`, dentro de lo firmado.
+    lote: Option<MarcaLote>,
 }
 
 impl Aprobar {
@@ -84,7 +167,16 @@ impl Aprobar {
             dueno: Dueno::default(),
             roles: RefCell::new(None),
             version: None,
+            lote: None,
         })
+    }
+
+    /// El commit lleva los trailers de `marca` (TASK-259): es la tarea
+    /// `k` de `n` del lote confirmado `marca.id`.
+    #[must_use]
+    pub fn con_lote(mut self, marca: MarcaLote) -> Self {
+        self.lote = Some(marca);
+        self
     }
 
     /// Solo se aprueba el plan cuya version
@@ -184,6 +276,11 @@ impl Operacion for Aprobar {
     fn sello(&self) -> Sello {
         Sello::Firmado {
             trailers: vec![(PLAN_BLOB, p::ruta_plan_final(&self.id))],
+            fijos: self
+                .lote
+                .as_ref()
+                .map(MarcaLote::trailers)
+                .unwrap_or_default(),
         }
     }
 
@@ -410,6 +507,7 @@ impl Operacion for AprobarHito {
                 .iter()
                 .map(|id| (PLAN_BLOB, p::ruta_plan_final(id)))
                 .collect(),
+            fijos: Vec::new(),
         }
     }
 
@@ -881,13 +979,55 @@ mod tests {
                 trailers: vec![(
                     "Plan-Blob",
                     "TASK-001/planificacion/plan-final.md".to_owned()
-                )]
+                )],
+                fijos: vec![]
             }
         );
         assert_eq!(op.anotacion(), "approve|TASK-001|7|ana");
         let c = PedirCambios::nueva("TASK-001", &persona(), "x");
         assert!(c.exige_red());
         assert_eq!(c.sello(), Sello::Normal);
+    }
+
+    /// TASK-259: con `con_lote`, el sello lleva tras el `Plan-Blob` los
+    /// trailers `Origen` y `Lote`, que [`MarcaLote::leer`] lee de vuelta; un
+    /// `Lote:` ilegible (id corto, `k` fuera de `1..=n`, sin `/`) se ignora
+    /// (D8), y un origen fuera del conjunto cerrado tambien.
+    #[test]
+    fn marca_de_lote_ida_y_vuelta() {
+        let marca = MarcaLote {
+            id: "0123456789abcdef".repeat(2),
+            k: 2,
+            n: 3,
+            origen: OrigenLote::Panel,
+        };
+        let op = Aprobar::nueva("TASK-001", &persona(), AHORA)
+            .unwrap_or_else(|| unreachable!())
+            .con_lote(marca.clone());
+        let Sello::Firmado { fijos, .. } = op.sello() else {
+            unreachable!()
+        };
+        assert_eq!(
+            fijos,
+            [
+                ("Origen", "panel".to_owned()),
+                ("Lote", format!("{} 2/3", marca.id)),
+            ]
+        );
+        let mensaje: String = fijos.iter().map(|(c, v)| format!("{c}: {v}\n")).collect();
+        assert_eq!(MarcaLote::leer(&mensaje), Some(marca.clone()));
+        let id = &marca.id;
+        for malo in [
+            format!("Origen: panel\nLote: {} 1/2\n", &id[..31]),
+            format!("Origen: panel\nLote: {id} 0/2\n"),
+            format!("Origen: panel\nLote: {id} 3/2\n"),
+            format!("Origen: panel\nLote: {id} 1-2\n"),
+            format!("Origen: web\nLote: {id} 1/2\n"),
+            format!("Lote: {id} 1/2\n"),
+        ] {
+            assert_eq!(MarcaLote::leer(&malo), None, "{malo}");
+        }
+        assert_eq!(OrigenLote::desde("cli"), Some(OrigenLote::Cli));
     }
 
     /// D1a: los cambios pedidos van a la ronda mayor; repetirlos no cambia
@@ -964,7 +1104,13 @@ mod tests {
         let op = hito(4);
         assert!(op.exige_red());
         assert_eq!(op.anotacion(), "approve-hito|4|7|ana");
-        assert_eq!(op.sello(), Sello::Firmado { trailers: vec![] });
+        assert_eq!(
+            op.sello(),
+            Sello::Firmado {
+                trailers: vec![],
+                fijos: vec![]
+            }
+        );
     }
 
     /// C1 de TASK-038 (unitario): diez planes del sprint 4 de una vez, con
@@ -1021,7 +1167,8 @@ mod tests {
         assert_eq!(
             op.sello(),
             Sello::Firmado {
-                trailers: (1..=10).map(|n| (PLAN_BLOB, plan_de(n))).collect()
+                trailers: (1..=10).map(|n| (PLAN_BLOB, plan_de(n))).collect(),
+                fijos: vec![]
             }
         );
     }
@@ -1092,7 +1239,13 @@ mod tests {
             ]
         );
         assert!(op.aprobadas().is_empty());
-        assert_eq!(op.sello(), Sello::Firmado { trailers: vec![] });
+        assert_eq!(
+            op.sello(),
+            Sello::Firmado {
+                trailers: vec![],
+                fijos: vec![]
+            }
+        );
 
         assert_eq!(motivo(&hito(5).aplicar(&e)), Some("hito-vacio"));
         assert_eq!(motivo(&hito(9).aplicar(&e)), Some("hito-vacio"));
@@ -1154,7 +1307,13 @@ mod tests {
             vec![("TASK-002".to_owned(), "ilegible".to_owned())]
         );
         assert!(op.aprobadas().is_empty());
-        assert_eq!(op.sello(), Sello::Firmado { trailers: vec![] });
+        assert_eq!(
+            op.sello(),
+            Sello::Firmado {
+                trailers: vec![],
+                fijos: vec![]
+            }
+        );
         // Sin ninguna abierta del hito, la ilegible tampoco deja decir
         // `hito-vacio`.
         assert_eq!(

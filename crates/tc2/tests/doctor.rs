@@ -1513,7 +1513,8 @@ fn doctor_no_escribe_nada() {
             recibidas.iter().all(|r| r.starts_with("GET ")),
             "{prov:?}: {recibidas:?}"
         );
-        const LECTURAS: [&str; 11] = [
+        // TASK-259: `log` lee los lotes de `approve` (`estado lotes`).
+        const LECTURAS: [&str; 12] = [
             "version",
             "worktree",
             "rev-parse",
@@ -1525,6 +1526,7 @@ fn doctor_no_escribe_nada() {
             "status",
             "merge-base",
             "show-ref",
+            "log",
         ];
         for l in g.registro() {
             let mut t = l.split(' ').skip(1);

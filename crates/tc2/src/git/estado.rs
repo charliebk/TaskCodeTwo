@@ -360,6 +360,155 @@ pub(crate) fn aprobacion_vigente(
     }
     Ok(None)
 }
+
+/// Cuanto dura reciente un lote de `approve` para `board` y `doctor`
+/// (TASK-259, D5): 72 h por la fecha del commit. Constante, sin
+/// configuracion.
+pub(crate) const VENTANA_LOTES: u64 = 72 * 3600;
+
+/// Tope de commits con `Lote:` que lee [`lotes_desde`] (R8).
+const MAX_COMMITS_DE_LOTE: &str = "--max-count=100";
+
+/// Un commit de `approve` de un lote confirmado (TASK-259): su fecha
+/// (`%ct`), su marca, la tarea y el login de quien lo lanzo.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct CommitDeLote {
+    pub instante: u64,
+    pub marca: crate::plan::aprobar::MarcaLote,
+    pub tarea: String,
+    pub login: String,
+}
+
+/// Un lote de `approve` del que avisar: su id (el `nonce`), las `n` que
+/// declaro, las tareas hechas en orden de `k`, el origen, quien y cuando (el
+/// commit mas nuevo).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct LoteReciente {
+    pub id: String,
+    pub n: usize,
+    pub tareas: Vec<String>,
+    pub origen: crate::plan::aprobar::OrigenLote,
+    pub login: String,
+    pub instante: u64,
+}
+
+impl LoteReciente {
+    /// `<id de 12>:<hechas>/<n>`: el valor de `lotes-recientes=` en `board`
+    /// y de `lotes=` en `doctor`.
+    pub fn clave(&self) -> String {
+        format!(
+            "{}:{}/{}",
+            crate::contrato::corto(&self.id),
+            self.tareas.len(),
+            self.n
+        )
+    }
+}
+
+/// Los lotes de los que avisar ahora en la rama de estado `commit` de
+/// `dir`: [`lotes_desde`] de la ventana y [`lotes_a_avisar`]. Lo comparten
+/// `board` y `doctor`.
+pub(crate) fn lotes_recientes(git: &Git, dir: &Path, commit: &str) -> Paso<Vec<LoteReciente>> {
+    let ahora = crate::fecha::ahora();
+    let commits = lotes_desde(git, dir, commit, ahora.saturating_sub(VENTANA_LOTES))?;
+    Ok(lotes_a_avisar(&commits, ahora))
+}
+
+/// Los commits de `approve` con trailer `Lote` de la historia de `commit`
+/// (la rama de estado) desde el instante `desde`, del mas nuevo al mas
+/// viejo y como mucho 100. Un `Lote:` ilegible, o un commit que no es un
+/// `approve` con dueno, se ignora (D8). Solo lee: sin red.
+pub(crate) fn lotes_desde(
+    git: &Git,
+    dir: &Path,
+    commit: &str,
+    desde: u64,
+) -> Paso<Vec<CommitDeLote>> {
+    use crate::estado::AnotacionConDueno;
+    use crate::plan::aprobar::{LOTE, MarcaLote, NOMBRE};
+
+    const OP: &str = "lotes";
+    let log = exigir(
+        git,
+        dir,
+        OP,
+        Subcomando::Log,
+        &[
+            "--fixed-strings",
+            &format!("--grep={LOTE}: "),
+            &format!("--since=@{desde}"),
+            MAX_COMMITS_DE_LOTE,
+            "--format=%H%x1f%ct%x1f%B%x1e",
+            "--end-of-options",
+            commit,
+        ],
+    )?;
+    let mut v = Vec::new();
+    for c in log.split('\u{1e}') {
+        let mut partes = c.splitn(3, '\u{1f}');
+        let (Some(_), Some(ct), Some(mensaje)) = (partes.next(), partes.next(), partes.next())
+        else {
+            continue;
+        };
+        let (Ok(instante), Some(marca)) = (ct.trim().parse::<u64>(), MarcaLote::leer(mensaje))
+        else {
+            continue;
+        };
+        let Some(a) = crate::estado::anotacion_de(mensaje) else {
+            continue;
+        };
+        let Some(a) = AnotacionConDueno::leer(&a).filter(|a| a.orden == NOMBRE) else {
+            continue;
+        };
+        v.push(CommitDeLote {
+            instante,
+            marca,
+            tarea: a.id.to_owned(),
+            login: a.asignado.login().unwrap_or_default().to_owned(),
+        });
+    }
+    Ok(v)
+}
+
+/// Los lotes de los que avisar en `ahora` (funcion pura, TASK-259 D6): los
+/// commits de los ultimos [`VENTANA_LOTES`] segundos (con el limite dentro;
+/// uno del futuro cuenta como reciente, R9) agrupados por id de lote, solo
+/// los que declaran `n >= 2`. En el orden en que aparece cada lote en
+/// `commits`.
+pub(crate) fn lotes_a_avisar(commits: &[CommitDeLote], ahora: u64) -> Vec<LoteReciente> {
+    let mut v: Vec<(LoteReciente, Vec<usize>)> = Vec::new();
+    for c in commits
+        .iter()
+        .filter(|c| c.marca.n >= 2 && ahora.saturating_sub(c.instante) <= VENTANA_LOTES)
+    {
+        let i = match v.iter().position(|(l, _)| l.id == c.marca.id) {
+            Some(i) => i,
+            None => {
+                v.push((
+                    LoteReciente {
+                        id: c.marca.id.clone(),
+                        n: c.marca.n,
+                        tareas: Vec::new(),
+                        origen: c.marca.origen,
+                        login: c.login.clone(),
+                        instante: c.instante,
+                    },
+                    Vec::new(),
+                ));
+                v.len() - 1
+            }
+        };
+        let (l, ks) = &mut v[i];
+        l.instante = l.instante.max(c.instante);
+        let pos = ks.partition_point(|k| *k < c.marca.k);
+        if ks.get(pos) != Some(&c.marca.k) {
+            ks.insert(pos, c.marca.k);
+            l.tareas.insert(pos, c.tarea.clone());
+        }
+    }
+    v.into_iter().map(|(l, _)| l).collect()
+}
+
 static TEMPORALES: AtomicUsize = AtomicUsize::new(0);
 
 /// Carpeta temporal bajo `<comun>/taskcodetwo/estado-tmp/`; se borra al
@@ -641,7 +790,32 @@ pub enum Sello {
     Firmado {
         /// `(clave del trailer, ruta en la rama de estado)`.
         trailers: Vec<(&'static str, String)>,
+        /// `(clave, valor)` literales tras los de blob (TASK-259: `Origen`
+        /// y `Lote` del lote de `approve`). Se validan antes de firmar
+        /// ([`fijo_valido`]).
+        fijos: Vec<(&'static str, String)>,
     },
+}
+
+/// Si un trailer literal `clave: valor` puede ir en un commit firmado: la
+/// clave solo con letras ASCII y `-`, y el valor no vacio, ASCII imprimible
+/// y sin saltos de linea (TASK-259, R1: un `\n` colaria otro trailer, p.
+/// ej. un `Plan-Blob` falso, dentro de lo firmado).
+fn fijo_valido(clave: &str, valor: &str) -> bool {
+    !clave.is_empty()
+        && clave.chars().all(|c| c.is_ascii_alphabetic() || c == '-')
+        && !valor.trim().is_empty()
+        && valor.chars().all(|c| c.is_ascii_graphic() || c == ' ')
+}
+
+/// El valor del trailer `clave` de `mensaje` (la primera linea `clave:`),
+/// si esta. Lo comparten la cadena de `tc2 actualizar` y el lote de
+/// `approve` ([`crate::plan::aprobar::MarcaLote::leer`]).
+pub(crate) fn trailer_de<'a>(mensaje: &'a str, clave: &str) -> Option<&'a str> {
+    mensaje
+        .lines()
+        .find_map(|l| l.strip_prefix(clave)?.strip_prefix(':'))
+        .map(str::trim)
 }
 
 /// Construye un commit con el arbol de `base` mas `cambios` y `base` como
@@ -676,6 +850,13 @@ pub(crate) fn construir_commit_sellado(
             .diagnostico(
                 Mensaje::nuevo(&txt::RUTA_INVALIDA_EN_ESTADO).con("ruta", malo.ruta.as_str()),
             ));
+    }
+    if let Sello::Firmado { fijos, .. } = sello
+        && let Some((clave, _)) = fijos.iter().find(|(c, v)| !fijo_valido(c, v))
+    {
+        return Err(Informe::nuevo(op, Resultado::Error)
+            .con("motivo", "trailer-invalido")
+            .diagnostico(Mensaje::nuevo(&txt::TRAILER_INVALIDO).con("clave", *clave)));
     }
     let comun = dir_comun(git, dir, op)?;
     let tmp = Temporal::nueva(&comun, op)?;
@@ -712,7 +893,7 @@ pub(crate) fn construir_commit_sellado(
     if let Some(b) = base {
         args.extend(["-p", b]);
     }
-    let Sello::Firmado { trailers } = sello else {
+    let Sello::Firmado { trailers, fijos } = sello else {
         args.extend(["-m", mensaje]);
         let sha = exigir(git, dir, op, Subcomando::CommitTree, &args)?;
         return Ok(Some(sha.trim().to_owned()));
@@ -728,6 +909,9 @@ pub(crate) fn construir_commit_sellado(
             &["--verify", "--end-of-options", &format!("{arbol}:{ruta}")],
         )?;
         sellado.push_str(&format!("{clave}: {}\n", blob.trim()));
+    }
+    for (clave, valor) in fijos {
+        sellado.push_str(&format!("{clave}: {valor}\n"));
     }
     args.extend(["-m", &sellado]);
     let s = lanzado(op, Subcomando::CommitTree, git.ejecutar_firmado(dir, &args))?;
@@ -1062,6 +1246,7 @@ mod tests_stdin {
         .unwrap();
         let sello = Sello::Firmado {
             trailers: vec![("Plan-Blob", "plan.md".to_owned())],
+            fijos: vec![],
         };
         let sha = construir_commit_sellado(
             &git,
@@ -1089,6 +1274,161 @@ mod tests_stdin {
             cuerpo.ends_with(&format!("Operacion: approve|x\nPlan-Blob: {nuevo}\n")),
             "{cuerpo}"
         );
+    }
+
+    /// TASK-259, T0: los lectores del mensaje de un approve (el
+    /// `Plan-Blob` de `aprobacion_vigente`, la anotacion y los trailers de
+    /// git) siguen leyendo lo mismo con `Origen`, `Lote` y un trailer que no
+    /// conocen tras el `Plan-Blob`, en el mismo parrafo.
+    #[test]
+    fn lectores_ignoran_trailers_desconocidos() {
+        use crate::estado::{AnotacionConDueno, anotacion_de};
+        let d = repo("trailers-desconocidos");
+        let git = Git::nuevo().con_entorno(entorno(&d));
+        let ruta = crate::plan::plantillas::ruta_plan_final("TASK-001");
+        let base = construir_commit(
+            &git,
+            &d,
+            "prueba",
+            None,
+            &[Cambio::nuevo(ruta.as_str(), "plan\n")],
+            "base\n",
+        )
+        .unwrap()
+        .unwrap();
+        let blob = exigir(
+            &git,
+            &d,
+            "prueba",
+            Subcomando::RevParse,
+            &[&format!("{base}:{ruta}")],
+        )
+        .unwrap()
+        .trim()
+        .to_owned();
+        let anotacion = "approve|TASK-001|1|ana";
+        let mensaje = format!(
+            "estado: approve\n\nOperacion: {anotacion}\nPlan-Blob: {blob}\nOrigen: panel\nLote: {} 1/2\nTrailer-Futuro: x\n",
+            "0123456789abcdef0123456789abcdef"
+        );
+        let sha = construir_commit(
+            &git,
+            &d,
+            "prueba",
+            Some(&base),
+            &[Cambio::nuevo("TASK-001/tarea.md", "t\n")],
+            &mensaje,
+        )
+        .unwrap()
+        .unwrap();
+        let vigente = aprobacion_vigente(&git, &d, &sha, "TASK-001", 1).unwrap();
+        assert_eq!(vigente.as_deref(), Some(sha.as_str()));
+        let leido = mensaje_de(&git, &d, "prueba", &sha).unwrap();
+        let a = anotacion_de(&leido).expect("anotacion");
+        assert_eq!(a, anotacion);
+        let a = AnotacionConDueno::leer(&a).expect("anotacion con dueno");
+        assert_eq!((a.orden, a.id), ("approve", "TASK-001"));
+        let t = exigir(
+            &git,
+            &d,
+            "prueba",
+            Subcomando::Show,
+            &["-s", "--format=%(trailers:key=Plan-Blob,valueonly)", &sha],
+        )
+        .unwrap();
+        assert_eq!(t.trim(), blob);
+    }
+
+    /// TASK-259, T1c (R1): un trailer literal con salto de linea (que
+    /// colaria un `Plan-Blob` falso), vacio, con `\r` o con una clave que no
+    /// es de letras y `-` da `error motivo=trailer-invalido` y no se llega a
+    /// `commit-tree`.
+    #[test]
+    fn fijo_con_salto_de_linea_no_se_firma() {
+        let d = repo("trailer-invalido");
+        let git = Git::nuevo().con_entorno(entorno(&d));
+        let malos: [(&'static str, &str); 5] = [
+            ("Lote", "abc 1/2\nPlan-Blob: 0123"),
+            ("Lote", "abc 1/2\r"),
+            ("Origen", ""),
+            ("Plan-Blob:", "x"),
+            ("Ori gen", "panel"),
+        ];
+        for (clave, valor) in malos {
+            let sello = Sello::Firmado {
+                trailers: vec![],
+                fijos: vec![(clave, valor.to_owned())],
+            };
+            let i = construir_commit_sellado(
+                &git,
+                &d,
+                "prueba",
+                None,
+                &[Cambio::nuevo("a.md", "a\n")],
+                "estado: approve\n\nOperacion: approve|x\n",
+                &sello,
+            )
+            .expect_err("trailer invalido");
+            assert_eq!(i.resultado, Resultado::Error, "{clave:?}");
+            assert_eq!(i.valor("motivo"), Some("trailer-invalido"), "{clave:?}");
+        }
+        assert!(
+            !git.registro()
+                .iter()
+                .any(|l| l.starts_with("git commit-tree")),
+            "{:?}",
+            git.registro()
+        );
+        assert!(fijo_valido("Lote", "0123456789abcdef0123456789abcdef 1/2"));
+        assert!(fijo_valido("Origen", "panel"));
+    }
+
+    /// Un commit de lote de `n` en la posicion `k` hace `hace` segundos de
+    /// [`AHORA_LOTES`].
+    fn de_lote(id: &str, k: usize, n: usize, hace: u64, tarea: &str) -> CommitDeLote {
+        CommitDeLote {
+            instante: AHORA_LOTES - hace,
+            marca: crate::plan::aprobar::MarcaLote {
+                id: id.repeat(32),
+                k,
+                n,
+                origen: crate::plan::aprobar::OrigenLote::Panel,
+            },
+            tarea: tarea.to_owned(),
+            login: "ana".to_owned(),
+        }
+    }
+
+    const AHORA_LOTES: u64 = 1_800_000_000;
+
+    /// TASK-259, T2b: un lote de 1 no avisa; uno de hace 72 h + 1 s
+    /// tampoco y uno justo en el limite si; un `1/3` avisa con una hecha de
+    /// tres; dos lotes salen por separado, con sus tareas en orden de `k`.
+    #[test]
+    fn lotes_a_avisar_por_ventana_y_tamano() {
+        let commits = [
+            de_lote("a", 1, 1, 10, "TASK-001"),
+            de_lote("b", 1, 2, VENTANA_LOTES + 1, "TASK-002"),
+            de_lote("c", 2, 2, VENTANA_LOTES, "TASK-004"),
+            de_lote("d", 1, 3, 5, "TASK-005"),
+            de_lote("c", 1, 2, VENTANA_LOTES, "TASK-003"),
+        ];
+        let v = lotes_a_avisar(&commits, AHORA_LOTES);
+        let claves: Vec<String> = v.iter().map(LoteReciente::clave).collect();
+        assert_eq!(
+            claves,
+            [
+                format!("{}:2/2", "c".repeat(12)),
+                format!("{}:1/3", "d".repeat(12))
+            ]
+        );
+        assert_eq!(v[0].tareas, ["TASK-003", "TASK-004"]);
+        assert_eq!(v[0].instante, AHORA_LOTES - VENTANA_LOTES);
+        assert_eq!(v[1].tareas, ["TASK-005"]);
+        assert_eq!((v[1].n, v[1].login.as_str()), (3, "ana"));
+        // Uno del futuro (reloj adelantado) cuenta como reciente (R9).
+        let futuro = lotes_a_avisar(&[de_lote("e", 1, 2, 0, "TASK-006")], AHORA_LOTES - 60);
+        assert_eq!(futuro.len(), 1);
     }
 
     /// TASK-127: si git falla con la entrada por stdin, `con_entrada` da

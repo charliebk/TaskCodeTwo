@@ -441,6 +441,9 @@ pub(crate) struct Leido {
     ya_no_tuyas: Vec<(String, Quien)>,
     /// Lo que falta o cambio en `tareas/` respecto a su `HEAD` (TASK-229).
     sin_guardar: Option<SinGuardar>,
+    /// El commit leido de la rama de estado (TASK-259: de ahi lee `board`
+    /// los lotes de `approve`).
+    sha: Option<String>,
 }
 
 /// Lo que `status` y `board` anaden al informe y a los avisos cuando `tareas/`
@@ -460,6 +463,38 @@ fn anotar_sin_guardar(i: Informe, s: Option<&SinGuardar>, avisos: &mut Vec<Mensa
     i.con("tareas-sin-guardar", s.total().to_string())
 }
 
+/// Lo que `board` anade por los lotes de `approve` recientes (TASK-259,
+/// D6): la clave `lotes-recientes=<id12>:<hechas>/<n>,...` y un aviso por
+/// lote. Lectura auxiliar, como las fechas: si falla no se avisa ni se
+/// rompe la orden (el `no-comprobado` lo da `doctor`).
+fn anotar_lotes(i: Informe, e: &Entorno<'_>, l: &Leido, avisos: &mut Vec<Mensaje>) -> Informe {
+    let Some(sha) = l.sha.as_deref() else {
+        return i;
+    };
+    let lotes = crate::git::estado::lotes_recientes(e.git, e.dir, sha).unwrap_or_default();
+    if lotes.is_empty() {
+        return i;
+    }
+    avisos.extend(lotes.iter().map(|lote| {
+        let ids: Vec<String> = lote.tareas.iter().map(|t| sanear(t, MAX_QUIEN)).collect();
+        Mensaje::nuevo(&txt::AVISO_LOTES_RECIENTES)
+            .con("lote", corto(&lote.id))
+            .con("origen", lote.origen.texto())
+            .con("hechas", lote.tareas.len().to_string())
+            .con("n", lote.n.to_string())
+            .con("cuando", crate::fecha::instante(lote.instante))
+            .con("quien", sanear(&lote.login, MAX_QUIEN))
+            .con("ids", ids.join(", "))
+    }));
+    i.con_lista(
+        "lotes-recientes",
+        lotes
+            .iter()
+            .map(crate::git::estado::LoteReciente::clave)
+            .collect(),
+    )
+}
+
 /// El tablero del estado que conoce el clon de `dir` tras traer la rama de
 /// estado (F3-5b), con los avisos de personas. Sin rama de estado,
 /// `rechazada motivo=sin-rama-de-estado`.
@@ -472,6 +507,7 @@ pub(crate) fn tablero_en(g: &Git, dir: &Path, op: &str, con_local: bool) -> Resu
     } else {
         None
     };
+    let sha = vista.commit().map(str::to_owned);
     let commit = vista.commit().map(corto).unwrap_or_default();
     let s = situacion::calcular(&vista).map_err(|f: Fallo| f.informe(op))?;
     let (personas, ilegibles) = crate::roadmap::personas_y_aviso(g, dir);
@@ -502,6 +538,7 @@ pub(crate) fn tablero_en(g: &Git, dir: &Path, op: &str, con_local: bool) -> Resu
         ahora,
         ya_no_tuyas,
         sin_guardar,
+        sha,
     })
 }
 
@@ -740,6 +777,7 @@ pub fn board_en(
         );
         avisos.extend(avisos_ya_no_tuyas(&l.ya_no_tuyas));
     }
+    let i = anotar_lotes(i, e, &l, &mut avisos);
     let i = anotar_sin_guardar(i, l.sin_guardar.as_ref(), &mut avisos);
     Ok((texto, l.frescura.anotar(i), avisos))
 }
