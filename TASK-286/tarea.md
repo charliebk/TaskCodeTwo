@@ -46,7 +46,22 @@ Quitar al agente del dueno el camino de tc2 reasignar (D3a de la TASK-081, ciclo
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+**Implementado** (commit 95d93062, PR 51):
+- `reasignar` lanzado por el agente se rechaza con `requiere-persona` tambien sobre la tarea propia y sobre una libre (regla en `Reasignar::aplicar`, tras estado, «ya la lleva» y `permiso`), con codigo 3 y sin escribir. La persona reasigna por TTY; `liberar` de la propia por su agente sigue permitido.
+- Texto nuevo `REASIGNAR_SIN_PERSONA` y `QUE_REASIGNAR` en el catalogo es/en; referencia regenerada.
+- `quita_el_progreso` extraida en `lib.rs` con unitario (D4), porque M4 ya no podia cubrirlo por el binario.
+- Tests: c3, c8, uso_y_json, c5 de estimacion, m4 de progreso y dos unitarios ajustados; nuevos `n20_el_agente_nunca_asigna`, `n20_el_agente_no_reasigna_la_propia_y_si_la_libera` (propia y libre) y `quita_el_progreso_solo_al_soltar_la_tarea`.
+- ADR: adenda TASK-286 en F11-2 (y nota en la linea 80); F1-2 remite a ella.
+
+**Divergencias con el plan**: el n20 de integracion prueba tambien una tarea libre; `uso_y_json` toma la huella tras el fetch; c8 comprueba ademas `motivo=sin-publicar`.
+
+**Verificacion**: `tc2 verificar --perfil rapida` en verde (3057 s); 8 mutantes del implementador y 4 del revisor, todos en rojo.
+
+**Revision** (ronda 1, code-quality-reviewer, independiente): VERDE, 0 CRITICO, 0 IMPORTANTE, 1 MENOR.
+- M1 (MENOR, aceptado sin corregir por ciclo corto): el diagnostico `REASIGNAR_SIN_PERSONA` sugiere siempre `tc2 liberar {id}`, que no aplica con una tarea propia en-revision (estado-no-valido) ni con una libre (sin-cambios). Es solo una pista; el rechazo es correcto.
+- Observaciones sin hallazgo: el criterio 2 se prueba con `Quien::Persona` inyectado (como en TASK-285); `uso_y_json` ya no cubre el JSON de un reasignar correcto; F11-2 linea 361 conserva contexto historico.
+
+**Residuos declarados**: `--confirmar so` en reasignar queda para N2/N11; A5/RN-06 (TTY fabricado) lo contiene C1.
 
 ## Autorrevision
 
