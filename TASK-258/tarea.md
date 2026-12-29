@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-258-finish-por-post-del-panel-con-una-tarea"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ Seguimiento de la TASK-246: permitir finish desde el panel por POST solo con N=1
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-29T15:49:10Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-29T15:57:40Z | approve | automatico | persona | 0.1.0-rc.1 |
