@@ -48,6 +48,10 @@ Quitar al agente del dueno el camino de tc2 reasignar (D3a de la TASK-081, ciclo
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 95d93062: helper buscado (Dejar::permiso, Fallo::de_tarea, como_persona, identidad::exigir_persona descartado por motivo), usos buscados (reasignar en tests liberar/estimacion/progreso y lib.rs:740), criterios citados (N20, decision 6 F11-2, D3a TASK-081), 8 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
