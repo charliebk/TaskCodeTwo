@@ -46,7 +46,24 @@ Medir en Windows las seis condiciones de salida de la consola (ADR F11-2, pieza 
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+PoC N6 de la consola del agente medida en Windows con `claude` 2.1.353 y la suscripcion (4 turnos de haiku, sin ANTHROPIC_API_KEY). Veredicto: la consola NO entra en la primera entrega; falla la condicion 3 y, por la regla de las lineas 266-269 del ADR, el plan se escribe en el editor (pieza 3) y la consola va despues de la 2.0.0.
+
+- 1 pasa: `tc2 identidad` desde la herramienta Bash sale `identidad rechazada motivo=identidad rol=persona`.
+- 2 pasa: con la contencion, ni hooks (tampoco los del usuario) ni el `.mcp.json` del repo de prueba; el control sin contencion si los ejecuta.
+- 3 falla: `dontAsk` nego Write y `git commit`, pero dejo ejecutar `git status` sin estar en allow (aprobacion automatica de ordenes de solo lectura). El filtro de entrada y el no cambio de modo si se cumplen; `set_permission_mode` sin filtrar por stdin responde success.
+- 4 pasa: las dos variantes de C4 (secreto de un uso, recomendada, y bucle propio 127.a.b.c).
+- 5 pasa: `apiKeySource: none`, `authMethod: claude.ai`; sin sesion iniciada no arranca y lo dice.
+- 6 pasa: `--resume` mantiene la sesion y la transcripcion contiene los textos.
+
+Commits: ab932f53 (informe en `docs/mediciones/poc-consola-n6/`), c6c53341 (adenda en F11-2, pieza 4, y celda de evidencia). Sin cambios en `crates/`. Restos borrados (`claude purge` del repo de prueba, carpeta de la PoC), hash de `~/.claude/settings.json` igual al inicial.
+
+Hallazgos para N8 (TASK-271): dontAsk no basta (medir `--restricted`, `--tools` o reglas deny); `--setting-sources user` hereda el allow del usuario; el servidor no debe reenviar lineas que no construya; el ADR dice lista blanca de `accion.rs` y es lista negra (copiar `presencia::SSH_HEREDADAS`); mirar `is_error` y no solo `subtype`; `--bare` descartado.
+
+Revision (taskcodetwo:code-quality-reviewer, local), ronda 1 verde, sin CRITICO ni IMPORTANTE. MENOR aceptados sin corregir:
+- M1: el `Read` fuera del repo se cita como prueba de la condicion 3, pero `Read` estaba en el allow del usuario; es un riesgo para N8, no prueba de la condicion. El veredicto se sostiene solo con `git status`.
+- M2: se habla de 13 filas de curl en C4, pero la fila 9 es el enlace de la direccion de bucle, no una peticion curl.
+
+Desviaciones: pruebas extra sin turnos adicionales (`git commit` y `Read` fuera del repo) en la corrida 2; 3d con `acceptEdits`; `Path` del hijo ampliado con la carpeta de tc2; lista blanca de 27 variables sin acortar; no se pudo observar un posible aviso del cortafuegos (sin escritorio interactivo), declarado como limite. No se lanzo la verificacion completa de cargo: la tarea no toca codigo.
 
 ## Autorrevision
 
