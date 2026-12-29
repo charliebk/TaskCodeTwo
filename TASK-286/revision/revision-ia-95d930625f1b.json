@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "tarea": "TASK-286",
+  "pr": 51,
+  "sha": "95d930625f1ba46a624545ee5faaa997fff1e8cb",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 1,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 1 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 1 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M1",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/i18n/catalogo/ciclo.rs",
+        "linea": 63,
+        "descripcion": "El diagnostico REASIGNAR_SIN_PERSONA sugiere siempre 'tc2 liberar {id}', pero con una tarea propia en-revision liberar se rechaza estado-no-valido y con una tarea libre no hay nada tuyo que soltar (sin-cambios): la pista engana al agente en esos casos.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "el agente lanza tc2 reasignar TASK-003 beto sobre su propia tarea en estado en-revision y luego sigue la pista del diagnostico",
+          "esperado": "un diagnostico que no remita a tc2 liberar cuando liberar no aplica (en-revision o tarea libre)",
+          "obtenido": "rechazada motivo=requiere-persona con '...para soltar la tuya, tc2 liberar TASK-003', y tc2 liberar TASK-003 da rechazada motivo=estado-no-valido"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
