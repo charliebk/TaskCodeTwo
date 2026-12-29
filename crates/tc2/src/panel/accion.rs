@@ -4,7 +4,8 @@
 //!
 //! [`ejecutar`] lanza **un** hijo por lote: `tc2 approve TASK-a TASK-b ...
 //! --confirmar so --vistas TASK-a=<v>,...` (o `tc2 finish TASK-NNN
-//! --confirmar so`, solo de una tarea): el propio ejecutable ([`std::env::current_exe`], nunca un `tc2` del
+//! --confirmar so`, solo de una tarea; por el POST desde la TASK-258, que
+//! ya rechaza el lote, y el hijo exige la punta firmada): el propio ejecutable ([`std::env::current_exe`], nunca un `tc2` del
 //! `PATH`), sin entrada estandar y con un entorno sin tokens ni agentes de
 //! SSH ([`presencia::TOKENS_GH`], [`presencia::SSH_QUITADAS`] y los
 //! `TC2_TOKEN_*` de [`Rol::TODOS`]). El gesto de la
@@ -71,6 +72,16 @@ impl Verbo {
         match self {
             Self::Approve => crate::plan::aprobar::NOMBRE,
             Self::Finish => crate::terminar::NOMBRE,
+        }
+    }
+
+    /// Los dialogos que vera la persona con `n` tareas (D7 de la TASK-258):
+    /// en `approve`, el gesto del desafio y uno por cada commit firmado
+    /// (`1 + n`); en `finish`, solo el del desafio (sella sin firmar).
+    pub fn dialogos(self, n: usize) -> usize {
+        match self {
+            Self::Approve => 1 + n,
+            Self::Finish => 1,
         }
     }
 }

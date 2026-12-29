@@ -2039,6 +2039,143 @@ fn t2_1_finish_confirmado_rechaza_al_agente_y_las_puertas() {
     assert_eq!(rama_estado(&f, &bare), antes);
 }
 
+// --- TASK-258: la punta firmada en el desafio se exige al cerrar ---
+
+/// T2.1 (criterio 2, R1): sin puertas y con la rama mergeada en su punta P,
+/// mientras la persona confirma P otro clon empuja X a la rama y la mergea
+/// `--no-ff` en `develop`. `finish` trae, ve mergeada X y sale `rechazada
+/// motivo=version-cambiada rama=<RAMA>` sin escribir: la tarea sigue
+/// `en-revision`, la rama de estado igual y el desafio firmado es el de P.
+#[test]
+fn t258_finish_confirmado_con_la_punta_cambiada_tras_el_gesto_no_cierra() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("finish-258-t21");
+    let g = f.git();
+    let (bare, clon, _wt) = en_revision_local(&f, &g);
+    mergear_a_mano(&f, &bare, "persona");
+    let p = rev(&f, &clon, &format!("origin/{RAMA}"));
+    let antes = rama_estado(&f, &bare);
+    let r = Registro::default();
+    let confirmador = Fijo {
+        durante: Box::new(|| {
+            let otro = f.otro_clon(&bare, "intruso");
+            f.crudo(&otro, &["checkout", "-q", RAMA]);
+            escribir(&otro, "x.txt", "cambio tras el gesto\n");
+            f.crudo(&otro, &["add", "x.txt"]);
+            f.crudo(&otro, &["commit", "-q", "-m", "feat(TASK-001): x"]);
+            f.crudo(&otro, &["push", "-q", "origin", RAMA]);
+            f.crudo(&otro, &["checkout", "-q", "develop"]);
+            let rama = format!("origin/{RAMA}");
+            f.crudo(&otro, &["merge", "-q", "--no-ff", "-m", "merge x", &rama]);
+            f.crudo(&otro, &["push", "-q", "origin", "develop"]);
+        }),
+        ..Fijo::nuevo(concedida(), &r)
+    };
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(7, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+
+    let i = finish_confirmado(&g, &clon, &c);
+
+    assert_eq!(
+        i.linea(),
+        format!("finish rechazada id=TASK-001 motivo=version-cambiada rama={RAMA}")
+    );
+    let x = rev(&f, &clon, &format!("origin/{RAMA}"));
+    assert_ne!(x, p);
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert_eq!(rama_estado(&f, &bare), antes);
+    assert_eq!(
+        r.lineas(),
+        [
+            format!("confirmar finish TASK-001 {p}"),
+            "token".to_owned(),
+            "resolver".to_owned(),
+        ]
+    );
+}
+
+/// T2.2 (criterio 2, D6): sin el worktree ni ninguna ref de la rama de la
+/// tarea (ni `origin/<rama>` ni la local) no hay punta que confirmar:
+/// `rechazada motivo=sin-punta` sin pedir el gesto ni el token y sin tocar
+/// nada (huella intacta).
+#[test]
+fn t258_finish_confirmado_sin_punta_no_pide_el_gesto() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("finish-258-t22");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision_local(&f, &g);
+    f.crudo(
+        &clon,
+        &["worktree", "remove", "--force", wt.to_str().unwrap()],
+    );
+    f.crudo(&clon, &["branch", "-q", "-D", RAMA]);
+    let remota = format!("refs/remotes/origin/{RAMA}");
+    f.crudo(&clon, &["update-ref", "-d", &remota]);
+    let antes = f.huella(&bare, &clon);
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(7, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+
+    let i = finish_confirmado(&g, &clon, &c);
+
+    assert_eq!(i.linea(), "finish rechazada id=TASK-001 motivo=sin-punta");
+    assert!(r.lineas().is_empty(), "{:?}", r.lineas());
+    assert_eq!(f.huella(&bare, &clon), antes);
+}
+
+/// T2.3 (criterio 2, D3): un hotfix sin puertas con la confirmacion
+/// concedida sale `rechazada motivo=carril-no-soportado rama=<hotfix>` antes
+/// de integrar: sin conectar (`Nada` hace `panic!`) ni escribir en el remoto.
+#[test]
+fn t258_finish_confirmado_de_un_hotfix_no_integra() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("finish-258-t23");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision_sin_informe(&f, &g, repo_local(&f), &HOTFIX);
+    let sha = rev(&f, &wt, "HEAD");
+    guardar_informe_de(&g, &clon, HOTFIX.id, &ana().unwrap(), (&sha, true));
+    let antes = f.refs(&bare, &[]);
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(7, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+
+    let i = finish_confirmado(&g, &clon, &c);
+
+    assert_eq!(
+        i.linea(),
+        format!(
+            "finish rechazada id=TASK-001 motivo=carril-no-soportado rama={}",
+            HOTFIX.rama
+        )
+    );
+    assert_eq!(f.refs(&bare, &[]), antes);
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert!(wt.exists());
+}
+
 // --- TASK-285 (N19): `finish` exige la persona por cualquier camino ---
 
 /// T1 (criterio 1): sin puertas y con la rama ya mergeada por la persona,

@@ -43,6 +43,18 @@ crate::i18n::textos! {
         es: "finish --confirmar so solo se admite con modo_revision: local; con puertas (ci) finish espera la CI y mergea en develop, y eso se lanza desde la terminal de la persona",
         en: "finish --confirmar so is only allowed with modo_revision: local; with gates (ci) finish waits for CI and merges into develop, and that is run from the person's terminal",
     }
+    PUNTA_CAMBIADA {
+        es: "la rama {rama} de {id} cambio entre la confirmacion y el cierre: se confirmo {confirmada} y la mergeada es {actual}; no se ha escrito nada, vuelve a lanzar finish para confirmar la punta de ahora",
+        en: "the branch {rama} of {id} changed between the confirmation and the close: {confirmada} was confirmed and the merged one is {actual}; nothing was written, run finish again to confirm the current tip",
+    }
+    SIN_PUNTA {
+        es: "finish --confirmar so de {id}: no se ve la punta de su rama (ni origin/<rama> ni la rama local), asi que no hay nada que confirmar; no se ha pedido el gesto ni escrito nada",
+        en: "finish --confirmar so of {id}: the tip of its branch is not visible (neither origin/<branch> nor the local branch), so there is nothing to confirm; no gesture was requested and nothing was written",
+    }
+    HOTFIX_CONFIRMADO {
+        es: "finish --confirmar so de {id}: un hotfix ({rama} contra {base}) se cierra desde la terminal de la persona; no se ha escrito nada",
+        en: "finish --confirmar so of {id}: a hotfix ({rama} against {base}) is closed from the person's terminal; nothing was written",
+    }
     ACCION_ID_INVALIDO {
         es: "la accion del panel necesita IDs de tarea (TASK-NNN) validos y sin repetir, y finish uno solo",
         en: "the panel action needs valid task IDs (TASK-NNN) without repeats, and finish only one",

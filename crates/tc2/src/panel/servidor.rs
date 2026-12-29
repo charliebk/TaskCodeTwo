@@ -591,15 +591,19 @@ struct Pedido {
 #[serde(deny_unknown_fields)]
 struct PedidoTarea {
     id: String,
-    version: String,
+    /// Obligatoria en `approve`; en `finish` falta o es `null` (TASK-258).
+    #[serde(default)]
+    version: Option<String>,
 }
 
-/// `POST /api/v1/trabajos` con `{"verbo":"approve","tareas":[{"id","version"}]}`:
-/// 202 con el id del trabajo y los dialogos que vera la persona (1 + N), o
-/// 415 (no JSON), 411 (sin `Content-Length`), 400 (cuerpo malo, verbo que
-/// no es `approve`, sin tareas o mas de [`crate::presencia::MAX_LOTE`],
-/// proyecto de la 0.16) o 409 (otro trabajo en curso). Lo demas lo valida
-/// la accion antes de lanzar y lo dice el trabajo.
+/// `POST /api/v1/trabajos` con `{"verbo":"approve","tareas":[{"id","version"}]}`
+/// o, desde la TASK-258, `{"verbo":"finish","tareas":[{"id"}]}` (una sola
+/// tarea; la punta la firma el hijo): 202 con el id del trabajo y los
+/// dialogos que vera la persona ([`Verbo::dialogos`]), o 415 (no JSON), 411
+/// (sin `Content-Length`), 400 (cuerpo malo o con la `version` que no toca,
+/// otro verbo, sin tareas, mas de [`crate::presencia::MAX_LOTE`] o, en
+/// `finish`, mas de una; proyecto de la 0.16) o 409 (otro trabajo en curso).
+/// Lo demas lo valida la accion antes de lanzar y lo dice el trabajo.
 fn post_trabajo(ctx: &Contexto, t: &Arc<Trabajos>, p: &Peticion) -> Respuesta {
     let json = p.cabecera("content-type").is_some_and(|c| {
         c.split(';')
@@ -618,23 +622,32 @@ fn post_trabajo(ctx: &Contexto, t: &Arc<Trabajos>, p: &Peticion) -> Respuesta {
     let Ok(pedido) = serde_json::from_slice::<Pedido>(cuerpo) else {
         return error_json(400, "Bad Request", "cuerpo-invalido");
     };
-    // Solo `approve` (decision por defecto 1 de TASK-246): `finish` no entra
-    // en el lote.
-    if pedido.verbo != Verbo::Approve.orden() {
+    // `approve` en lote y `finish` de una tarea (TASK-258, D1).
+    let Some(verbo) = Verbo::TODOS.into_iter().find(|v| v.orden() == pedido.verbo) else {
         return error_json(400, "Bad Request", "verbo-invalido");
-    }
-    if pedido.tareas.is_empty() || pedido.tareas.len() > crate::presencia::MAX_LOTE {
+    };
+    let n = pedido.tareas.len();
+    if n == 0 || n > crate::presencia::MAX_LOTE || (verbo == Verbo::Finish && n != 1) {
         return error_json(400, "Bad Request", "tareas-invalidas");
     }
-    let vistas = pedido
+    // D4: la version vista solo en `approve`; `finish` la confirma el hijo
+    // con la punta de la rama.
+    let vistas: Option<Vec<Vista>> = pedido
         .tareas
         .into_iter()
-        .map(|x| Vista {
-            id: x.id,
-            version: x.version,
+        .map(|x| {
+            let version = match (verbo, x.version) {
+                (Verbo::Approve, Some(v)) => v,
+                (Verbo::Finish, None) => "-".to_owned(),
+                _ => return None,
+            };
+            Some(Vista { id: x.id, version })
         })
         .collect();
-    match t.lanzar(Verbo::Approve, vistas) {
+    let Some(vistas) = vistas else {
+        return error_json(400, "Bad Request", "cuerpo-invalido");
+    };
+    match t.lanzar(verbo, vistas) {
         Lanzado::Aceptado { id, dialogos } => {
             let cuerpo = serde_json::json!({ "trabajo": id, "dialogos_esperados": dialogos });
             Respuesta::nueva(202, "Accepted", web::JSON, cuerpo.to_string().into_bytes())
@@ -651,16 +664,35 @@ mod tests {
     use crate::panel::trabajo::Ejecutor;
     use std::sync::Mutex;
 
-    /// Doble de [`Ejecutor`] que apunta cada lote y contesta en el acto.
+    /// Doble de [`Ejecutor`] que apunta cada lote con su verbo y contesta en
+    /// el acto.
     #[derive(Default)]
-    struct Apunta(Mutex<Vec<Vec<Vista>>>);
+    struct Apunta(Mutex<Vec<(Verbo, Vec<Vista>)>>);
 
-    impl Ejecutor for Apunta {
-        fn ejecutar(&self, _: Verbo, vistas: &[Vista]) -> Result<Vec<String>, Informe> {
+    impl Apunta {
+        fn lotes(&self) -> Vec<(Verbo, Vec<Vista>)> {
             self.0
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .push(vistas.to_vec());
+                .clone()
+        }
+
+        /// Espera (como mucho 10 s) a que haya algun lote apuntado.
+        fn esperar(&self) -> Vec<(Verbo, Vec<Vista>)> {
+            let limite = std::time::Instant::now() + Duration::from_secs(10);
+            while self.lotes().is_empty() && std::time::Instant::now() < limite {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            self.lotes()
+        }
+    }
+
+    impl Ejecutor for Apunta {
+        fn ejecutar(&self, verbo: Verbo, vistas: &[Vista]) -> Result<Vec<String>, Informe> {
+            self.0
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .push((verbo, vistas.to_vec()));
             Ok(vec!["approve ok id=TASK-001 commit=abc".to_owned()])
         }
     }
@@ -692,6 +724,12 @@ mod tests {
             .map(|i| format!(r#"{{"id":"TASK-00{i}","version":"{}"}}"#, "ab".repeat(20)))
             .collect();
         let cuerpo = format!(r#"{{"verbo":"approve","tareas":[{}]}}"#, tareas.join(","));
+        post_con(ruta, origin, &cuerpo)
+    }
+
+    /// Un `POST` a `ruta` como [`post`] con el `cuerpo` JSON dado.
+    fn post_con(ruta: &str, origin: Option<&str>, cuerpo: &str) -> Peticion {
+        let cuerpo = cuerpo.to_owned();
         let mut p = peticion("POST", ruta, origin);
         p.cabeceras.extend([
             ("content-type".to_owned(), "application/json".to_owned()),
@@ -861,5 +899,77 @@ mod tests {
         assert_eq!(r.estado, 405);
         let r = responder(&lectura, &g, &post(RUTA_TRABAJOS, None));
         assert_eq!(r.estado, 403);
+    }
+
+    /// T1.1 (criterio 1 de la TASK-258): `finish` por el POST solo con una
+    /// tarea y sin `version` (o `null`); con dos, `400 tareas-invalidas` sin
+    /// lanzar; con `version`, `400 cuerpo-invalido`. Con una, 202 con un solo
+    /// dialogo y el ejecutor recibe `Verbo::Finish`. En `approve` la
+    /// `version` sigue siendo obligatoria.
+    #[test]
+    fn post_de_finish_solo_con_una_tarea() {
+        let g = Git::nuevo();
+        let propio = format!("http://127.0.0.1:{PUERTO}");
+        let v = "ab".repeat(20);
+        let error = |r: &Respuesta| {
+            let j: serde_json::Value = serde_json::from_slice(&r.cuerpo).unwrap_or_default();
+            (r.estado, j["error"].as_str().unwrap_or_default().to_owned())
+        };
+        let rechazos = [
+            (
+                r#"{"verbo":"finish","tareas":[{"id":"TASK-001"},{"id":"TASK-002"}]}"#.to_owned(),
+                "tareas-invalidas",
+            ),
+            (
+                format!(r#"{{"verbo":"finish","tareas":[{{"id":"TASK-001","version":"{v}"}}]}}"#),
+                "cuerpo-invalido",
+            ),
+            (
+                r#"{"verbo":"approve","tareas":[{"id":"TASK-001"}]}"#.to_owned(),
+                "cuerpo-invalido",
+            ),
+            (
+                r#"{"verbo":"approve","tareas":[{"id":"TASK-001","version":null}]}"#.to_owned(),
+                "cuerpo-invalido",
+            ),
+        ];
+        let e = Arc::new(Apunta::default());
+        let ctx = contexto(e.clone(), true);
+        for (cuerpo, motivo) in &rechazos {
+            let r = responder(&ctx, &g, &post_con(RUTA_TRABAJOS, Some(&propio), cuerpo));
+            assert_eq!(error(&r), (400, (*motivo).to_owned()), "{cuerpo}");
+        }
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(e.lotes().is_empty());
+
+        for cuerpo in [
+            r#"{"verbo":"finish","tareas":[{"id":"TASK-001"}]}"#,
+            r#"{"verbo":"finish","tareas":[{"id":"TASK-001","version":null}]}"#,
+        ] {
+            let e = Arc::new(Apunta::default());
+            let ctx = contexto(e.clone(), true);
+            let r = responder(&ctx, &g, &post_con(RUTA_TRABAJOS, Some(&propio), cuerpo));
+            assert_eq!(r.estado, 202, "{}", String::from_utf8_lossy(&r.cuerpo));
+            let j: serde_json::Value = serde_json::from_slice(&r.cuerpo).unwrap_or_default();
+            assert_eq!(j["dialogos_esperados"], 1, "{cuerpo}");
+            let lotes = e.esperar();
+            assert_eq!(lotes.len(), 1, "{cuerpo}");
+            assert_eq!(lotes[0].0, Verbo::Finish);
+            assert_eq!(
+                lotes[0].1,
+                [Vista {
+                    id: "TASK-001".to_owned(),
+                    version: "-".to_owned()
+                }]
+            );
+        }
+
+        // Control: `approve` de dos tareas con version, 1 + 2 dialogos.
+        let e = Arc::new(Apunta::default());
+        let ctx = contexto(e.clone(), true);
+        let r = responder(&ctx, &g, &post_de(RUTA_TRABAJOS, Some(&propio), 2));
+        let j: serde_json::Value = serde_json::from_slice(&r.cuerpo).unwrap_or_default();
+        assert_eq!((r.estado, j["dialogos_esperados"].clone()), (202, 3.into()));
+        assert_eq!(e.esperar()[0].0, Verbo::Approve);
     }
 }

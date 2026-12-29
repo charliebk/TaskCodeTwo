@@ -98,7 +98,7 @@ pub struct PorTarea {
 pub struct Trabajo {
     /// Su id (azar).
     pub trabajo: String,
-    /// La orden (`approve`).
+    /// La orden (`approve` o, de una tarea, `finish`).
     pub verbo: &'static str,
     /// En curso o terminado.
     pub estado: Estado,
@@ -116,7 +116,7 @@ pub enum Lanzado {
     Aceptado {
         /// Id del trabajo.
         id: String,
-        /// `1 + N`.
+        /// [`Verbo::dialogos`]: `1 + N` en `approve`, 1 en `finish`.
         dialogos: usize,
     },
     /// Ya hay un trabajo en curso: no se lanza nada (409).
@@ -171,7 +171,7 @@ impl Trabajos {
             cierre: None,
         });
         drop(actual);
-        let dialogos = vistas.len() + 1;
+        let dialogos = verbo.dialogos(vistas.len());
         let (yo, de) = (Arc::clone(self), id.clone());
         std::thread::spawn(move || {
             let _hueco = Hueco {

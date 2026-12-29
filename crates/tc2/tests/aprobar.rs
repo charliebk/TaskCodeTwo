@@ -797,8 +797,10 @@ fn t2_el_agente_confirmado_no_aprueba_y_quien_se_resuelve_cada_vez() {
 /// la clave desechable sin frase como `user.signingkey`, el confirmador real
 /// rechaza antes de traer ni escribir nada: en Windows,
 /// `clave-sin-proteger` (o `confirmacion` sin el OpenSSH del sistema); fuera
-/// de Windows, `confirmacion-no-disponible`. El camino de terminal daria
-/// otra linea (`identidad`, o el cierre de `finish`).
+/// de Windows, `confirmacion-no-disponible`. En `finish`, la tarea aun sin
+/// rama no tiene punta que confirmar: `sin-punta` antes del gesto
+/// (TASK-258, D6), que solo da el camino confirmado. El camino de terminal
+/// daria otra linea (`identidad`, o el cierre de `finish`).
 #[test]
 fn confirmar_so_por_el_binario_va_al_camino_confirmado() {
     let f = Fixture::nueva("approve-245-binario");
@@ -806,9 +808,8 @@ fn confirmar_so_por_el_binario_va_al_camino_confirmado() {
     let clave = f.clave_ssh();
     guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
     let antes = f.huella(&bare, &a);
-    let motivo = motivo_del_canario();
     let firmado = || firmado_aislado(&f, &clave);
-    for orden in ["approve", "finish"] {
+    for (orden, motivo) in [("approve", motivo_del_canario()), ("finish", "sin-punta")] {
         let (c, out, _) = tc2_con(&a, firmado(), &[orden, "TASK-001", "--confirmar", "so"]);
         assert_eq!(c, Some(3), "{out}");
         assert_eq!(
