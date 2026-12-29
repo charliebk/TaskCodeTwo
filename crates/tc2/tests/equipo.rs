@@ -453,7 +453,8 @@ impl Equipo {
             )),
             ..Apuntes::default()
         });
-        let beto = || Ok(Quien::Agente(cuenta(1002, "beto")));
+        // TASK-285: `finish` solo lo cierra la persona.
+        let beto = || Ok(Quien::Persona(cuenta(1002, "beto")));
         let i = lanzar_como(&g, self.clon("beto"), &beto, &doble, |e| {
             tc2::terminar::terminar_en(e, y).0
         });
@@ -481,7 +482,7 @@ impl Equipo {
             ),
             ..Apuntes::default()
         });
-        let carla = || Ok(Quien::Agente(cuenta(1003, "carla")));
+        let carla = || Ok(Quien::Persona(cuenta(1003, "carla")));
         let i = lanzar_como(&g, self.clon("carla"), &carla, &doble, |e| {
             tc2::terminar::terminar_en(e, x).0
         });

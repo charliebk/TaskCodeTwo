@@ -6,8 +6,8 @@ crate::i18n::textos! {
         en: "usage: finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so] (tokens of each phase's subagents)",
     }
     QUE_FINISH {
-        es: "Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision.",
-        en: "Merges the task PR if its gates are green and marks the task as finished. With --confirmar so (Windows, only with modo_revision: local), without a terminal: the person confirms with Windows Hello and the agent is rejected (motivo=identidad); with gates, rechazada motivo=modo-revision.",
+        es: "Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Solo la cierra la persona, en su terminal o con --confirmar so; el agente se rechaza con motivo=identidad rol=persona. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision.",
+        en: "Merges the task PR if its gates are green and marks the task as finished. Only the person closes it, from their terminal or with --confirmar so; the agent is rejected with motivo=identidad rol=persona. With --confirmar so (Windows, only with modo_revision: local), without a terminal: the person confirms with Windows Hello and the agent is rejected (motivo=identidad); with gates, rechazada motivo=modo-revision.",
     }
     CARRIL_NO_SOPORTADO {
         es: "la rama {rama} de la tarea {id} no va contra develop ni es un hotfix/* contra main: finish integra en develop y los hotfix/* en main (los lotes los integra lote)",

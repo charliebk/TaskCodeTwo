@@ -4,7 +4,10 @@
 //!
 //! Une piezas que ya existen (las de `review` y `descartar`):
 //!
-//! 1. `fetch`, el estado y quien la lanza; [`Terminar`] en seco: sus
+//! 1. Quien la lanza: solo la persona, por terminal o con `--confirmar so`
+//!    (TASK-285, RR-04); el agente sale `rechazada motivo=identidad
+//!    rol=persona` sin conectar. Despues `fetch`, el estado y
+//!    [`Terminar`] en seco: sus
 //!    rechazos (de otra persona, no `en-revision`, `## Resultado` sin
 //!    rellenar, sin la Regla 4D en el ultimo informe de la revision IA con
 //!    `arreglo=tc2 review TASK-NNN`) salen sin conectar. Ya
@@ -68,7 +71,7 @@ use crate::hallazgos::{Dictamen, Origen};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::presencia as txt_presencia;
 use crate::i18n::catalogo::terminar as txt;
-use crate::identidad::Quien;
+use crate::identidad::{self, Quien};
 use crate::metricas::FASES_TOKENS;
 use crate::metricas::fuente::fila_de_tarea;
 use crate::metricas::resumen::Resumen;
@@ -132,8 +135,8 @@ pub fn orden_confirmada(
 /// escribir nada, el desafio con la punta de la rama de la tarea
 /// ([`presencia::version_de_la_rama`]) y quien es tras el gesto
 /// ([`presencia::quien_confirmado`]: el agente se rechaza con
-/// `motivo=identidad rol=persona`, que el `finish` de terminal aun no
-/// exige); despues, el `finish` de siempre, solo con `modo_revision: local`
+/// `motivo=identidad rol=persona`, igual que en el `finish` de terminal,
+/// TASK-285); despues, el `finish` de siempre, solo con `modo_revision: local`
 /// (en `ci`, `rechazada motivo=modo-revision modo=ci` sin escribir).
 pub fn terminar_confirmado(
     e: &revision::Entorno<'_>,
@@ -316,13 +319,19 @@ fn mergeada_en_ci(
 }
 
 /// `confirmado`: el camino `--confirmar so` (TASK-245), que solo cierra con
-/// `modo_revision: local`.
+/// `modo_revision: local`. Por los dos caminos, lo primero es exigir a la
+/// persona (TASK-285): el agente sale `rechazada motivo=identidad
+/// rol=persona` sin traer ni leer nada.
 fn paso(
     e: &revision::Entorno<'_>,
     id: &str,
     tokens: TokensPorFase,
     confirmado: bool,
 ) -> Result<(Informe, Option<Resumen>), Informe> {
+    // TASK-285: solo la persona cierra, por terminal y por `--confirmar so`
+    // (RR-04), antes de traer ni leer nada, como `approve`.
+    let quien =
+        identidad::exigir_persona(NOMBRE, &txt_presencia::FINISH_SIN_PERSONA, (e.base.quien)())?;
     let (g, dir) = (e.base.git, e.base.dir);
     // 1. Lo de ahora del remoto, el modo de la base (una vez; si no se lee,
     // el suelo `Ci`, que solo cambia el `arreglo=` y despues para en
@@ -340,7 +349,6 @@ fn paso(
             .diagnostico(&txt_presencia::MODO_REVISION_CI));
     }
     let vista = estado::leer(g, dir)?;
-    let quien = (e.base.quien)()?;
     let mut op = Terminar::nueva(id, &quien, e.base.ahora)
         .con_modo(modo)
         .con_tokens(tokens);

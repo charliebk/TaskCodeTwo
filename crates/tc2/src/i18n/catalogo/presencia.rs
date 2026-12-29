@@ -36,8 +36,8 @@ crate::i18n::textos! {
         en: "the plan of {id} changed between the confirmation and the seal: {confirmada} was confirmed and it is now {actual}; run approve again to confirm the current plan",
     }
     FINISH_SIN_PERSONA {
-        es: "finish --confirmar so solo lo cierra una persona de la lista (token de gh tras la confirmacion): el agente no cierra (RR-04)",
-        en: "finish --confirmar so is only closed by a person on the list (gh token after the confirmation): the agent does not close (RR-04)",
+        es: "finish solo lo cierra una persona de la lista: en su terminal con TC2_TOKEN_PERSONA o con --confirmar so (token de gh tras la confirmacion); el agente no cierra (RR-04)",
+        en: "finish is only closed by a person on the list: from their terminal with TC2_TOKEN_PERSONA or with --confirmar so (gh token after the confirmation); the agent does not close (RR-04)",
     }
     MODO_REVISION_CI {
         es: "finish --confirmar so solo se admite con modo_revision: local; con puertas (ci) finish espera la CI y mergea en develop, y eso se lanza desde la terminal de la persona",
