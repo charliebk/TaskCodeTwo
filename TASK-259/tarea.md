@@ -47,6 +47,10 @@ Seguimiento de la TASK-246: los commits de un lote de approve llevan trailers Or
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 6d919f28: helper buscado (Sello::Firmado, construir_commit_sellado, Desafio::nonce, sacar_vistas->sacar_valor, trailer_de movido, aprobacion_vigente, patron ya_no_tuyas y hallazgo worktree), usos buscados (constructores de Sello, lectores de mensajes de la rama de estado, aprobar_lote_confirmado), criterios citados (seguimiento adenda TASK-246 de F11-1), 17 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
