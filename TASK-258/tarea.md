@@ -45,7 +45,22 @@ Seguimiento de la TASK-246: permitir finish desde el panel por POST solo con N=1
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+**Implementado** (commit 109a841a, PR 52):
+- `finish --confirmar so` exige en `integrar` que el `head` de `merge_de_la_rama` (una sola lectura, la que cierra) sea la punta firmada en el desafio; si no, `rechazada motivo=version-cambiada rama=<r>` sin escribir. `paso` recibe `confirmada: Option<&str>` (terminal: `None`).
+- Punta `-`: `rechazada motivo=sin-punta` antes del gesto y sin red (D6). Hotfix confirmado: `carril-no-soportado` antes de integrar (D3).
+- Panel: el POST admite `finish` con exactamente 1 tarea (`400 tareas-invalidas` sin lanzar), `version` ausente o null en finish y obligatoria en approve (`400 cuerpo-invalido`), lanza con el verbo pedido; `Verbo::dialogos` (approve 1+N, finish 1).
+- i18n: `PUNTA_CAMBIADA`, `SIN_PUNTA`, `HOTFIX_CONFIRMADO` en es/en.
+- ADR: adenda TASK-258 en F11-1; seguimiento de la decision 1 de TASK-246 cumplido.
+
+**Divergencias con el plan**: ajuste de `tests/aprobar.rs::confirmar_so_por_el_binario_va_al_camino_confirmado` (con D6 el finish de una tarea sin rama sale sin-punta); T1.1 comprueba algo mas que el plan; T2.3 comprueba refs del bare, estado y worktree en vez de la huella completa (el rechazo va tras el fetch).
+
+**Verificacion**: `tc2 verificar --perfil rapida` en verde (2802 s); 9 mutantes del implementador y 6 del revisor, todos en rojo. La prueba manual en Windows desde el panel no se ha hecho (sin boton en la UI hasta N5, D5).
+
+**Revision** (ronda 1, code-quality-reviewer, independiente): VERDE, 0 CRITICO, 0 IMPORTANTE, 1 MENOR.
+- H1 (MENOR, aceptado sin corregir por ciclo corto, llevado a la tarea de seguimiento TASK-289): el test del binario ya no fija que finish --confirmar so use el confirmador real, porque la tarea del fixture no tiene rama y sale sin-punta antes.
+- Observaciones (tambien en TASK-289): el hotfix confirmado pide el gesto antes de rechazarse; la ayuda de finish no nombra los rechazos nuevos; la tabla de la adenda no tiene fila para D5.
+
+**Limites aceptados**: sin fetch antes del gesto (rechazo falso posible con ref local vieja, se resuelve reintentando; raiz en N2); Hello facial vale presente; tc2 compilado por el agente no contenido (TASK-257).
 
 ## Autorrevision
 
