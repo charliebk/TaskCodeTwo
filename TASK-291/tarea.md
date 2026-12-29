@@ -1,0 +1,54 @@
+---
+formato: 2
+id: "TASK-291"
+titulo: "N2 parte b: --confirmar so en pedir-cambios, reasignar, liberar y dependencias"
+tipo: "feature"
+sprint: 0
+etiquetas: ["seguridad"]
+complejidad: "media"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "feature/task-291-n2-parte-b-confirmar-so-en-pedir-cambios"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-29T19:59:38Z"
+  nivel: "repo"
+  n: 286
+  por_fase: {implementacion: [45, 74], rondas: [0, 36], cierre: [37, 64]}
+  total: [99, 153]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-29"
+actualizado: "2026-12-29"
+dependencias: ["TASK-265"]
+---
+## Objetivo
+
+Troceo de la TASK-265 (parte b del plan): las ordenes de tarea approve --pedir-cambios, reasignar, liberar y dependencias aceptan --confirmar so sobre previo_confirmado (TASK-265 parte a), con version que ata los argumentos, comprobacion tras el gesto (con_version y exigir_version) y textos USO_* al dia. El camino de terminal no cambia.
+
+## Criterios de aceptacion
+
+- [ ] Cada una de las cuatro ordenes rechaza sin firma valida sin escribir (test)
+- [ ] reasignar y dependencias con version remota distinta dan version-cambiada antes del gesto (test)
+- [ ] pedir-cambios firma verbo=pedir-cambios (test)
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
