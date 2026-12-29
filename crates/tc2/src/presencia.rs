@@ -1,8 +1,11 @@
 //! Confirmacion personal (TASK-245, F11-9b; adenda TASK-245 del ADR F11-1):
-//! el camino `--confirmar so` de `approve` y `finish`.
+//! el camino `--confirmar so` de `approve`, `finish`, `criterios` y
+//! `ronda-extra` (y, con TASK-291 y TASK-292, del resto de [`Verbo`]).
 //!
 //! La confirmacion no es un «si» delante de la operacion: es una **firma**
-//! de un [`Desafio`] (verbo, id, version y un `nonce`) con la clave de firma
+//! de un [`Desafio`] (el [`Verbo`] cerrado, id, version y un `nonce`; un
+//! verbo no comparte nombre con otro, asi que la firma de uno no vale para
+//! otro, TASK-265) con la clave de firma
 //! de la persona (`user.signingkey`), que tiene que ser FIDO
 //! ([`Proteccion::Fido`], una `ecdsa-sk` con Windows Hello; con frase no
 //! vale: [`admite`]). La pide el propio proceso que hace la operacion, por
@@ -14,12 +17,21 @@
 //! clave `-sk` cada firma sigue pidiendo el gesto. Se
 //! verifica con `ssh-keygen -Y verify` sin `no-touch-required`.
 //!
+//! Antes del gesto ([`previo_confirmado`], TASK-265, adenda TASK-265 del
+//! ADR F11-2, D2): el cerrojo de la confirmacion del usuario, la version
+//! vista (la del clon sin red, o la de `--vistas`), un `fetch` de `origin`
+//! (sin token, con las credenciales de git de siempre, y sin escribir la
+//! rama de estado) y la version de ahora; si difieren, `rechazada
+//! motivo=version-cambiada` sin desafio ni gesto. La comprobacion tras el
+//! gesto (la version confirmada es la que se escribe) sigue en cada
+//! operacion.
+//!
 //! Solo con [`Veredicto::Concedida`], y despues, se lee el token de la
 //! persona con `gh auth token` ([`FuenteToken`], decision 2 de Carlos), se
 //! resuelve la identidad como con terminal ([`crate::identidad::resolver`])
 //! y se exige a la persona ([`crate::identidad::exigir_persona`]). Cualquier
-//! otro veredicto falla cerrado antes de leer el token, de traer nada y de
-//! escribir nada: `rechazada motivo=confirmacion`,
+//! otro veredicto falla cerrado antes de leer el token y de escribir nada:
+//! `rechazada motivo=confirmacion`,
 //! `motivo=confirmacion-no-disponible` (fuera de Windows, decision 3) o
 //! `motivo=clave-sin-proteger` (decision 1).
 //!
@@ -80,16 +92,89 @@ pub const MAX_LOTE: usize = 5;
 /// propio lote.
 pub const FICHERO_CONFIRMACION: &str = "confirmacion.lock";
 
-/// Lo que se confirma: la orden, las tareas con la version que se va a
-/// escribir de cada una (el `Plan-Blob` en `approve`, la punta de la rama en
-/// `finish`) y un `nonce` de [`crate::panel::aleatorio_hex`]. Lo construye
-/// el propio proceso que hace la operacion, leyendo la rama de estado (regla
-/// 4 de la seccion TASK-223 de F11-1). Un lote de `approve` (TASK-246) es un
-/// solo desafio con la lista entera; una tarea es un lote de 1.
+/// Lo que se confirma por `--confirmar so` (TASK-265): una lista cerrada,
+/// un nombre por verbo y ninguno repetido, que va firmado en
+/// [`Desafio::texto`] (`verbo=<nombre>`). Asi la firma de un verbo no vale
+/// para otro, tambien cuando comparten orden (`approve --pedir-cambios`
+/// firma `pedir-cambios`, no `approve`). No es `panel::accion::Verbo`, que
+/// es el contrato HTTP del panel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Verbo {
+    /// `approve` de una tarea o un lote.
+    Approve,
+    /// `approve TASK-NNN --pedir-cambios` (TASK-291).
+    PedirCambios,
+    /// `finish`.
+    Finish,
+    /// `criterios`.
+    Criterios,
+    /// `ronda-extra`.
+    RondaExtra,
+    /// `reasignar` (TASK-291).
+    Reasignar,
+    /// `liberar` (TASK-291).
+    Liberar,
+    /// `dependencias` (TASK-291).
+    Dependencias,
+    /// `confiar` (TASK-292), de repo.
+    Confiar,
+    /// `init` (TASK-292), de repo.
+    Init,
+    /// `actualizar --plan` (TASK-292), de repo.
+    Actualizar,
+}
+
+impl Verbo {
+    /// Todos, en orden.
+    pub const TODOS: [Self; 11] = [
+        Self::Approve,
+        Self::PedirCambios,
+        Self::Finish,
+        Self::Criterios,
+        Self::RondaExtra,
+        Self::Reasignar,
+        Self::Liberar,
+        Self::Dependencias,
+        Self::Confiar,
+        Self::Init,
+        Self::Actualizar,
+    ];
+
+    /// El nombre que se firma (`verbo=<nombre>`).
+    pub fn nombre(self) -> &'static str {
+        match self {
+            Self::Approve => "approve",
+            Self::PedirCambios => "pedir-cambios",
+            Self::Finish => "finish",
+            Self::Criterios => "criterios",
+            Self::RondaExtra => "ronda-extra",
+            Self::Reasignar => "reasignar",
+            Self::Liberar => "liberar",
+            Self::Dependencias => "dependencias",
+            Self::Confiar => "confiar",
+            Self::Init => "init",
+            Self::Actualizar => "actualizar",
+        }
+    }
+
+    /// Si el verbo es de repo (no de una tarea): sus lineas firmadas son
+    /// `objeto=<clave|repo> version=<v>`.
+    pub fn de_repo(self) -> bool {
+        matches!(self, Self::Confiar | Self::Init | Self::Actualizar)
+    }
+}
+
+/// Lo que se confirma: el [`Verbo`], las tareas (u objetos, en los verbos
+/// de repo) con la version que se va a escribir de cada una (el `Plan-Blob`
+/// en `approve`, la punta de la rama en `finish`) y un `nonce` de
+/// [`crate::panel::aleatorio_hex`]. Lo construye el propio proceso que hace
+/// la operacion, leyendo la rama de estado (regla 4 de la seccion TASK-223
+/// de F11-1). Un lote de `approve` (TASK-246) es un solo desafio con la
+/// lista entera; una tarea es un lote de 1.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Desafio {
-    /// Orden (`approve` o `finish`).
-    pub verbo: String,
+    /// Lo que se confirma.
+    pub verbo: Verbo,
     /// `(id, version)` de cada tarea, en el orden del lote.
     pub tareas: Vec<(String, String)>,
     /// Azar de un solo uso.
@@ -99,20 +184,20 @@ pub struct Desafio {
 impl Desafio {
     /// Desafio de `verbo` sobre `tareas` (`(id, version)`), con un `nonce`
     /// nuevo. Sin azar del sistema, `error` (no se firma nada predecible).
-    pub fn nuevo(verbo: &str, tareas: &[(&str, &str)]) -> Paso<Self> {
+    pub fn nuevo(verbo: Verbo, tareas: &[(&str, &str)]) -> Paso<Self> {
         let tareas: Vec<(String, String)> = tareas
             .iter()
             .map(|(id, v)| ((*id).to_owned(), (*v).to_owned()))
             .collect();
         let Some(nonce) = crate::panel::aleatorio_hex(16) else {
             return Err(rechazo_de(
-                verbo,
+                verbo.nombre(),
                 &ids_de(&tareas),
                 &Veredicto::Error("sin-azar".to_owned()),
             ));
         };
         Ok(Self {
-            verbo: verbo.to_owned(),
+            verbo,
             tareas,
             nonce,
         })
@@ -123,12 +208,20 @@ impl Desafio {
         ids_de(&self.tareas)
     }
 
-    /// El texto fijo que se firma: una linea `tarea=<id> version=<v>` por
-    /// tarea.
+    /// El texto fijo que se firma: la cabecera [`NAMESPACE`], la linea
+    /// `verbo=<nombre>` ([`Verbo::nombre`]), una linea `tarea=<id>
+    /// version=<v>` por tarea (`objeto=<clave|repo> version=<v>` en los
+    /// verbos de repo) y la del `nonce`. El de los verbos de antes de
+    /// TASK-265 (`approve`, `finish`) es el mismo byte a byte.
     pub fn texto(&self) -> String {
-        let mut s = format!("{NAMESPACE}\nverbo={}\n", self.verbo);
+        let clave = if self.verbo.de_repo() {
+            "objeto"
+        } else {
+            "tarea"
+        };
+        let mut s = format!("{NAMESPACE}\nverbo={}\n", self.verbo.nombre());
         for (id, v) in &self.tareas {
-            s.push_str(&format!("tarea={id} version={v}\n"));
+            s.push_str(&format!("{clave}={id} version={v}\n"));
         }
         s.push_str(&format!("nonce={}\n", self.nonce));
         s
@@ -316,6 +409,99 @@ pub fn quien_confirmado(
         .token_persona()
         .and_then(|t| (c.resolver)(Box::new(credenciales_con(t))));
     identidad::exigir_persona(op, mensaje, quien)
+}
+
+/// Un rechazo de [`previo_confirmado`]: la tarea culpable, si es de una
+/// (en un lote, las demas salen `no-tocada`), y su informe.
+pub type Rechazo = (Option<String>, Informe);
+
+/// Lo que deja [`previo_confirmado`] para la operacion: el cerrojo de la
+/// confirmacion (que se tiene hasta el final), quien es tras el gesto, la
+/// version confirmada de cada tarea (en el orden de los IDs) y el `nonce`
+/// del desafio.
+pub struct Previo {
+    /// Cerrojo de la confirmacion del usuario ([`tomar_confirmacion`]).
+    pub cerrojo: estado::Cerrojo,
+    /// La persona que confirmo.
+    pub quien: Quien,
+    /// `(id, version)` confirmadas.
+    pub versiones: Vec<(String, String)>,
+    /// `nonce` del desafio firmado.
+    pub nonce: String,
+}
+
+/// Lo comun de toda orden por `--confirmar so` antes de escribir nada
+/// (TASK-265; une lo que hacian aparte `approve`, `finish`, `criterios` y
+/// `ronda-extra`), en este orden:
+///
+/// 1. El cerrojo de la confirmacion del usuario ([`tomar_confirmacion`]).
+/// 2. `leer(false)`: la version de cada uno de `ids` en este clon, sin red.
+/// 3. `traer()`: el `fetch` de `origin` (D2 de la adenda TASK-265 del ADR
+///    F11-2: sin token y sin escribir la rama de estado).
+/// 4. `leer(true)`: la version de ahora (con `true`, la operacion comprueba
+///    tambien lo que solo vale tras el `fetch`: `no-pendiente`, `sin-punta`).
+/// 5. Tarea a tarea, en orden: su rechazo del paso 4, si lo tiene, y si no,
+///    su version de ahora contra la vista: la de `vistas` si se dio (el
+///    `--vistas` de `approve`), si no la del paso 2. Si difiere, `rechazada
+///    motivo=version-cambiada` de esa tarea, sin desafio ni gesto.
+/// 6. El [`Desafio`] de `verbo` con las versiones de ahora y
+///    [`quien_confirmado`] (solo la persona, con `sin_persona`).
+///
+/// `leer` da un resultado por tarea (en el orden de `ids`); su `Err` de
+/// fuera no es de ninguna. `op` es la orden de las lineas (la de
+/// `--pedir-cambios` es `approve` aunque su verbo sea otro).
+pub fn previo_confirmado(
+    c: &Confirmacion<'_>,
+    (op, verbo, ids): (&str, Verbo, &[&str]),
+    sin_persona: &'static Texto,
+    leer: &dyn Fn(bool) -> Paso<Vec<Paso<String>>>,
+    traer: &dyn Fn() -> Paso<()>,
+    vistas: &[Option<String>],
+) -> Result<Previo, Rechazo> {
+    let sin = |i: Informe| (None, i);
+    let cerrojo = tomar_confirmacion(c.carpeta_usuario, op, &ids.join(",")).map_err(sin)?;
+    let antes = leer(false).map_err(sin)?;
+    traer().map_err(sin)?;
+    let ahora = leer(true).map_err(sin)?;
+    if antes.len() != ids.len() || ahora.len() != ids.len() {
+        return Err(sin(Informe::nuevo(op, Resultado::Error)));
+    }
+    let mut versiones = Vec::with_capacity(ids.len());
+    for ((id, ahora), antes) in ids.iter().zip(ahora).zip(&antes) {
+        let de = |i: Informe| (Some((*id).to_owned()), i);
+        let actual = ahora.map_err(de)?;
+        let (vista, dada) = match vistas.get(versiones.len()).and_then(Option::as_deref) {
+            Some(v) => (v, true),
+            None => (antes.as_deref().map_err(|i| de(i.clone()))?, false),
+        };
+        if vista != actual {
+            let m = if dada {
+                Mensaje::nuevo(&txt::LOTE_VERSION_VISTA)
+            } else {
+                Mensaje::nuevo(&txt::VERSION_REMOTA_CAMBIADA).con("op", op)
+            };
+            return Err(de(Informe::nuevo(op, Resultado::Rechazada)
+                .con("motivo", "version-cambiada")
+                .diagnostico(
+                    m.con("id", *id)
+                        .con("vista", vista)
+                        .con("actual", actual.as_str()),
+                )));
+        }
+        versiones.push(((*id).to_owned(), actual));
+    }
+    let pares: Vec<(&str, &str)> = versiones
+        .iter()
+        .map(|(id, v)| (id.as_str(), v.as_str()))
+        .collect();
+    let d = Desafio::nuevo(verbo, &pares).map_err(sin)?;
+    let quien = quien_confirmado(op, sin_persona, &d, c).map_err(sin)?;
+    Ok(Previo {
+        cerrojo,
+        quien,
+        versiones,
+        nonce: d.nonce,
+    })
 }
 
 /// Las credenciales del camino confirmado: el token de la persona es `t`
@@ -867,7 +1053,7 @@ mod tests {
             privada: None,
             es_windows: false,
         };
-        let d = Desafio::nuevo("approve", &[("TASK-001", "-")]).unwrap_or_else(|i| {
+        let d = Desafio::nuevo(Verbo::Approve, &[("TASK-001", "-")]).unwrap_or_else(|i| {
             unreachable!("{}", i.linea());
         });
         assert_eq!(f.confirmar(&d), Veredicto::NoDisponible);
@@ -1001,6 +1187,90 @@ mod tests {
         assert!(fichero.is_file());
         assert!(tomar().is_ok());
         Ok(())
+    }
+
+    /// Criterio 3 de TASK-265: cada verbo firma su nombre en la linea
+    /// `verbo=`, los nombres no se repiten (la firma de uno no vale para
+    /// otro) y `pedir-cambios` no es `approve`; los de repo firman
+    /// `objeto=`, los de tarea `tarea=`.
+    #[test]
+    fn cada_verbo_firma_su_nombre() {
+        let mut nombres = std::collections::BTreeSet::new();
+        for v in Verbo::TODOS {
+            let d = Desafio::nuevo(v, &[("TASK-001", "abc")]).unwrap_or_else(|i| {
+                unreachable!("{}", i.linea());
+            });
+            assert_eq!(d.verbo, v);
+            let texto = d.texto();
+            let mut lineas = texto.lines();
+            assert_eq!(lineas.next(), Some(NAMESPACE));
+            assert_eq!(
+                lineas.next(),
+                Some(format!("verbo={}", v.nombre()).as_str()),
+                "{v:?}"
+            );
+            let clave = if v.de_repo() { "objeto" } else { "tarea" };
+            assert_eq!(
+                lineas.next(),
+                Some(format!("{clave}=TASK-001 version=abc").as_str()),
+                "{v:?}"
+            );
+            assert!(nombres.insert(v.nombre()), "repetido: {}", v.nombre());
+        }
+        assert_eq!(nombres.len(), Verbo::TODOS.len());
+        assert_eq!(Verbo::PedirCambios.nombre(), "pedir-cambios");
+        assert_eq!(Verbo::Approve.nombre(), crate::plan::aprobar::NOMBRE);
+        assert_eq!(Verbo::Finish.nombre(), crate::terminar::NOMBRE);
+        assert_eq!(Verbo::Criterios.nombre(), crate::ciclo::criterios::NOMBRE);
+        assert_eq!(
+            Verbo::RondaExtra.nombre(),
+            crate::ciclo::ronda_extra::NOMBRE
+        );
+        assert_eq!(
+            Verbo::Dependencias.nombre(),
+            crate::ciclo::dependencias::NOMBRE
+        );
+        assert_eq!(Verbo::Confiar.nombre(), crate::confianza::NOMBRE);
+        assert_eq!(Verbo::Init.nombre(), crate::init::NOMBRE);
+        assert_eq!(Verbo::Actualizar.nombre(), crate::actualizar_cli::NOMBRE);
+        let de_repo: Vec<Verbo> = Verbo::TODOS.into_iter().filter(|v| v.de_repo()).collect();
+        assert_eq!(de_repo, [Verbo::Confiar, Verbo::Init, Verbo::Actualizar]);
+    }
+
+    /// Criterio 3 de TASK-265 (dorado): el texto firmado de `approve` (un
+    /// lote) y de `finish` es byte a byte el de antes de `Verbo`.
+    #[test]
+    fn el_texto_de_approve_y_finish_no_cambia() {
+        let approve = Desafio {
+            verbo: Verbo::Approve,
+            tareas: vec![
+                (
+                    "TASK-001".to_owned(),
+                    "ce013625030ba8dba906f756967f9e9ca394464a".to_owned(),
+                ),
+                ("TASK-002".to_owned(), "-".to_owned()),
+            ],
+            nonce: "0123456789abcdef0123456789abcdef".to_owned(),
+        };
+        assert_eq!(
+            approve.texto(),
+            "tc2-confirmacion\nverbo=approve\n\
+             tarea=TASK-001 version=ce013625030ba8dba906f756967f9e9ca394464a\n\
+             tarea=TASK-002 version=-\n\
+             nonce=0123456789abcdef0123456789abcdef\n"
+        );
+        let finish = Desafio {
+            verbo: Verbo::Finish,
+            tareas: vec![("TASK-007".to_owned(), "a".repeat(40))],
+            nonce: "ff".to_owned(),
+        };
+        assert_eq!(
+            finish.texto(),
+            format!(
+                "tc2-confirmacion\nverbo=finish\ntarea=TASK-007 version={}\nnonce=ff\n",
+                "a".repeat(40)
+            )
+        );
     }
 
     /// Sin carpeta de datos del usuario (TASK-266, D3): `error` sin pedir

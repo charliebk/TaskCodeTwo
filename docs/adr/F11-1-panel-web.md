@@ -596,6 +596,10 @@ La sección «Dirección: el panel como gestor de tareas» y el modo trabajo aco
 
 `panel::servidor::tests::post_de_finish_solo_con_una_tarea` (T1.1), `tests/panel_servidor.rs::post_como_curl_da_403_con_el_servidor_real` (T1.2, `finish` de dos tareas con el servidor real), y en `tests/terminar.rs`: `t258_finish_confirmado_con_la_punta_cambiada_tras_el_gesto_no_cierra` (T2.1), `t258_finish_confirmado_sin_punta_no_pide_el_gesto` (T2.2) y `t258_finish_confirmado_de_un_hotfix_no_integra` (T2.3); el control positivo sigue siendo `t1_finish_confirmado_solo_cierra_con_la_confirmacion`.
 
+### Nota TASK-265 (2026-12-29): `fetch` antes del gesto
+
+La N2 (TASK-265, adenda TASK-265 de F11-2, pieza 2) cambia D2 y D6 en lo que dicen de la red: `finish --confirmar so` ya trae `origin` **antes** del gesto (`presencia::previo_confirmado`) y compara la punta que tenía el clon con la de ahora; si difieren, `rechazada motivo=version-cambiada` sin desafío ni gesto. Con eso el «rechazo por una ref local vieja» de arriba llega antes del gesto, sin pedirlo (la ref queda al día y relanzar firma la punta de ahora), y `sin-punta` se decide tras el `fetch` (una rama que solo esté en `origin` ya tiene punta). La comparación en el punto de uso (`integrar`, D2) no cambia: lo que se empuje durante el gesto sigue saliendo `version-cambiada rama=<r>`. `t258_finish_confirmado_sin_punta_no_pide_el_gesto` borra ahora la rama también en el remoto.
+
 ## Adenda TASK-259: trailers `Origen` y `Lote` en los commits del lote de `approve`
 
 - Estado: **aceptada** con las decisiones por defecto del plan (D1-D9, lo recomendado y más seguro).

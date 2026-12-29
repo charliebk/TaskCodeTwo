@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 use comun::{Fixture, ssh_keygen};
 use tc2::presencia::{
-    self, Confirmador, Desafio, FirmaSsh, NAMESPACE, Veredicto, firmantes, firmar,
+    self, Confirmador, Desafio, FirmaSsh, NAMESPACE, Verbo, Veredicto, firmantes, firmar,
     veredicto_de_firma,
 };
 
@@ -22,7 +22,7 @@ fn programa() -> &'static Path {
 
 fn desafio() -> Desafio {
     Desafio::nuevo(
-        "approve",
+        Verbo::Approve,
         &[("TASK-001", "ce013625030ba8dba906f756967f9e9ca394464a")],
     )
     .unwrap_or_else(|i| panic!("{}", i.linea()))
@@ -74,6 +74,41 @@ fn la_firma_del_desafio_se_verifica_de_verdad() {
         !permitidos.contains("prueba"),
         "sin el comentario: {permitidos}"
     );
+}
+
+/// Criterio 3 de TASK-265 (R2 del plan): la firma real (clave desechable)
+/// del desafio de un verbo verifica con su texto y no con el del mismo
+/// desafio con cualquier otro verbo (mismas tareas, versiones y `nonce`):
+/// en particular, la de `approve` no vale para `pedir-cambios` ni para
+/// `finish`.
+#[test]
+fn una_firma_de_un_verbo_no_vale_para_otro() {
+    let f = Fixture::nueva("presencia-265-verbo");
+    let clave = f.clave_ssh();
+    let pub_ = publica(&clave);
+    for v in Verbo::TODOS {
+        let d = Desafio {
+            verbo: v,
+            ..desafio()
+        };
+        let firma = firmar(programa(), &clave, &d.texto(), NAMESPACE).unwrap();
+        assert_eq!(
+            veredicto_de_firma(programa(), &pub_, &d.texto(), &firma),
+            Veredicto::Concedida(presencia::Firma(firma.clone())),
+            "{v:?}"
+        );
+        for otro in Verbo::TODOS.into_iter().filter(|o| *o != v) {
+            let suplantado = Desafio {
+                verbo: otro,
+                ..d.clone()
+            };
+            assert_eq!(
+                veredicto_de_firma(programa(), &pub_, &suplantado.texto(), &firma),
+                Veredicto::Denegada,
+                "firma de {v:?} usada para {otro:?}"
+            );
+        }
+    }
 }
 
 /// T3.1 con el firmador real (C3, decision 1): con la clave desechable sin

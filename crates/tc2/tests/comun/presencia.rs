@@ -43,7 +43,7 @@ impl Registro {
 }
 
 fn confirmar_en(r: &Registro, d: &Desafio) {
-    let mut l = format!("confirmar {}", d.verbo);
+    let mut l = format!("confirmar {}", d.verbo.nombre());
     for (id, v) in &d.tareas {
         l.push_str(&format!(" {id} {v}"));
     }

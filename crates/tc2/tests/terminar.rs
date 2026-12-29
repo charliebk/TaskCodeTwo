@@ -1915,6 +1915,9 @@ fn t1_finish_confirmado_solo_cierra_con_la_confirmacion() {
     let g = f.git();
     let (bare, clon, _wt) = en_revision_local(&f, &g);
     mergear_a_mano(&f, &bare, "persona");
+    // TASK-265: el camino confirmado trae `origin` antes del gesto (solo
+    // mueve refs remotas); la huella se mide con el clon ya al dia.
+    f.crudo(&clon, &["fetch", "-q", "origin"]);
     let antes = f.huella(&bare, &clon);
     for (v, motivo) in no_conceden() {
         let r = Registro::default();
@@ -1999,6 +2002,8 @@ fn t2_1_finish_confirmado_rechaza_al_agente_y_las_puertas() {
     let g = f.git();
     let (bare, clon, _wt) = en_revision_local(&f, &g);
     mergear_a_mano(&f, &bare, "persona");
+    // TASK-265: la huella con el clon ya al dia (se trae antes del gesto).
+    f.crudo(&clon, &["fetch", "-q", "origin"]);
     let antes = f.huella(&bare, &clon);
     let r = Registro::default();
     let confirmador = Fijo::nuevo(concedida(), &r);
@@ -2102,7 +2107,8 @@ fn t258_finish_confirmado_con_la_punta_cambiada_tras_el_gesto_no_cierra() {
 }
 
 /// T2.2 (criterio 2, D6): sin el worktree ni ninguna ref de la rama de la
-/// tarea (ni `origin/<rama>` ni la local) no hay punta que confirmar:
+/// tarea (ni `origin/<rama>` ni la local, y tampoco en el remoto: desde
+/// TASK-265 se trae antes del gesto) no hay punta que confirmar:
 /// `rechazada motivo=sin-punta` sin pedir el gesto ni el token y sin tocar
 /// nada (huella intacta).
 #[test]
@@ -2116,6 +2122,7 @@ fn t258_finish_confirmado_sin_punta_no_pide_el_gesto() {
         &["worktree", "remove", "--force", wt.to_str().unwrap()],
     );
     f.crudo(&clon, &["branch", "-q", "-D", RAMA]);
+    f.crudo(&bare, &["branch", "-q", "-D", RAMA]);
     let remota = format!("refs/remotes/origin/{RAMA}");
     f.crudo(&clon, &["update-ref", "-d", &remota]);
     let antes = f.huella(&bare, &clon);
@@ -2136,6 +2143,55 @@ fn t258_finish_confirmado_sin_punta_no_pide_el_gesto() {
     assert_eq!(i.linea(), "finish rechazada id=TASK-001 motivo=sin-punta");
     assert!(r.lineas().is_empty(), "{:?}", r.lineas());
     assert_eq!(f.huella(&bare, &clon), antes);
+}
+
+/// Criterio 2 de TASK-265: si otro clon empuja un commit a la rama de la
+/// tarea y lo mergea en `develop` **antes** de lanzar `finish --confirmar
+/// so` (este clon aun ve la punta P), `finish` trae antes del gesto, ve la
+/// punta nueva y sale `rechazada motivo=version-cambiada` sin desafio, sin
+/// token y sin escribir (la tarea sigue `en-revision`).
+#[test]
+fn t265_version_remota_distinta_no_pide_el_gesto() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("finish-265-remota");
+    let g = f.git();
+    let (bare, clon, _wt) = en_revision_local(&f, &g);
+    mergear_a_mano(&f, &bare, "persona");
+    let p = rev(&f, &clon, &format!("origin/{RAMA}"));
+    let otro = f.otro_clon(&bare, "intruso");
+    f.crudo(&otro, &["checkout", "-q", RAMA]);
+    escribir(&otro, "x.txt", "cambio antes de lanzar\n");
+    f.crudo(&otro, &["add", "x.txt"]);
+    f.crudo(&otro, &["commit", "-q", "-m", "feat(TASK-001): x"]);
+    f.crudo(&otro, &["push", "-q", "origin", RAMA]);
+    f.crudo(&otro, &["checkout", "-q", "develop"]);
+    let rama = format!("origin/{RAMA}");
+    f.crudo(&otro, &["merge", "-q", "--no-ff", "-m", "merge x", &rama]);
+    f.crudo(&otro, &["push", "-q", "origin", "develop"]);
+    assert_eq!(rev(&f, &clon, &format!("origin/{RAMA}")), p, "clon viejo");
+    let antes = rama_estado(&f, &bare);
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(7, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+
+    let i = finish_confirmado(&g, &clon, &c);
+
+    assert_eq!(
+        i.linea(),
+        "finish rechazada id=TASK-001 motivo=version-cambiada"
+    );
+    assert!(r.lineas().is_empty(), "ni gesto ni token: {:?}", r.lineas());
+    assert_ne!(rev(&f, &clon, &format!("origin/{RAMA}")), p, "trajo");
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+    assert_eq!(rama_estado(&f, &bare), antes);
 }
 
 /// T2.3 (criterio 2, D3): un hotfix sin puertas con la confirmacion
