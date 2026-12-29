@@ -45,7 +45,23 @@ Seguimiento de la TASK-246: los commits de un lote de approve llevan trailers Or
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+**Implementado** (commit 6d919f28, PR 53):
+- Los commits de `aprobar_lote_confirmado` llevan, tras `Plan-Blob` y dentro del mensaje firmado, `Origen: panel|cli` y `Lote: <nonce del desafio> k/N` (D1, D2). `Origen` es declarativo: `panel` solo con `--origen panel`, que pasa el panel (D3).
+- Trailers literales en `Sello::Firmado { fijos }`, validados antes de firmar (`error motivo=trailer-invalido`, D4). `MarcaLote`/`OrigenLote` definen el formato una sola vez; `sacar_valor` extraido de `sacar_vistas`; `trailer_de` movido a `git/estado.rs`.
+- Lectura: `lotes_desde` + `lotes_a_avisar` (72 h, N >= 2) compartidos por `tc2 board` (aviso en stderr y `lotes-recientes=`) y `tc2 doctor` (hallazgo `estado lotes`) (D5-D7).
+- i18n: `AVISO_LOTES_RECIENTES`, `TRAILER_INVALIDO`, `LOTE_ORIGEN` (es/en). ADR: adenda TASK-259 en F11-1; seguimiento de TASK-246 hecho.
+- Comprobacion previa: `lectores_ignoran_trailers_desconocidos` en verde sobre develop antes de escribir; inventario de lectores (incluido el binario v0.1.0-rc.1) en el plan.
+
+**Divergencias con el plan**: `--origen panel` hasta el commit se prueba por la biblioteca (el binario no puede escribir sin gesto real); `--origen cli` explicito se rechaza (D3 solo admite panel); `aprobar_lote_confirmado` gana el parametro `origen`; lector compartido `lotes_recientes`; doctor sin rama de estado da `no-comprobado motivo=sin-rama-de-estado`; `tests/doctor.rs` admite `git log` como lectura; dos tests de mas (uno necesario para matar el mutante «sin --origen da panel»).
+
+**Verificacion**: `tc2 verificar --perfil rapida` en verde (2881 s); 17 mutantes del implementador, todos en rojo.
+
+**Revision** (ronda 1, code-quality-reviewer, independiente): VERDE, 0 CRITICO, 0 IMPORTANTE, 3 MENOR, aceptados sin corregir por ciclo corto y llevados a la tarea de seguimiento TASK-290:
+- H1: ningun test fija que el instante del lote sea el del commit mas nuevo (sobrevive el mutante `min`).
+- H2: la deduplicacion por k no tiene test (una k repetida solo puede venir de un commit forjado sin firmar).
+- H3: `fijo_valido` no rechaza claves reservadas (`Plan-Blob`, `Operacion`); hoy no explotable porque las claves son `&'static str`, pero el ADR promete mas de lo que valida el punto de firma.
+
+**Limites aceptados**: Origen declarativo, avisos falsos por commits sin firmar con `Lote:` (ruido), falsos negativos de binarios anteriores (TASK-257, A5).
 
 ## Autorrevision
 
