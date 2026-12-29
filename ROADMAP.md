@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-285 (en curso)
-- **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-262, TASK-134, TASK-276, TASK-281, TASK-282, TASK-283, TASK-286, TASK-287
+- **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-262, TASK-134, TASK-276, TASK-281, TASK-282, TASK-283, TASK-286, TASK-287, TASK-288
 - **Hitos sin título:** H0
 
 ## En curso
@@ -195,7 +195,7 @@ flowchart TD
 
 ## H0
 
-112 de 132 terminadas.
+112 de 133 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -219,6 +219,7 @@ flowchart TD
 | 311 | TASK-275 | Accion > Asignar: propuesta y confirmacion del responsable | TASK-265, TASK-273, TASK-274, TASK-134, TASK-286 | espera a TASK-265, TASK-134, TASK-286 | — |
 | 318 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | lista para empezar | — |
+| 320 | TASK-288 | PoC N6b: contencion de permisos de la consola del agente | TASK-269 | lista para empezar | — |
 
 ```mermaid
 flowchart TD
@@ -242,6 +243,7 @@ flowchart TD
   T275["TASK-275 · Accion #gt; Asignar: propuesta y confirmacion del responsable"]:::espera
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T287["TASK-287 · tc2 criterios con tarea.md en CRLF y test de la seccion en singular"]:::lista
+  T288["TASK-288 · PoC N6b: contencion de permisos de la consola del agente"]:::lista
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T258["TASK-258"]:::borde
@@ -290,6 +292,7 @@ flowchart TD
   T286 --> T275
   T092 --> T222
   T261 --> T287
+  T269 --> T288
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888

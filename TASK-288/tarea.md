@@ -1,0 +1,54 @@
+---
+formato: 2
+id: "TASK-288"
+titulo: "PoC N6b: contencion de permisos de la consola del agente"
+tipo: "feature"
+sprint: 0
+etiquetas: ["consola"]
+complejidad: "simple"
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "feature/task-288-poc-n6b-contencion-de-permisos-de-la"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-29T12:03:50Z"
+  nivel: "repo"
+  n: 282
+  por_fase: {implementacion: [45, 74], rondas: [0, 37], cierre: [37, 64]}
+  total: [99, 154]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-29"
+actualizado: "2026-12-29"
+dependencias: ["TASK-269"]
+---
+## Objetivo
+
+Medir si --restricted, --tools o reglas deny de claude impiden que la consola del agente ejecute ordenes fuera de su lista, ya que dontAsk no basto en la PoC N6 (TASK-269, condicion 3). Sin coste extra: turnos minimos de haiku.
+
+## Criterios de aceptacion
+
+- [ ] Informe en docs/mediciones/ con las tres variantes medidas (--restricted, --tools, deny) y, para cada una, si una orden fuera de la lista (git status) queda bloqueada
+- [ ] Cada variante se mide sin heredar los allow del usuario y se deja constancia del hash de ~/.claude/settings.json antes y despues
+- [ ] Veredicto en una adenda de F11-2 pieza 4: que variante desbloquea la consola o si sigue fuera de la primera entrega
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
