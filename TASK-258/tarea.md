@@ -47,6 +47,10 @@ Seguimiento de la TASK-246: permitir finish desde el panel por POST solo con N=1
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 109a841a: helper buscado (version_de_la_rama, merge_de_la_rama, motivo version-cambiada, Verbo::orden, Fijo.durante, Apunta), usos buscados (paso/integrar en terminar, post_trabajo, dialogos en trabajo.rs, aprobar.rs), criterios citados (F11-1 decision 1 adenda TASK-246, N2/N5), 9 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
