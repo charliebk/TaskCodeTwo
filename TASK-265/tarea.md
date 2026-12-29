@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-265-confirmar-so-en-todas-las-ordenes-de"
@@ -67,6 +67,15 @@ Desafio con verbo y camino Hello para approve --pedir-cambios, reasignar, libera
 
 - 4D — 5df7473c: helper buscado (Desafio, tomar_confirmacion, quien_confirmado, version_de_la_rama, git::traer, exigir_version; tres copias del esquema unidas en previo_confirmado), usos buscados (Desafio::nuevo, con_persona, aprobar_lote_confirmado, terminar_confirmado, version_vista retirado), criterios citados (N2 pieza 2.4 de F11-2, D2 de TASK-258), 5 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 65 | 69 | 4 | 0.06 | 0.94 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 14 | 17 | 3 | 0.19 | 0.81 |
+| total | 90 | 86 | 4 | 0.04 | 1.04 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -75,3 +84,4 @@ Desafio con verbo y camino Hello para approve --pedir-cambios, reasignar, libera
 | 2026-12-29T20:00:27Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-29T20:44:50Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T22:04:03Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-29T22:21:16Z | finish | automatico | persona | 0.1.0-rc.1 |
