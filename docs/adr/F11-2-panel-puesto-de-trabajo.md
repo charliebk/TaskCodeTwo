@@ -305,6 +305,32 @@ Code 2.1.353 y `--model haiku`; evidencia en
   (`accion.rs:129`); la lista blanca medida y el resto de hallazgos para N8
   están en el informe.
 
+### Adenda TASK-285 (2026-12-29): `finish` exige persona siempre (N19)
+
+**Hecho.** `tc2 finish` exige la identidad persona por los dos caminos: por
+terminal (`TC2_TOKEN_PERSONA`) y por `--confirmar so` (token de `gh` tras la
+confirmación). La puerta es lo primero de `terminar::paso`, antes de traer ni
+leer nada, con `identidad::exigir_persona` y el diagnóstico
+`FINISH_SIN_PERSONA` reescrito para los dos caminos, igual que `approve`. El
+agente (sin TTY, o con una identidad que no se resuelve) sale `finish
+rechazada id=… motivo=identidad rol=persona` (con `cache=` o `cuenta=` si los
+hubo), código 3 y sin escribir; lo fijan los tests
+`n19_finish_de_terminal_del_agente_se_rechaza_sin_escribir` y
+`n19_finish_sin_tty_por_el_binario_rechaza_al_agente` (por el binario) de
+`tests/terminar.rs`. La persona por terminal cierra igual
+(`n19_finish_de_terminal_de_la_persona_cierra_igual`) y el camino confirmado
+no cambia.
+
+- **Condición de C1 sobre `finish`: cumplida.** N8 ya no depende de N19.
+- **Residuo declarado: `tc2 lote` (etapa fin).** Cierra sin pasar por
+  `finish`; su puerta es el merge del PR final por la persona en la
+  plataforma. Fuera de alcance (D4 del plan de TASK-285).
+- **Residuo declarado: A5 / RN-06.** Un agente con un TTY fabricado y el
+  token de la persona pasaría la puerta de terminal; lo contiene C1 (sin PTY y
+  con el entorno vaciado), no esta puerta.
+- Sin variable de escape ni migración: las tareas ya cerradas por el agente
+  quedan como están.
+
 ## Pieza 5 — Alta de tareas por intención
 
 | Alternativa | Descripción | Veredicto |

@@ -101,6 +101,12 @@ fn ana() -> Result<Quien, Informe> {
     Ok(Quien::Agente(comun::remoto::cuenta(7, "ana")))
 }
 
+/// Ana como persona (con terminal y su token), la unica que cierra con
+/// `finish` (TASK-285).
+fn ana_persona() -> Result<Quien, Informe> {
+    Ok(Quien::Persona(comun::remoto::cuenta(7, "ana")))
+}
+
 /// Como [`en_revision_sin_informe`], con el informe en verde de la revision
 /// IA de la cabeza de su rama guardado por `GuardarRevision` (lo que deja
 /// `tc2 review`, con la seccion de la Regla 4D que exige `finish`,
@@ -181,7 +187,7 @@ fn finish_y_resumen<P: Parcial + Clone + 'static>(
     p: &P,
 ) -> (Informe, Option<Resumen>) {
     let mut resumen = None;
-    let i = lanzar(g, dir, p, |e| {
+    let i = lanzar_finish(g, dir, p, |e| {
         let (i, r) = terminar::terminar_en(e, FEATURE.id);
         resumen = r;
         i
@@ -198,6 +204,17 @@ fn lanzar<P: Parcial + Clone + 'static>(
     orden: impl FnOnce(&revision::Entorno<'_>) -> Informe,
 ) -> Informe {
     lanzar_como(g, dir, &ana, p, orden)
+}
+
+/// `finish` (la orden `orden`) lanzado por ana como persona en `dir` con la
+/// plataforma `p` (TASK-285: el agente no cierra).
+fn lanzar_finish<P: Parcial + Clone + 'static>(
+    g: &Git,
+    dir: &Path,
+    p: &P,
+    orden: impl FnOnce(&revision::Entorno<'_>) -> Informe,
+) -> Informe {
+    lanzar_como(g, dir, &ana_persona, p, orden)
 }
 
 /// Estado de TASK-001 en la rama de estado del remoto.
@@ -432,7 +449,7 @@ fn finish_con<P: Parcial + Clone + 'static>(
 ) -> (Informe, Option<Resumen>) {
     let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
     let mut resumen = None;
-    let i = lanzar(g, dir, p, |e| {
+    let i = lanzar_finish(g, dir, p, |e| {
         let (i, r) = terminar::orden(&args, e);
         resumen = r;
         i
@@ -1118,7 +1135,7 @@ fn finish_de_dos_tareas_en_paralelo_no_toca_el_changelog() {
             )),
             ..Apuntes::default()
         });
-        let i = lanzar(&g, &clon, &doble, |e| terminar::terminar_en(e, caso.id).0);
+        let i = lanzar_finish(&g, &clon, &doble, |e| terminar::terminar_en(e, caso.id).0);
         assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
         assert_eq!(doble.merges.borrow().len(), 1, "{}", caso.id);
     }
@@ -1970,7 +1987,7 @@ fn t1_finish_confirmado_solo_cierra_con_la_confirmacion() {
 
 /// T2.1 (C2, el rechazo nuevo de `finish`): con la confirmacion concedida y
 /// el token del agente, `rechazada motivo=identidad rol=persona` sin
-/// escribir (el `finish` de terminal lo dejaria cerrar). Y con puertas
+/// escribir (como el `finish` de terminal desde TASK-285). Y con puertas
 /// (`ci`), aun con la persona, `rechazada motivo=modo-revision modo=ci` sin
 /// escribir (desacuerdo 5 del plan).
 #[test]
@@ -2020,4 +2037,88 @@ fn t2_1_finish_confirmado_rechaza_al_agente_y_las_puertas() {
         "finish rechazada id=TASK-001 motivo=modo-revision modo=ci"
     );
     assert_eq!(rama_estado(&f, &bare), antes);
+}
+
+// --- TASK-285 (N19): `finish` exige la persona por cualquier camino ---
+
+/// T1 (criterio 1): sin puertas y con la rama ya mergeada por la persona,
+/// el `finish` de terminal del agente sale `rechazada motivo=identidad
+/// rol=persona` sin conectar (`Nada`), sin escribir y con la tarea en
+/// `en-revision`. Con una identidad que no se resuelve (`cache=falta`), el
+/// mismo rechazo conserva `cache=`.
+#[test]
+fn n19_finish_de_terminal_del_agente_se_rechaza_sin_escribir() {
+    let f = Fixture::nueva("finish-285-t1");
+    let g = f.git();
+    let (bare, clon, _wt) = en_revision_local(&f, &g);
+    mergear_a_mano(&f, &bare, "persona");
+    let antes = f.huella(&bare, &clon);
+
+    let i = lanzar_como(&g, &clon, &ana, &Nada, |e| {
+        terminar::terminar_en(e, FEATURE.id).0
+    });
+    assert_eq!(
+        i.linea(),
+        "finish rechazada id=TASK-001 motivo=identidad rol=persona"
+    );
+    assert_eq!(f.huella(&bare, &clon), antes);
+    assert_eq!(estado_en(&f, &bare), "en-revision");
+
+    let sin_cache = || -> Result<Quien, Informe> {
+        Err(Informe::nuevo("identidad", Resultado::Rechazada)
+            .con("motivo", "identidad")
+            .con("cache", "falta"))
+    };
+    let i = lanzar_como(&g, &clon, &sin_cache, &Nada, |e| {
+        terminar::terminar_en(e, FEATURE.id).0
+    });
+    assert_eq!(
+        i.linea(),
+        "finish rechazada id=TASK-001 motivo=identidad rol=persona cache=falta"
+    );
+    assert_eq!(f.huella(&bare, &clon), antes);
+}
+
+/// T2 (criterio 1, E2E): por el binario y sin terminal (quien lo lanza sale
+/// de la cache de identidad: el agente), `finish` sale con codigo 3,
+/// `rechazada motivo=identidad rol=persona` y el diagnostico de RR-04, y el
+/// remoto queda intacto. Con la tarea aun `planificada`, prueba ademas que
+/// la puerta va antes del cierre en seco (si no, el rechazo seria
+/// `estado-no-valido`); que va antes del `fetch` lo fija la huella de
+/// [`n19_finish_de_terminal_del_agente_se_rechaza_sin_escribir`].
+#[test]
+fn n19_finish_sin_tty_por_el_binario_rechaza_al_agente() {
+    let f = Fixture::nueva("finish-285-t2");
+    let (bare, a) = comun::remoto::planificada(&f);
+    let antes = f.huella(&bare, &a);
+    let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["finish", "TASK-001"]);
+    assert_eq!(c, Some(3), "{out} {err}");
+    assert_eq!(
+        out.trim_end(),
+        "finish rechazada id=TASK-001 motivo=identidad rol=persona"
+    );
+    assert!(err.contains("RR-04"), "{err}");
+    assert_eq!(f.huella(&bare, &a), antes);
+}
+
+/// T3 (criterio 2): en el escenario de T1, el `finish` de terminal de la
+/// persona cierra igual que antes: `ok`, `terminada` y la fila de `finish`
+/// de `## Coste` con `persona`.
+#[test]
+fn n19_finish_de_terminal_de_la_persona_cierra_igual() {
+    let f = Fixture::nueva("finish-285-t3");
+    let g = f.git();
+    let (bare, clon, _wt) = en_revision_local(&f, &g);
+    mergear_a_mano(&f, &bare, "persona");
+
+    let i = lanzar_finish(&g, &clon, &Nada, |e| terminar::terminar_en(e, FEATURE.id).0);
+
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(estado_en(&f, &bare), "terminada");
+    let md = tarea_en(&f, &bare);
+    let fila = md
+        .lines()
+        .find(|l| l.contains(" | finish | "))
+        .unwrap_or_else(|| panic!("{md}"));
+    assert!(fila.contains(" | persona | "), "{fila}");
 }

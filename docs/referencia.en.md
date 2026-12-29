@@ -23,7 +23,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`doctor`](#doctor) | Checks that the machine and the project are ready to work. |
 | [`espejo`](#espejo) | Copies the board into a platform issue for people who do not use tc2. |
 | [`estimar`](#estimar) | Estimates the duration of a task or measures the error of its estimate. |
-| [`finish`](#finish) | Merges the task PR if its gates are green and marks the task as finished. With --confirmar so (Windows, only with modo_revision: local), without a terminal: the person confirms with Windows Hello and the agent is rejected (motivo=identidad); with gates, rechazada motivo=modo-revision. |
+| [`finish`](#finish) | Merges the task PR if its gates are green and marks the task as finished. Only the person closes it, from their terminal or with --confirmar so; the agent is rejected with motivo=identidad rol=persona. With --confirmar so (Windows, only with modo_revision: local), without a terminal: the person confirms with Windows Hello and the agent is rejected (motivo=identidad); with gates, rechazada motivo=modo-revision. |
 | [`guardar`](#guardar) | Commits the given paths with their message. |
 | [`hallazgos`](#hallazgos) | Peer review tools: validates, groups and summarizes findings. |
 | [`identidad`](#identidad) | Says which GitHub or GitLab account you work with; you run it, in your terminal, outside the agent, with TC2_TOKEN_PERSONA. |
@@ -191,7 +191,7 @@ tc2 estimar [--json] [TASK-NNN | --error TASK-NNN]
 
 ## finish
 
-Merges the task PR if its gates are green and marks the task as finished. With --confirmar so (Windows, only with modo_revision: local), without a terminal: the person confirms with Windows Hello and the agent is rejected (motivo=identidad); with gates, rechazada motivo=modo-revision.
+Merges the task PR if its gates are green and marks the task as finished. Only the person closes it, from their terminal or with --confirmar so; the agent is rejected with motivo=identidad rol=persona. With --confirmar so (Windows, only with modo_revision: local), without a terminal: the person confirms with Windows Hello and the agent is rejected (motivo=identidad); with gates, rechazada motivo=modo-revision.
 
 ```text
 tc2 finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so] (tokens of each phase's subagents)

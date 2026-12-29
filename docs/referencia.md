@@ -23,7 +23,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`doctor`](#doctor) | Comprueba que la maquina y el proyecto estan listos para trabajar. |
 | [`espejo`](#espejo) | Copia el tablero en un issue de la plataforma para quien no usa tc2. |
 | [`estimar`](#estimar) | Estima la duracion de una tarea o mide el error de su estimacion. |
-| [`finish`](#finish) | Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision. |
+| [`finish`](#finish) | Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Solo la cierra la persona, en su terminal o con --confirmar so; el agente se rechaza con motivo=identidad rol=persona. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision. |
 | [`guardar`](#guardar) | Commitea las rutas indicadas con su mensaje. |
 | [`hallazgos`](#hallazgos) | Herramientas de la revision por pares: valida, agrupa y resume hallazgos. |
 | [`identidad`](#identidad) | Dice con que cuenta de GitHub o GitLab trabajas; la lanzas tu, en tu terminal, fuera del agente, con TC2_TOKEN_PERSONA. |
@@ -191,7 +191,7 @@ tc2 estimar [--json] [TASK-NNN | --error TASK-NNN]
 
 ## finish
 
-Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision.
+Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Solo la cierra la persona, en su terminal o con --confirmar so; el agente se rechaza con motivo=identidad rol=persona. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision.
 
 ```text
 tc2 finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so] (tokens de los subagentes de cada fase)
