@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "tarea": "TASK-269",
+  "pr": 49,
+  "sha": "c6c53341f979c4a3fe35614b55203f9dab2ffed1",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 2,
+  "nuevos": 2,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 2 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 2 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/mediciones/poc-consola-n6/informe.md",
+        "linea": 182,
+        "descripcion": "El Read fuera del repo se usa como prueba de que dontAsk no niega lo no listado, pero Read si estaba listado en el allow del usuario que el ADR (C2) manda cargar con --setting-sources user; es un riesgo para N8, no una prueba de la condicion 3 (el veredicto se sostiene solo con git status).",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer sin modificar permissions.allow de ~/.claude/settings.json: Read, Glob, Grep, mcp__engram, mcp__plugin_engram_engram",
+            "comparar con ADR F11-2 linea 224 (--setting-sources user) y la condicion 3 (linea 257)"
+          ],
+          "fallo_esperado": "Read figura en la lista allow cargada, asi que su ejecucion no demuestra que dontAsk deje pasar algo no listado"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/mediciones/poc-consola-n6/informe.md",
+        "linea": 14,
+        "descripcion": "Se afirma una matriz de 13 filas todas con el codigo esperado (en la adenda, 13 filas de curl), pero la fila 9 no es una peticion curl ni tiene codigo: es el enlace en 127.136.152.37 con resultado enlazo, sin elevar.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "fila 9 de la matriz de la condicion 4 del informe",
+          "esperado": "12 filas de curl con codigo HTTP mas 1 fila de enlace sin codigo",
+          "obtenido": "13 filas, todas con el codigo esperado"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
