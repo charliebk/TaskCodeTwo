@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "tarea": "TASK-265",
+  "pr": 54,
+  "sha": "5df7473ce8f81d1389d04786eb99f57c941fbb53",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 2,
+  "nuevos": 2,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 2 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 2 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M1-adr-sin-punta",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-2-panel-puesto-de-trabajo.md",
+        "linea": 206,
+        "descripcion": "El ADR afirma que una rama que solo esta en origin ya tiene punta tras el fetch, sugiriendo que finish sigue; en realidad antes=\"-\" y ahora=P difieren y previo_confirmado rechaza con version-cambiada la primera vez.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "finish --confirmar so de una tarea cuya rama esta en origin pero sin origin/<rama> ni rama local en el clon",
+          "esperado": "segun el ADR, punta encontrada tras el fetch y se pide el gesto",
+          "obtenido": "finish rechazada id=TASK-001 motivo=version-cambiada (vista - frente a actual P), sin gesto"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M2-tras-sin-test",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/plan/mod.rs",
+        "linea": 537,
+        "descripcion": "Ningun test fija que no-pendiente del lote se compruebe solo tras el fetch: el mutante que lo comprueba tambien antes sobrevive a toda la suite de aprobar (26/26).",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "                if lote && tras {",
+          "mutacion": "                if lote {",
+          "test": "tests/aprobar.rs (ningun test del lote cubre una tarea no pendiente en el clon y pendiente en origin)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
