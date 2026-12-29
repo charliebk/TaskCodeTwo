@@ -42,13 +42,15 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** ninguna
-- **Listas para empezar:** TASK-133, TASK-257, TASK-262, TASK-134, TASK-265, TASK-276, TASK-281, TASK-282, TASK-283, TASK-271, TASK-287, TASK-288, TASK-289, TASK-290
+- **En marcha:** TASK-265 (en diseño)
+- **Listas para empezar:** TASK-133, TASK-257, TASK-262, TASK-134, TASK-276, TASK-281, TASK-282, TASK-283, TASK-271, TASK-287, TASK-288, TASK-289, TASK-290
 - **Hitos sin título:** H0
 
 ## En curso
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-265 | Confirmar so en todas las ordenes de persona | — | H0 | TASK-264, TASK-258, TASK-259 |
 
 ## En revisión
 
@@ -191,7 +193,7 @@ flowchart TD
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 290 | TASK-265 | Confirmar so en todas las ordenes de persona | TASK-264, TASK-258, TASK-259 | lista para empezar | — |
+| 290 | TASK-265 | Confirmar so en todas las ordenes de persona | TASK-264, TASK-258, TASK-259 | en diseño | — |
 | 292 | TASK-267 | Decisiones estructuradas del plan (decisiones.yml y respuestas.yml) | TASK-265, TASK-261 | espera a TASK-265 | — |
 | 293 | TASK-268 | Bandeja de decisiones en Accion | TASK-265, TASK-266, TASK-267 | espera a TASK-265, TASK-267 | — |
 | 295 | TASK-270 | Editor del plan en Accion | TASK-264, TASK-268 | espera a TASK-268 | — |
@@ -215,7 +217,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  T265["TASK-265 · Confirmar so en todas las ordenes de persona"]:::lista
+  T265["TASK-265 · Confirmar so en todas las ordenes de persona"]:::marcha
   T267["TASK-267 · Decisiones estructuradas del plan (decisiones.yml y respuestas.yml)"]:::espera
   T268["TASK-268 · Bandeja de decisiones en Accion"]:::espera
   T270["TASK-270 · Editor del plan en Accion"]:::espera
@@ -287,6 +289,7 @@ flowchart TD
   T258 --> T289
   T259 --> T290
   classDef lista fill:#d4f7d4,stroke:#2e7d32
+  classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
