@@ -7,21 +7,21 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-265-confirmar-so-en-todas-las-ordenes-de"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M04", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:palabra:firma"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], senales: ["puertas-seguridad:palabra:firma"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-26T09:36:01Z"
-  nivel: "repo"
-  n: 275
-  por_fase: {implementacion: [45, 74], rondas: [0, 41], cierre: [37, 64]}
-  total: [99, 153]
+  calculada: "2026-12-29T20:44:50Z"
+  nivel: "carril+complejidad+tamano"
+  n: 10
+  por_fase: {implementacion: [65, 83], rondas: [0, 0], cierre: [14, 59]}
+  total: [90, 141]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -54,3 +54,4 @@ Desafio con verbo y camino Hello para approve --pedir-cambios, reasignar, libera
 |---|---|---|---|---|
 | 2026-12-29T19:50:07Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T20:00:27Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-29T20:44:50Z | start | automatico | agente | 0.1.0-rc.1 |
