@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-269-poc-minima-de-la-consola-del-agente"
@@ -69,6 +69,15 @@ Desviaciones: pruebas extra sin turnos adicionales (`git commit` y `Read` fuera 
 
 - 4D — c6c53341: helper buscado (tc2 identidad como sonda, SSH_HEREDADAS, transcripcion::ruta_de_sesion, claude purge), usos buscados (accion.rs quitada, servidor.rs host/origin), criterios citados, 0 tests mutados (sin codigo: PoC con controles positivos y negativos)
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 60 | 10 | 50 | 5.05 | 6.05 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 45 | 3 | 42 | 13.06 | 14.06 |
+| total | 130 | 13 | 117 | 8.91 | 9.91 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -77,3 +86,4 @@ Desviaciones: pruebas extra sin turnos adicionales (`git commit` y `Read` fuera 
 | 2026-12-28T23:19:22Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-29T01:40:50Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T01:50:45Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-29T01:53:57Z | finish | automatico | persona | 0.1.0-rc.1 |
