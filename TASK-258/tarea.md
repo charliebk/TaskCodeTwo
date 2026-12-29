@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["panel", "seguridad"]
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-258-finish-por-post-del-panel-con-una-tarea"
@@ -66,6 +66,15 @@ Seguimiento de la TASK-246: permitir finish desde el panel por POST solo con N=1
 
 - 4D — 109a841a: helper buscado (version_de_la_rama, merge_de_la_rama, motivo version-cambiada, Verbo::orden, Fijo.durante, Apunta), usos buscados (paso/integrar en terminar, post_trabajo, dialogos en trabajo.rs, aprobar.rs), criterios citados (F11-1 decision 1 adenda TASK-246, N2/N5), 9 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 57 | 71 | 14 | 0.19 | 0.81 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 27 | 13 | 14 | 1.01 | 2.01 |
+| total | 99 | 84 | 15 | 0.18 | 1.18 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -74,3 +83,4 @@ Seguimiento de la TASK-246: permitir finish desde el panel por POST solo con N=1
 | 2026-12-29T15:57:40Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-29T16:32:00Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T17:45:06Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-29T17:58:30Z | finish | automatico | persona | 0.1.0-rc.1 |
