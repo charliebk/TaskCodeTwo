@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-291-n2-parte-b-confirmar-so-en-pedir-cambios"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Troceo de la TASK-265 (parte b del plan): las ordenes de tarea approve --pedir-c
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-29T22:22:16Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-29T22:31:59Z | approve | automatico | persona | 0.1.0-rc.1 |
