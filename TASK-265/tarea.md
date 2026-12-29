@@ -46,7 +46,22 @@ Desafio con verbo y camino Hello para approve --pedir-cambios, reasignar, libera
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+**Troceo**: al planificar se troceo en tres partes (D10, lo recomendado; ~510 min). Esta tarea implementa la parte a. La parte b (pedir-cambios, reasignar, liberar, dependencias) es la TASK-291 y la parte c (confiar, init, actualizar --plan, pendiente de la decision D7 de Carlos sobre aceptar la cuenta verificada sin personas.yml) es la TASK-292. El criterio 1 queda cubierto aqui para approve, finish, criterios y ronda-extra y, para las ordenes nuevas, en 291 y 292.
+
+**Implementado** (commit 5df7473c, PR 54):
+- `presencia::Verbo` cerrado (11 verbos, `nombre()`, `TODOS`, `de_repo()`); `Desafio::nuevo(verbo: Verbo, ..)`; texto firmado de approve y finish byte a byte igual (test dorado).
+- `presencia::previo_confirmado`: cerrojo, lectura sin red, `git::traer`, nueva lectura y comparacion con lo visto (o `--vistas`): si difiere, `rechazada motivo=version-cambiada` antes del gesto, sin token ni escritura (`VERSION_REMOTA_CAMBIADA`, es/en). Une las tres copias del esquema (`con_persona`, `aprobar_lote_confirmado`, `terminar_confirmado_con_tokens`); `version_vista` retirado. La comprobacion tras el gesto no cambia.
+- ADR: adenda TASK-265 en F11-2 (pieza 2, D2: fetch antes del gesto en el camino confirmado) y nota en la adenda TASK-258 de F11-1.
+
+**Divergencias con el plan**: la comparacion va tarea a tarea (conserva el orden de rechazos del lote); tres tests de finish ajustados por D2 (t1 y t2_1 hacen fetch antes de medir la huella; t258 sin punta borra la rama tambien en el remoto), justificados por el revisor; `con_persona` conserva su `git::traer` tras el gesto.
+
+**Verificacion**: `tc2 verificar --perfil rapida` en verde (2902 s); 5 mutantes del implementador y 3 del revisor (2 muertos, 1 superviviente: M2 de abajo).
+
+**Revision** (ronda 1, code-quality-reviewer, independiente): VERDE, 0 CRITICO, 0 IMPORTANTE, 2 MENOR, aceptados sin corregir por ciclo corto y para la TASK-291:
+- M1: la adenda de F11-2 (linea 206) y la nota de F11-1 dicen que una rama que solo esta en origin ya tiene punta tras el fetch; en realidad la primera vez sale `version-cambiada` (vista `-` frente a P) y al relanzar se pide el gesto. Comportamiento seguro; la frase hay que corregirla.
+- M2: ningun test fija que `no-pendiente` del lote se compruebe solo tras el fetch (sobrevive el mutante `if lote`); idem `if tras && version == "-"` en finish.
+- Observacion: `docs/referencia.md` no cuenta el fetch antes del gesto ni el `version-cambiada` sin `--vistas`.
+- Detalle del implementador: si falla el azar, el error de `Desafio::nuevo` lleva el nombre del verbo como orden (afecta a pedir-cambios, TASK-291).
 
 ## Autorrevision
 
