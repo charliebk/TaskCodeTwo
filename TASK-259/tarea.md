@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-259-trailers-origen-y-lote-en-los-commits"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ Seguimiento de la TASK-246: los commits de un lote de approve llevan trailers Or
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-29T17:59:38Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-29T18:08:15Z | approve | automatico | persona | 0.1.0-rc.1 |
