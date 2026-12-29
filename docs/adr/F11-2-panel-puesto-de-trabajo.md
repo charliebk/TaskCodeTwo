@@ -273,6 +273,38 @@ arquitectura (sin PTY, sin dependencias) y las contenciones de riesgos. La
 consola es la única pieza que no lanza `tc2`: por eso es la única con
 condición de salida.
 
+### Adenda TASK-269 (2026-12-28): veredicto de la PoC N6
+
+**La consola no entra en la primera entrega.** Medido en Windows con Claude
+Code 2.1.353 y `--model haiku`; evidencia en
+[`docs/mediciones/poc-consola-n6/informe.md`](../mediciones/poc-consola-n6/informe.md).
+
+| Condición | Resultado | Evidencia decisiva |
+|---|---|---|
+| 1. `tc2` desde la herramienta Bash, sin terminal | Pasa | `identidad rechazada motivo=identidad rol=persona`, código 3 |
+| 2. Hook `SessionStart` y `.mcp.json` del repo no se ejecutan | Pasa | Contenida: 0 marcas, `mcp_servers: []`, 0 eventos `hook_*`; el control sin contención sí marca los dos |
+| 3. `dontAsk` niega lo no listado; sin cambio de modo desde la entrada filtrada | **Falla** | `git status` se ejecutó sin estar en `allow` (aprobación automática de solo lectura) y `Read` fuera del repo pasó por la regla `allow` del usuario que hereda `--setting-sources user`. El filtro sí impide el cambio de modo |
+| 4. Variante de C4 | Pasa (las dos) | 13 filas de `curl` con el código esperado; otro puerto de `127.0.0.1` recibe 403 aun con la cookie |
+| 5. Sin `ANTHROPIC_API_KEY`, con la suscripción | Pasa | `apiKeySource: "none"`, `result` sin error; sin sesión: `Not logged in · Please run /login` |
+| 6. `--resume` en `stream-json` | Pasa | Mismo `session_id`, recuerda la palabra clave, un solo `<UUID>.jsonl` con los textos de la consola |
+
+- **Veredicto, por la regla de arriba.** Falla la 3, así que el plan se escribe
+  en el editor (pieza 3) y la consola va detrás, después de la 2.0.0. La
+  alternativa B sigue siendo la forma elegida para cuando entre: 1, 2, 4, 5 y
+  6 la respaldan.
+- **Antes de que entre**, N8 tiene que medir una contención que cumpla la 3:
+  permisos de la consola que no dependan de los ajustes del usuario y que
+  nieguen también las órdenes de solo lectura no listadas (candidatas, sin
+  medir: `--tools`, `--restricted`, reglas `deny`).
+- **C3 del ADR se amplía**: `set_permission_mode` escrito en el stdin del hijo
+  responde `success`; el servidor no reenvía nunca una línea que no construya
+  él.
+- **C4**: se recomienda el secreto de un uso (no depende del cortafuegos ni de
+  enlazar una IP de bucle rara); el bucle propio también funcionó.
+- **C1**: la «lista blanca de `accion.rs`» es en realidad lista negra
+  (`accion.rs:129`); la lista blanca medida y el resto de hallazgos para N8
+  están en el informe.
+
 ## Pieza 5 — Alta de tareas por intención
 
 | Alternativa | Descripción | Veredicto |
@@ -638,7 +670,7 @@ comprobaron leyendo `develop` el 2026-12-26.
 |---|---|---|
 | RR-04 (la persona decide) | Toda decisión por hijo `--confirmar so` con clave `-sk` | Adendas TASK-245 y TASK-246 de F11-1; `presencia.rs:74`, `:80` |
 | RR-01 (lo hace el CLI) | Cada botón es una orden de `tc2` | `panel/accion.rs:7`, `:57`; `panel/trabajo.rs:46` |
-| Sin gasto extra | Consola sin `ANTHROPIC_API_KEY`, con la suscripción | Condición 5 de la PoC N6 (no medida aún) |
+| Sin gasto extra | Consola sin `ANTHROPIC_API_KEY`, con la suscripción | Condición 5 de la PoC N6: pasa (adenda TASK-269), aunque la consola no entra en la primera entrega por la condición 3 |
 | Todo también por terminal | Pieza 9 | Lista de órdenes de la pieza 9 |
 | Recorridos sin terminal | Pieza 7 | Sección «Recorridos de punta a punta» |
 
