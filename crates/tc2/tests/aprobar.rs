@@ -747,6 +747,56 @@ fn t1_3_un_plan_que_cambia_tras_el_gesto_no_se_sella() {
     );
 }
 
+/// Criterio 2 de TASK-265: si el plan publicado en `origin` (un v2 desde
+/// otro clon) no es el que tenia este clon, `approve --confirmar so` lo ve
+/// al traer **antes** del gesto: `rechazada motivo=version-cambiada`, sin
+/// desafio, sin token y sin commit (el remoto sigue en el v2). Control
+/// positivo: relanzado, el clon ya tiene el v2 y se aprueba con un solo
+/// desafio, el del v2.
+#[test]
+fn t265_version_remota_distinta_no_pide_el_gesto() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("approve-265-remota");
+    let (bare, a) = planificada(&f);
+    let clave = f.clave_ssh();
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    let b = f.clon_de(&bare, "b", 1001, "ana");
+    guardar_plan(
+        &f,
+        &b,
+        f.entorno_ssh(),
+        &format!("{}\nv2\n", plan_redactado()),
+    );
+    let v2 = f.punta(&bare);
+    let blob_v2 = blob_de(&f, &bare, "TASK-001");
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let out = aprobar_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &c);
+    assert_eq!(out, "approve rechazada id=TASK-001 motivo=version-cambiada");
+    assert!(r.lineas().is_empty(), "ni gesto ni token: {:?}", r.lineas());
+    assert_eq!(f.punta(&bare), v2);
+
+    let out = aprobar_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &c);
+    assert!(out.starts_with("approve ok id=TASK-001 commit="), "{out}");
+    assert_eq!(
+        r.lineas(),
+        [
+            format!("confirmar approve TASK-001 {blob_v2}"),
+            "token".to_owned(),
+            "resolver".to_owned(),
+        ]
+    );
+}
+
 /// T2.1 (C2) y T2.2 (C2): con la confirmacion concedida y el token del
 /// agente, `rechazada motivo=identidad rol=persona` sin escribir; y la
 /// identidad se resuelve en cada accion: la primera con la persona aprueba,
@@ -795,7 +845,8 @@ fn t2_el_agente_confirmado_no_aprueba_y_quien_se_resuelve_cada_vez() {
 /// H2 de la ronda 1 de TASK-245: `--confirmar so` por el binario pasa por el
 /// despacho de `lib.rs` al camino confirmado de `approve` y de `finish`. Con
 /// la clave desechable sin frase como `user.signingkey`, el confirmador real
-/// rechaza antes de traer ni escribir nada: en Windows,
+/// rechaza antes de escribir nada (solo ha traido el remoto, TASK-265): en
+/// Windows,
 /// `clave-sin-proteger` (o `confirmacion` sin el OpenSSH del sistema); fuera
 /// de Windows, `confirmacion-no-disponible`. En `finish`, la tarea aun sin
 /// rama no tiene punta que confirmar: `sin-punta` antes del gesto

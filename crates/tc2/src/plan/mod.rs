@@ -497,14 +497,16 @@ pub fn aprobar_confirmado(
 /// El lote de `approve` por el camino confirmado (TASK-245; lote de
 /// TASK-246, criterios 2 y 3). Antes de pedir ningun gesto y sin escribir
 /// nada: tope ([`crate::presencia::MAX_LOTE`]) e IDs sin repetir (`uso`);
-/// el cerrojo de la confirmacion del usuario
-/// ([`crate::presencia::tomar_confirmacion`], TASK-266, que se tiene hasta
-/// el final); en un lote, que cada tarea siga esperando
-/// `approve` (`no-pendiente`); la version del plan de cada una leida aqui
-/// ([`crate::presencia::version_del_plan`]) y, si se dio la vista, igual a
-/// ella (`version-cambiada`: se rechaza el lote entero). Despues, un solo
-/// desafio con la lista `(id, version)` y quien es tras el gesto
-/// ([`crate::presencia::quien_confirmado`], solo la persona). Por ultimo, el
+/// despues, lo comun del camino confirmado
+/// ([`crate::presencia::previo_confirmado`], TASK-265): el cerrojo de la
+/// confirmacion del usuario (TASK-266, que se tiene hasta el final), la
+/// version del plan de cada una ([`crate::presencia::version_del_plan`])
+/// antes y despues de traer el remoto, en un lote que cada tarea siga
+/// esperando `approve` tras traerlo (`no-pendiente`), y cada version de
+/// ahora igual a la vista (la de `--vistas` o, sin ella, la que tenia el
+/// clon): si no, `version-cambiada` y se rechaza el lote entero sin gesto.
+/// Despues, un solo desafio con la lista `(id, version)` y quien es tras el
+/// gesto ([`crate::presencia::quien_confirmado`], solo la persona). Por ultimo, el
 /// `approve` de siempre de cada tarea en orden, un commit cada una, que solo
 /// sella la version confirmada ([`Aprobar::con_version`]); en el primer
 /// fallo se para y el resto sale `motivo=no-tocada`. Una tarea da su linea
@@ -525,32 +527,38 @@ pub fn aprobar_lote_confirmado(
         return vec![i];
     }
     let lote = ids.len() > 1;
-    let previo = (|| {
-        let sin = |i: Informe| (None, i);
-        let cerrojo = p::tomar_confirmacion(c.carpeta_usuario, op, &ids.join(",")).map_err(sin)?;
-        let vista = crate::estado::leer(e.git, e.dir).map_err(sin)?;
-        let mut versiones: Vec<(&str, String)> = Vec::new();
-        for (id, vista_de) in tareas {
-            let de = |i: Informe| (Some(id.as_str()), i);
-            if lote {
-                pendiente(&vista, id).map_err(de)?;
-            }
-            let actual = p::version_del_plan(&vista, id, op).map_err(de)?;
-            if let Some(v) = vista_de.as_deref()
-                && v != actual
-            {
-                return Err(de(version_vista(id, v, &actual)));
-            }
-            versiones.push((id.as_str(), actual));
-        }
-        let pares: Vec<(&str, &str)> = versiones.iter().map(|(id, v)| (*id, v.as_str())).collect();
-        let d = p::Desafio::nuevo(op, &pares).map_err(sin)?;
-        let quien = p::quien_confirmado(op, &txt::APROBAR_SIN_PERSONA, &d, c).map_err(sin)?;
-        Ok((cerrojo, versiones, quien, d.nonce))
-    })();
-    let (cerrojo, versiones, quien, nonce) = match previo {
+    // Las versiones de los planes; tras traer el remoto (`tras`), en un
+    // lote, ademas, que cada tarea siga esperando `approve`.
+    let leer = |tras: bool| -> Result<Vec<Result<String, Informe>>, Informe> {
+        let vista = crate::estado::leer(e.git, e.dir)?;
+        Ok(ids
+            .iter()
+            .map(|id| {
+                if lote && tras {
+                    pendiente(&vista, id)?;
+                }
+                p::version_del_plan(&vista, id, op)
+            })
+            .collect())
+    };
+    let traer = || git::traer(e.git, e.dir, op).map(|_| ());
+    let vistas: Vec<Option<String>> = tareas.iter().map(|(_, v)| v.clone()).collect();
+    let previo = p::previo_confirmado(
+        c,
+        (op, p::Verbo::Approve, &ids),
+        &txt::APROBAR_SIN_PERSONA,
+        &leer,
+        &traer,
+        &vistas,
+    );
+    let p::Previo {
+        cerrojo,
+        quien,
+        versiones,
+        nonce,
+    } = match previo {
         Ok(x) => x,
-        Err((culpable, i)) => return rechazo_del_lote(&ids, culpable, i),
+        Err((culpable, i)) => return rechazo_del_lote(&ids, culpable.as_deref(), i),
     };
     let confirmado = move || Ok(quien.clone());
     let e = Entorno {
@@ -620,19 +628,6 @@ fn pendiente(vista: &dyn crate::estado::Estado, id: &str) -> Result<(), Informe>
             ));
     }
     Ok(())
-}
-
-/// `rechazada motivo=version-cambiada` de la version vista `vista` de `id`,
-/// que ahora es `actual` (antes del gesto).
-fn version_vista(id: &str, vista: &str, actual: &str) -> Informe {
-    Informe::nuevo(aprobar::NOMBRE, Resultado::Rechazada)
-        .con("motivo", "version-cambiada")
-        .diagnostico(
-            Mensaje::nuevo(&crate::i18n::catalogo::presencia::LOTE_VERSION_VISTA)
-                .con("id", id)
-                .con("vista", vista)
-                .con("actual", actual),
-        )
 }
 
 /// La linea de una tarea del lote que no se toco porque el lote se paro.

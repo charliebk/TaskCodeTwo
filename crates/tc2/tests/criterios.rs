@@ -176,3 +176,56 @@ fn confirmado_escribe_y_con_la_tarea_cambiada_no() {
         "{md}"
     );
 }
+
+/// Criterio 2 de TASK-265: si la tarea publicada cambio desde otro clon y
+/// este aun no lo ha traido, `criterios --confirmar so` lo ve al traer
+/// **antes** del gesto: `rechazada motivo=version-cambiada`, sin desafio ni
+/// token y sin escribir. Control positivo: relanzado (el clon ya lo trajo),
+/// escribe con un solo desafio.
+#[test]
+fn t265_version_remota_distinta_no_pide_el_gesto() {
+    let f = Fixture::nueva("criterios-265-remota");
+    let (bare, a) = preparada(&f);
+    let clave = f.clave_ssh();
+    let b = f.clon_github(&bare, "b");
+    editar(
+        &f,
+        &b,
+        "TASK-001",
+        "Una funcion nueva",
+        "Una funcion distinta",
+    );
+    let antes = f.punta(&bare);
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver_de(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let out = confirmado(&f, &a, &clave, &c);
+    assert_eq!(
+        out,
+        "criterios rechazada id=TASK-001 motivo=version-cambiada"
+    );
+    assert!(r.lineas().is_empty(), "ni gesto ni token: {:?}", r.lineas());
+    assert_eq!(f.punta(&bare), antes);
+
+    let out = confirmado(&f, &a, &clave, &c);
+    assert!(out.starts_with("criterios ok id=TASK-001 commit="), "{out}");
+    assert_eq!(
+        r.cuantas("confirmar criterios TASK-001 "),
+        1,
+        "{:?}",
+        r.lineas()
+    );
+    let md = f.publicado(&bare, MD);
+    assert!(
+        md.contains("Una funcion distinta") && md.contains("- [ ] confirmado\n"),
+        "{md}"
+    );
+}

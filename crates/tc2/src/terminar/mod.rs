@@ -131,9 +131,11 @@ pub fn orden_confirmada(
     }
 }
 
-/// `finish` de `id` por el camino confirmado (TASK-245): antes de traer ni
-/// escribir nada, el desafio con la punta de la rama de la tarea
-/// ([`presencia::version_de_la_rama`]) y quien es tras el gesto
+/// `finish` de `id` por el camino confirmado (TASK-245): antes de escribir
+/// nada, lo comun del camino confirmado ([`presencia::previo_confirmado`],
+/// TASK-265: la punta de la rama de la tarea,
+/// [`presencia::version_de_la_rama`], antes y despues de traer el remoto; si
+/// cambio, `version-cambiada` sin gesto), el desafio y quien es tras el gesto
 /// ([`presencia::quien_confirmado`]: el agente se rechaza con
 /// `motivo=identidad rol=persona`, igual que en el `finish` de terminal,
 /// TASK-285); despues, el `finish` de siempre, solo con `modo_revision: local`
@@ -153,29 +155,45 @@ fn terminar_confirmado_con_tokens(
     c: &presencia::Confirmacion<'_>,
 ) -> (Informe, Option<Resumen>) {
     let (g, dir) = (e.base.git, e.base.dir);
-    // TASK-246: el cerrojo de la confirmacion, antes de pedir el gesto y
-    // hasta el final (mientras dura un lote del panel, `confirmacion-ocupada`);
-    // uno por usuario, de cualquier clon (TASK-266).
-    let quien = (|| {
-        let cerrojo = presencia::tomar_confirmacion(c.carpeta_usuario, NOMBRE, id)?;
+    // La punta de la rama de la tarea; tras traer el remoto (`tras`), sin
+    // punta no hay nada que confirmar (TASK-258, D6): `sin-punta` sin gesto.
+    let leer = |tras: bool| -> Result<Vec<Result<String, Informe>>, Informe> {
         let vista = estado::leer(g, dir)?;
         let version = presencia::version_de_la_rama(g, dir, &vista, id);
-        // TASK-258 (D6): sin punta no hay nada que confirmar; ni gesto ni red.
-        if version == "-" {
-            return Err(Fallo::de_tarea(
-                "sin-punta",
-                Mensaje::nuevo(&txt_presencia::SIN_PUNTA),
-                id,
-            )
-            .informe(NOMBRE));
+        if tras && version == "-" {
+            let m = Mensaje::nuevo(&txt_presencia::SIN_PUNTA);
+            return Ok(vec![Err(
+                Fallo::de_tarea("sin-punta", m, id).informe(NOMBRE)
+            )]);
         }
-        let d = presencia::Desafio::nuevo(NOMBRE, &[(id, version.as_str())])?;
-        presencia::quien_confirmado(NOMBRE, &txt_presencia::FINISH_SIN_PERSONA, &d, c)
-            .map(|q| (q, cerrojo, version))
-    })();
-    let (quien, _cerrojo, version) = match quien {
-        Ok(q) => q,
-        Err(i) => return (como_orden(i, NOMBRE, "id", id), None),
+        Ok(vec![Ok(version)])
+    };
+    let traer = || git::traer(g, dir, NOMBRE).map(|_| ());
+    // TASK-265: lo comun del camino confirmado, con el cerrojo de la
+    // confirmacion (TASK-246 y TASK-266) hasta el final y el `fetch` antes
+    // del gesto (adenda TASK-265 del ADR F11-2, D2).
+    let previo = presencia::previo_confirmado(
+        c,
+        (NOMBRE, presencia::Verbo::Finish, &[id]),
+        &txt_presencia::FINISH_SIN_PERSONA,
+        &leer,
+        &traer,
+        &[],
+    );
+    let (quien, _cerrojo, version) = match previo {
+        Ok(presencia::Previo {
+            cerrojo,
+            quien,
+            mut versiones,
+            ..
+        }) => match versiones.pop() {
+            Some((_, v)) => (quien, cerrojo, v),
+            None => {
+                let i = Informe::nuevo(NOMBRE, Resultado::Error);
+                return (como_orden(i, NOMBRE, "id", id), None);
+            }
+        },
+        Err((_, i)) => return (como_orden(i, NOMBRE, "id", id), None),
     };
     let confirmado = move || Ok(quien.clone());
     let base = crate::toma::Entorno {

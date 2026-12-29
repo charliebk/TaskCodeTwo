@@ -35,6 +35,10 @@ crate::i18n::textos! {
         es: "el plan de {id} cambio entre la confirmacion y el sello: se confirmo {confirmada} y ahora es {actual}; vuelve a lanzar approve para confirmar el plan de ahora",
         en: "the plan of {id} changed between the confirmation and the seal: {confirmada} was confirmed and it is now {actual}; run approve again to confirm the current plan",
     }
+    VERSION_REMOTA_CAMBIADA {
+        es: "{op} --confirmar so de {id}: lo publicado en origin cambio desde lo que tenia este clon: era {vista} y ahora es {actual}; no se ha pedido el gesto ni escrito nada; revisa lo nuevo y vuelve a lanzar {op}",
+        en: "{op} --confirmar so of {id}: what is published in origin changed from what this clone had: it was {vista} and it is now {actual}; no gesture was requested and nothing was written; review what is new and run {op} again",
+    }
     FINISH_SIN_PERSONA {
         es: "finish solo lo cierra una persona de la lista: en su terminal con TC2_TOKEN_PERSONA o con --confirmar so (token de gh tras la confirmacion); el agente no cierra (RR-04)",
         en: "finish is only closed by a person on the list: from their terminal with TC2_TOKEN_PERSONA or with --confirmar so (gh token after the confirmation); the agent does not close (RR-04)",

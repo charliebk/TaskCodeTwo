@@ -175,6 +175,37 @@ por decisión estructurada evita la ráfaga de diálogos.
   salta, pero solo consigue otro diálogo de Windows Hello que la persona tiene
   que aceptar; el cerrojo evita diálogos intercalados, no autoriza nada.
 
+### Adenda TASK-265 (2026-12-29): verbo cerrado y `fetch` antes del gesto (N2, parte a)
+
+- **Verbo cerrado.** `presencia::Verbo` lista los once verbos confirmables
+  (`approve`, `pedir-cambios`, `finish`, `criterios`, `ronda-extra`,
+  `reasignar`, `liberar`, `dependencias`, `confiar`, `init`, `actualizar`),
+  cada uno con un nombre propio que va firmado en la línea `verbo=` del
+  desafío: la firma de uno no vale para otro, tampoco entre los que
+  comparten orden (`approve --pedir-cambios` firmará `pedir-cambios`). El
+  texto firmado de `approve` y `finish` es el de antes byte a byte; los de
+  repo (`confiar`, `init`, `actualizar`) firmarán `objeto=<clave|repo>`. Las
+  órdenes de la parte b (TASK-291) y c (TASK-292) solo usan la lista.
+- **D2: `fetch` antes del gesto en el camino confirmado.** Se cumple aquí el
+  punto 4 de esta pieza y se deja la regla de TASK-245 («nada de red antes
+  del gesto»). `presencia::previo_confirmado` es el único sitio del orden
+  común de `approve`, `finish`, `criterios` y `ronda-extra` con `--confirmar
+  so`: cerrojo de la confirmación, versión vista (la de `--vistas` o, sin
+  ella, la del clon sin red), `git::traer`, versión de ahora y, si
+  difieren, `rechazada motivo=version-cambiada` **sin desafío ni gesto**
+  (mensaje `VERSION_REMOTA_CAMBIADA`, o el de la bandeja con `--vistas`);
+  después, el desafío con la versión de ahora y la persona tras el gesto.
+  Contención: el `fetch` usa las credenciales de git de siempre (las de
+  `tc2 status`), no lee el token de la persona ni escribe la rama de estado;
+  solo mueve refs remotas. Un agente que lance la orden consigue un `fetch`
+  sin gesto, nada más.
+- **La comprobación tras el gesto no cambia**: `exigir_version`,
+  `Aprobar::con_version` e `integrar` siguen atando lo que se escribe a la
+  versión confirmada (lo que cambie durante el gesto sigue saliendo
+  `version-cambiada`).
+- En `finish`, `sin-punta` se decide tras el `fetch`: una rama que solo
+  está en `origin` ya tiene punta.
+
 ## Pieza 3 — Editor del plan
 
 | Alternativa | Descripción | Veredicto |

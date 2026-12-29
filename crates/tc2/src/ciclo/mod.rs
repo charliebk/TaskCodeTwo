@@ -453,16 +453,17 @@ fn en_seco_y_publicada(e: &Entorno<'_>, op: &dyn Operacion) -> Result<Informe, I
 /// - Sin `c`: el remoto ([`git::traer`]) y la persona por terminal
 ///   ([`crate::identidad::exigir_persona`] con `sin_persona`); `paso` sin
 ///   version.
-/// - Con `c` (`--confirmar so`), como `finish` confirmado: el cerrojo de la
-///   confirmacion del usuario hasta el final
-///   ([`crate::presencia::tomar_confirmacion`], TASK-266),
-///   la version de la tarea leida sin traer nada con el texto `nuevo` que se
-///   va a escribir ([`operacion::version_de_tarea`]), el desafio, quien es
-///   tras el gesto ([`crate::presencia::quien_confirmado`], solo la persona)
-///   y, despues, el remoto y `paso` con esa version.
+/// - Con `c` (`--confirmar so`), lo comun del camino confirmado
+///   ([`crate::presencia::previo_confirmado`], TASK-265): el cerrojo de la
+///   confirmacion del usuario hasta el final, la version de la tarea con el
+///   texto `nuevo` que se va a escribir ([`operacion::version_de_tarea`])
+///   antes y despues de traer el remoto (si cambio, `version-cambiada` sin
+///   gesto), el desafio de `verbo` y quien es tras el gesto (solo la
+///   persona); despues, el remoto otra vez y `paso` con esa version, que la
+///   operacion vuelve a comprobar al escribir.
 fn con_persona(
     e: &Entorno<'_>,
-    (op, id): (&str, &str),
+    (op, verbo, id): (&str, crate::presencia::Verbo, &str),
     sin_persona: &'static Texto,
     (c, nuevo): (Option<&crate::presencia::Confirmacion<'_>>, &str),
     paso: impl FnOnce(&crate::identidad::Quien, Option<&str>) -> Result<Informe, Informe>,
@@ -473,16 +474,22 @@ fn con_persona(
         let quien = crate::identidad::exigir_persona(op, sin_persona, (e.quien)())?;
         return paso(&quien, None);
     };
-    let _cerrojo = p::tomar_confirmacion(c.carpeta_usuario, op, id)?;
-    let vista = estado::leer(e.git, e.dir)?;
-    let md = vista
-        .leer(&format!("{id}/tarea.md"))
-        .map_err(|f| f.informe(op))?;
-    let version = operacion::version_de_tarea(md.as_deref(), nuevo);
-    let d = p::Desafio::nuevo(op, &[(id, version.as_str())])?;
-    let quien = p::quien_confirmado(op, sin_persona, &d, c)?;
+    let leer = |_: bool| -> Result<Vec<Result<String, Informe>>, Informe> {
+        let vista = estado::leer(e.git, e.dir)?;
+        let md = vista
+            .leer(&format!("{id}/tarea.md"))
+            .map_err(|f| f.informe(op))?;
+        Ok(vec![Ok(operacion::version_de_tarea(md.as_deref(), nuevo))])
+    };
+    let traer = || git::traer(e.git, e.dir, op).map(|_| ());
+    let previo = p::previo_confirmado(c, (op, verbo, &[id]), sin_persona, &leer, &traer, &[])
+        .map_err(|(_, i)| i)?;
     git::traer(e.git, e.dir, op)?;
-    paso(&quien, Some(&version))
+    // Sin version no se escribe nada (falla cerrado).
+    let Some((_, version)) = previo.versiones.first() else {
+        return Err(Informe::nuevo(op, Resultado::Error));
+    };
+    paso(&previo.quien, Some(version))
 }
 
 /// Opcion de `criterios` con un criterio nuevo (repetible).
@@ -522,7 +529,7 @@ pub fn orden_criterios(
     let nuevo = crate::tarea::lista_de_criterios(&lista);
     let r = con_persona(
         e,
-        (criterios::NOMBRE, id),
+        (criterios::NOMBRE, crate::presencia::Verbo::Criterios, id),
         &txt::CRITERIOS_SIN_PERSONA,
         (c, &nuevo),
         |quien, version| {
@@ -568,7 +575,7 @@ pub fn orden_ronda_extra(
     }
     let r = con_persona(
         e,
-        (ronda_extra::NOMBRE, id),
+        (ronda_extra::NOMBRE, crate::presencia::Verbo::RondaExtra, id),
         &txt::RONDA_EXTRA_SIN_PERSONA,
         (c, motivo),
         |quien, version| {
