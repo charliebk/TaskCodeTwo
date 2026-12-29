@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-285-finish-exige-persona-siempre"
@@ -64,6 +64,15 @@ Cerrar el seguimiento de la adenda TASK-245 de F11-1: tc2 finish exige la identi
 
 - 4D — 7f1b85c9: helper buscado (identidad::exigir_persona, comun::terminar::lanzar_como, tarea_en), usos buscados (lanzar en tests/terminar.rs y equipo.rs), criterios citados (N19, RR-04, F11-2 C1), 4 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 90 | 60 | 30 | 0.50 | 1.50 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 58 | 17 | 41 | 2.36 | 3.36 |
+| total | 141 | 77 | 64 | 0.82 | 1.82 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -72,3 +81,4 @@ Cerrar el seguimiento de la adenda TASK-245 de F11-1: tc2 finish exige la identi
 | 2026-12-29T02:04:41Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-29T12:03:39Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T13:08:36Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-29T13:25:52Z | finish | automatico | persona | 0.1.0-rc.1 |
