@@ -42,19 +42,19 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-258 (en curso)
+- **En marcha:** TASK-258 (en revisión)
 - **Listas para empezar:** TASK-133, TASK-257, TASK-259, TASK-262, TASK-134, TASK-276, TASK-281, TASK-282, TASK-283, TASK-271, TASK-287, TASK-288
 - **Hitos sin título:** H0
 
 ## En curso
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-258 | finish por POST del panel con una tarea y la punta de la rama exigida | @charliebk | H11 | TASK-246 |
+Ninguna.
 
 ## En revisión
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-258 | finish por POST del panel con una tarea y la punta de la rama exigida | @charliebk | H11 | TASK-246 |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -148,7 +148,7 @@ flowchart TD
 |---|---|---|---|---|---|
 | 165 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-213, TASK-243, TASK-241 | lista para empezar | — |
 | 169 | TASK-257 | Windows Hello con la cara: presencia sin intencion en --confirmar so | — | lista para empezar | — |
-| 170 | TASK-258 | finish por POST del panel con una tarea y la punta de la rama exigida | TASK-246 | en curso | @charliebk |
+| 170 | TASK-258 | finish por POST del panel con una tarea y la punta de la rama exigida | TASK-246 | en revisión | @charliebk |
 | 171 | TASK-259 | Trailers Origen y Lote en los commits del lote de approve | TASK-246 | lista para empezar | — |
 | 172 | TASK-260 | Rechazar lotes de mas de una tarea con Windows Hello facial | TASK-246, TASK-257 | espera a TASK-257 | — |
 | 174 | TASK-262 | Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19 | — | lista para empezar | — |
