@@ -1,4 +1,6 @@
-# Plan final: TASK-265 (N2 del ADR F11-2). --confirmar so en todas las ordenes de persona
+# Plan final: TASK-265 (N2 del ADR F11-2), parte a. Desafio con verbo y fetch con version-cambiada antes del gesto
+
+**Alcance troceado (D10, lo recomendado):** esta tarea implementa solo la parte a (secciones 1.1, criterios 2 y 3 sobre approve, finish y criterios/ronda-extra). La parte b (1.2: pedir-cambios, reasignar, liberar, dependencias) pasa a la TASK-291 y la parte c (1.3: confiar, init, actualizar --plan, pendiente de la decision D7 de Carlos) a la TASK-292. Las secciones 1.2 y 1.3 se conservan como contexto de esas tareas; el criterio 1 de la TASK-265 («cada orden rechaza sin firma valida») queda cubierto aqui para approve, finish, criterios y ronda-extra (ya existentes) y para las ordenes nuevas en 291 y 292.
 
 Ronda 1. Arquitectura y riesgos escritos por el mismo agente en una sola pasada junto con la unificacion: los desacuerdos son reales entre los dos enfoques, pero no salen de dos lecturas independientes.
 
@@ -123,18 +125,12 @@ Verificacion de cada entrega: `tc2 verificar --perfil rapida` (~50 min), clippy,
 
 ## Troceo
 
-Recomendacion: trocear (D10). ~510 min; la parte c depende de D7 y no debe frenar a y b.
+Hecho al planificar: parte a en esta tarea; parte b en TASK-291 y parte c en TASK-292 (ambas dependen de TASK-265).
 
-### Parte a: desafio con verbo y fetch con version-cambiada antes del gesto en el camino comun, approve y finish
+### Parte a (esta tarea)
 
-`presencia::Verbo` y `previo_confirmado`; reescritura de `con_persona`, `aprobar_lote_confirmado` y `terminar_confirmado`; `VERSION_REMOTA_CAMBIADA`; adendas de ADR. Se verifica con los criterios 2 y 3 sobre approve, finish y criterios, sin regresiones en `t1_*`, `t2_*`, `t258_*` ni en los tests de lote. ~150 min.
+`presencia::Verbo` (cerrado, con los 11 verbos para que b y c solo lo usen) y `previo_confirmado`; reescritura de `con_persona`, `aprobar_lote_confirmado` y `terminar_confirmado` sobre el; mensaje `VERSION_REMOTA_CAMBIADA`; comentario y cabecera de `presencia.rs`; adenda TASK-265 en F11-2 (pieza 2, D2) y nota en la adenda TASK-258 de F11-1. Tests: `t265_version_remota_distinta_no_pide_el_gesto` en aprobar, terminar y criterios; `cada_verbo_firma_su_nombre`; test dorado de approve y finish; `una_firma_de_un_verbo_no_vale_para_otro`. Sin regresiones en `t1_*`, `t2_*`, `t258_*` ni en los tests de lote.
 
-### Parte b: ordenes de tarea (pedir-cambios, reasignar, liberar, dependencias)
+Duracion estimada: 150 min
 
-Despacho, versiones por orden y `con_version`; textos `USO_*` y `CONFIRMAR_SOLO_TAREA`. Criterio 1 en las cuatro, 2 en reasignar y dependencias, 3 en pedir-cambios. Depende de a. ~170 min.
-
-### Parte c: ordenes de repo (confiar, init, actualizar --plan)
-
-`con_confirmacion` fuera de `de_una_tarea`; versiones (huella, hash del inventario, hash del plan); rechazo antes del gesto y nueva comprobacion tras el; D7. Criterio 1 en las tres y 3 (`objeto=`). Depende de a y de la decision D7 de Carlos. ~190 min.
-
-Duracion estimada: 510 min
+(implementacion ~70, verificacion completa ~50, revision y cierre ~30. Pasa de 60 solo por la verificacion y el cierre; el nucleo comun no se puede partir mas sin dejar tres copias del esquema a medias.)
