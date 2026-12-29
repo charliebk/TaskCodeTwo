@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-265-confirmar-so-en-todas-las-ordenes-de"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Desafio con verbo y camino Hello para approve --pedir-cambios, reasignar, libera
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-29T19:50:07Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-29T20:00:27Z | approve | automatico | persona | 0.1.0-rc.1 |
