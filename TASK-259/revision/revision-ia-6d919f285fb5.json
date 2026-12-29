@@ -1,0 +1,76 @@
+{
+  "version": 3,
+  "tarea": "TASK-259",
+  "pr": 53,
+  "sha": "6d919f285fb5d935dd7dc7d7f6998f3e9a068788",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 3,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 3 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 3 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 3 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/git/estado.rs",
+        "linea": 502,
+        "descripcion": "Ningun test fija que el instante del lote sea el del commit mas nuevo: en T2b los dos commits del lote c tienen el mismo instante y T2 no comprueba el cuando del aviso; el mutante min sobrevive.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "l.instante = l.instante.max(c.instante);",
+          "mutacion": "l.instante = l.instante.min(c.instante);",
+          "test": "git::estado::tests_stdin::lotes_a_avisar_por_ventana_y_tamano"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/git/estado.rs",
+        "linea": 504,
+        "descripcion": "La deduplicacion por k dentro de un lote no tiene test: con la condicion siempre cierta, una k repetida contaria dos hechas y los tests siguen en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "if ks.get(pos) != Some(&c.marca.k) {",
+          "mutacion": "if true {",
+          "test": "git::estado::tests_stdin::lotes_a_avisar_por_ventana_y_tamano"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H3",
+        "severidad": "MENOR",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/git/estado.rs",
+        "linea": 806,
+        "descripcion": "fijo_valido no rechaza claves reservadas (Plan-Blob, Operacion): un fijo con clave Plan-Blob se firmaria, contra lo que promete el ADR; hoy solo lo evita que las claves sean &'static.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "fijo_valido(\"Plan-Blob\", \"0123456789abcdef0123456789abcdef01234567\")",
+          "esperado": "false (clave reservada del sello)",
+          "obtenido": "true"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
