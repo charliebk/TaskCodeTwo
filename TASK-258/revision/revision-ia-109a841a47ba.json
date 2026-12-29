@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "tarea": "TASK-258",
+  "pr": 52,
+  "sha": "109a841a47ba8e076f9134f8bc85069a696a6169",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 1,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 1 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 1 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/tests/aprobar.rs",
+        "linea": 812,
+        "descripcion": "Con sin-punta antes del gesto, el test del binario ya no comprueba que finish --confirmar so use el confirmador real (antes lo fijaba con el canario); un cambio en lib.rs que pasara a finish un confirmador que siempre concede seguiria en verde.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "en lib.rs, despachar finish --confirmar so con una Confirmacion cuyo confirmador siempre concede, en vez de con_confirmacion",
+            "cargo test -p tc2 --test aprobar -- confirmar_so_por_el_binario_va_al_camino_confirmado"
+          ],
+          "fallo_esperado": "el test sigue en verde porque finish sale sin-punta antes de llegar al confirmador; con la tarea con rama deberia dar motivo_del_canario() y fallar"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
