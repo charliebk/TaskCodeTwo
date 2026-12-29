@@ -160,11 +160,20 @@ fn terminar_confirmado_con_tokens(
         let cerrojo = presencia::tomar_confirmacion(c.carpeta_usuario, NOMBRE, id)?;
         let vista = estado::leer(g, dir)?;
         let version = presencia::version_de_la_rama(g, dir, &vista, id);
+        // TASK-258 (D6): sin punta no hay nada que confirmar; ni gesto ni red.
+        if version == "-" {
+            return Err(Fallo::de_tarea(
+                "sin-punta",
+                Mensaje::nuevo(&txt_presencia::SIN_PUNTA),
+                id,
+            )
+            .informe(NOMBRE));
+        }
         let d = presencia::Desafio::nuevo(NOMBRE, &[(id, version.as_str())])?;
         presencia::quien_confirmado(NOMBRE, &txt_presencia::FINISH_SIN_PERSONA, &d, c)
-            .map(|q| (q, cerrojo))
+            .map(|q| (q, cerrojo, version))
     })();
-    let (quien, _cerrojo) = match quien {
+    let (quien, _cerrojo, version) = match quien {
         Ok(q) => q,
         Err(i) => return (como_orden(i, NOMBRE, "id", id), None),
     };
@@ -174,7 +183,7 @@ fn terminar_confirmado_con_tokens(
         ..*e.base
     };
     let e = revision::Entorno { base: &base, ..*e };
-    let (i, r) = match paso(&e, id, tokens, true) {
+    let (i, r) = match paso(&e, id, tokens, Some(&version)) {
         Ok((i, r)) => (i, r),
         Err(i) => (i, None),
     };
@@ -232,7 +241,7 @@ fn terminar_con_tokens(
     id: &str,
     tokens: TokensPorFase,
 ) -> (Informe, Option<Resumen>) {
-    let (i, r) = match paso(e, id, tokens, false) {
+    let (i, r) = match paso(e, id, tokens, None) {
         Ok((i, r)) => (i, r),
         Err(i) => (i, None),
     };
@@ -318,15 +327,18 @@ fn mergeada_en_ci(
         )
 }
 
-/// `confirmado`: el camino `--confirmar so` (TASK-245), que solo cierra con
-/// `modo_revision: local`. Por los dos caminos, lo primero es exigir a la
-/// persona (TASK-285): el agente sale `rechazada motivo=identidad
+/// `confirmada`: `None` por terminal; `Some(punta)` por el camino
+/// `--confirmar so` (TASK-245), con la punta de la rama firmada en el
+/// desafio, que solo cierra con `modo_revision: local`, nunca un hotfix
+/// (`carril-no-soportado`) y solo si la rama mergeada es esa punta
+/// (`version-cambiada`, TASK-258). Por los dos caminos, lo primero es exigir
+/// a la persona (TASK-285): el agente sale `rechazada motivo=identidad
 /// rol=persona` sin traer ni leer nada.
 fn paso(
     e: &revision::Entorno<'_>,
     id: &str,
     tokens: TokensPorFase,
-    confirmado: bool,
+    confirmada: Option<&str>,
 ) -> Result<(Informe, Option<Resumen>), Informe> {
     // TASK-285: solo la persona cierra, por terminal y por `--confirmar so`
     // (RR-04), antes de traer ni leer nada, como `approve`.
@@ -342,7 +354,7 @@ fn paso(
     let modo = revision::modo(&config::de_base(g, &principal)).unwrap_or(Modo::Ci { origen: None });
     // TASK-245 (desacuerdo 5 del plan): desde el panel solo sin puertas; en
     // `Ci`, `finish` espera la CI y mergea en `develop`, sin vuelta atras.
-    if confirmado && matches!(modo, Modo::Ci { .. }) {
+    if confirmada.is_some() && matches!(modo, Modo::Ci { .. }) {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
             .con("motivo", "modo-revision")
             .con("modo", "ci")
@@ -362,10 +374,20 @@ fn paso(
     if pendiente {
         let (t, _) = estado::tarea_de(&vista, id).map_err(|f| f.informe(NOMBRE))?;
         let (rama, base) = revision::rama_y_base(&t, NOMBRE, &txt::CARRIL_NO_SOPORTADO, false)?;
+        // TASK-258 (D3): el hotfix mergea en `main` el sha del PR, no la
+        // punta firmada; por `--confirmar so` no se integra.
+        if confirmada.is_some() && base == MAIN {
+            return Err(rechazo_de_rama(
+                ("carril-no-soportado", &txt_presencia::HOTFIX_CONFIRMADO),
+                id,
+                (&rama, &base),
+            ));
+        }
         let de_la_rama = if base == MAIN {
             hotfix::integrar(e, &principal, &t, &rama)?
         } else {
-            match integrar(e, (&principal, &vista, &quien), id, (&rama, &base), modo)? {
+            let ctx = (principal.as_path(), &vista as &dyn estado::Estado, &quien);
+            match integrar(e, ctx, id, (&rama, &base), (modo, confirmada))? {
                 Integrado::Pr(pr) => vec![("pr", pr.numero.to_string())],
                 // TASK-209c y TASK-209d: la Regla 4D, otra vez en seco y con
                 // el modo de la base de antes del merge, en el informe del
@@ -449,16 +471,27 @@ enum Integrado {
 /// abierto con sus puertas ([`integrar_pr`]) y, sin PR, `rechazada
 /// motivo=sin-pr` (o el rechazo de [`merge_de_la_rama`]: la rama borrada o
 /// que entro sin merge commit). TASK-209d: en `Ci` ya no hay «sin PR y la
-/// rama en la base, `Ok`».
+/// rama en la base, `Ok`». TASK-258: con `confirmada` (la punta firmada por
+/// `--confirmar so`), la rama mergeada tiene que ser esa punta; si no,
+/// `rechazada motivo=version-cambiada rama=<r>` sin escribir nada.
 fn integrar(
     e: &revision::Entorno<'_>,
     ctx: (&Path, &dyn estado::Estado, &Quien),
     id: &str,
     ramas: (&str, &str),
-    modo: Modo,
+    (modo, confirmada): (Modo, Option<&str>),
 ) -> Result<Integrado, Informe> {
     let ya = merge_de_la_rama(e, ctx.0, id, ramas);
     match (modo, ya) {
+        (_, Ok(Some((head, _)))) if confirmada.is_some_and(|c| c != head) => {
+            let m = Mensaje::nuevo(&txt_presencia::PUNTA_CAMBIADA)
+                .con("rama", ramas.0)
+                .con("confirmada", confirmada.unwrap_or_default())
+                .con("actual", head.as_str());
+            Err(Fallo::de_tarea("version-cambiada", m, id)
+                .informe(NOMBRE)
+                .con("rama", ramas.0))
+        }
         (_, Ok(Some(merge))) => tras_el_merge(e, ctx, id, ramas, merge),
         (Modo::Local, Ok(None)) => Err(sin_mergear(e, id, ramas)),
         (Modo::Local, Err(i)) => Err(i),

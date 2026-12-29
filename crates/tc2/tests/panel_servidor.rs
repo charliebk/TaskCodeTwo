@@ -841,8 +841,8 @@ fn toda_respuesta_lleva_csp_nosniff_y_el_mime_cerrado() {
 /// con `dialogos_esperados`, y el trabajo, consultado hasta que termina, sale
 /// `rechazada` con el motivo del canario de la clave desechable (nunca se
 /// llega a Windows Hello: la configuracion de git esta aislada y la clave de
-/// firma no es FIDO) y las refs siguen iguales. `finish` no entra en el lote
-/// (400) y la API dice `modo: trabajo`.
+/// firma no es FIDO) y las refs siguen iguales. `finish` de dos tareas da
+/// 400 `tareas-invalidas` (TASK-258) y la API dice `modo: trabajo`.
 #[test]
 fn post_como_curl_da_403_con_el_servidor_real() {
     let f = Fixture::nueva("panel-srv-trabajo");
@@ -894,13 +894,18 @@ fn post_como_curl_da_403_con_el_servidor_real() {
         json,
         ("Origin", propio.as_str()),
     ];
+    // TASK-258 (T1.2): `finish` entra por el POST, pero de una sola tarea;
+    // con dos, 400 `tareas-invalidas` sin lanzar nada.
     let r = s.pedir_con(
         "POST",
         "/api/v1/trabajos",
         &con,
-        &cuerpo.replace("approve", "finish"),
+        r#"{"verbo":"finish","tareas":[{"id":"TASK-001"},{"id":"TASK-002"}]}"#,
     );
     assert_eq!(r.estado, 400, "{r:?}");
+    let v: serde_json::Value = serde_json::from_str(&r.cuerpo).unwrap();
+    assert_eq!(v["error"], "tareas-invalidas", "{r:?}");
+    assert_eq!(refs(), antes);
     // H2 de la ronda 1: un `Content-Length` de mas de 8 KiB, 413 sin leer
     // el cuerpo (no se manda: el servidor contesta con la cabecera); con
     // `Transfer-Encoding`, 400; ninguno lanza nada.

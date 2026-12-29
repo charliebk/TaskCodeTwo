@@ -526,7 +526,7 @@ En el repo E2E o en uno de prueba, con una tarea en `approve` y otra mergeada en
 | 5 | **Revalidación doble de la versión.** Antes del gesto, el hijo lee la versión de cada plan (`presencia::version_del_plan`) y, si alguna difiere de la vista que mandó la bandeja (`pendiente_de_ti[].version`, calculada con la misma función), rechaza **el lote entero** sin pedir nada (`version-cambiada` en esa tarea, `no-tocada` en las demás). Al sellar, `Aprobar::con_version` vuelve a comparar. Una tarea ya aprobada o fuera de diseño rechaza el lote entero con `no-pendiente`. | Quitar las ya aprobadas e informarlas como `ya-hecha`; revalidar solo al sellar. | La bandeja ya no enseña las aprobadas: solo llegan por un reintento a mano, y así hay un camino menos en el bucle. |
 | 6 | **Parada en el primer fallo** con una línea por tarea (`approve ok id=…`, `approve rechazada id=… motivo=…`, `approve rechazada id=… motivo=no-tocada`) y la de cierre `approve <resultado> lote=N hechas=k [motivo=…]`, cuyo código es el de salida. | Seguir con las demás; un informe global. | El criterio 2 pide parar e informar por tarea. `no-tocada` va como `motivo` de una `rechazada` porque el contrato (ADR F1-4) no admite resultados nuevos. |
 | 7 | **Cerrojo `confirmacion.lock`** en la carpeta propia de la común, tomado **por el hijo** sin esperar en todo `--confirmar so` (un lote o una tarea, `approve` o `finish`) antes de pedir ningún gesto y hasta el final. Ocupado: `rechazada motivo=confirmacion-ocupada` sin diálogo. El panel solo guarda un hueco en memoria (409 dentro del mismo panel). Desde la TASK-266 el cerrojo es por usuario, no por clon (adenda TASK-266 de la pieza 2 del ADR F11-2). | `trabajo.lock` tomado por el panel; `estado.lock`. | El hijo es quien pide el gesto: así ningún otro `--confirmar so` del binario honesto cuela su diálogo en la ráfaga del lote, y dos paneles de trabajo no se pisan. `estado.lock` bloquearía los commits del propio lote. |
-| 8 | **Modo trabajo** (`tc2 panel --trabajo`, que se pide en cada arranque): monta `POST /api/v1/trabajos` (`{"verbo":"approve","tareas":[{"id","version"}]}` → 202 `{"trabajo","dialogos_esperados"}`; 400 cuerpo malo, verbo distinto, sin tareas, más de 5 o proyecto de la 0.16; 409 ocupado) y `GET /api/v1/trabajos/<id>` (estado y resultado por tarea). `/api/v1/panel` dice `modo: "trabajo"`. | Modo trabajo siempre activo; clave de la base que lo apague (riesgos C1.5). | Pedirlo en cada arranque, el tope y el cerrojo ya lo contienen; la clave no cierra el hueco de la cara (TASK-257) y es una clave más que mantener. |
+| 8 | **Modo trabajo** (`tc2 panel --trabajo`, que se pide en cada arranque): monta `POST /api/v1/trabajos` (`{"verbo":"approve","tareas":[{"id","version"}]}` → 202 `{"trabajo","dialogos_esperados"}`; 400 cuerpo malo, verbo distinto, sin tareas, más de 5 o proyecto de la 0.16; 409 ocupado) y `GET /api/v1/trabajos/<id>` (estado y resultado por tarea). `/api/v1/panel` dice `modo: "trabajo"`. Desde la TASK-258 el `POST` admite también `finish` de una sola tarea y sin `version` (adenda TASK-258). | Modo trabajo siempre activo; clave de la base que lo apague (riesgos C1.5). | Pedirlo en cada arranque, el tope y el cerrojo ya lo contienen; la clave no cierra el hueco de la cara (TASK-257) y es una clave más que mantener. |
 | 9 | **En modo trabajo no se escribe `panel.json` ni el token en ningún fichero** y no se reutiliza un panel vivo: la URL con el token solo sale por la terminal de quien lo lanza. `vivo::confirmado` no cambia. | Escribir el `modo` en `panel.json` y que `vivo::confirmado` lo compare (lo que proponía la adenda TASK-245). | Los `tc2` ya instalados no comparan `modo` y reutilizarían el panel de trabajo imprimiendo su token; un fichero con el token se lo da a cualquier agente que no lanzó el panel. Con esto la regla «un panel de trabajo nunca se reutiliza» se cumple por construcción. |
 | 10 | **`Origin` obligatorio y exacto en todo método que no es `GET`/`HEAD`.** Orden: `Host` (421) → `Origin` (403) → método o ruta (405) → token (401). Cuerpo solo por `Content-Length` (sin él, 411; con `Transfer-Encoding`, 400), como mucho 8 KiB (413), `Content-Type: application/json` (415) y un plazo total de 10 s por petición. En modo lectura un `POST` con `Origin` propio sigue en 405. | `Origin` opcional (como en la TASK-240); tope de 16 KiB. | Cierra CSRF y DNS rebinding; 8 KiB caben un lote de 5 de sobra y dejan menos superficie. |
 | 11 | **El trabajo vive en memoria** (`panel::trabajo::Trabajos`): un hilo por trabajo, el hueco se libera al terminar, bien o mal, y también si el hilo se interrumpe. Una tarea sin línea del hijo (muerto, `sin-respuesta`) sale `desconocido`, no `fallo`. El plazo del hijo es `PLAZO_BASE` (420 s) más un gesto (180 s) por tarea: 600 s con una, como en la TASK-245. | Persistir el trabajo. | Tras reiniciar el panel la consulta da 404 y la bandeja se recalcula de la rama de estado, que es la verdad. |
@@ -554,10 +554,44 @@ En el repo E2E o en uno de prueba, con una tarea en `approve` y otra mergeada en
 
 ### Seguimientos
 
-- `finish` por `POST` con N=1 y la punta de la rama exigida justo antes de `integrar`, rechazando `-` (decisión 1).
+- `finish` por `POST` con N=1 y la punta de la rama exigida justo antes de `integrar`, rechazando `-` (decisión 1). Hecho en la TASK-258 (adenda TASK-258).
 - Trailers `Origen: panel` y `Lote: <id> k/N` en los commits del lote, tras comprobar que los lectores (`AnotacionConDueno::leer`, la detección de `Plan-Blob`) ignoran un trailer desconocido.
 - Rechazo de un lote de más de una tarea si `tc2 doctor` detecta un sensor facial (lo define la TASK-257).
 
 ## Adenda TASK-263 (2026-12-26) — el panel como puesto de trabajo
 
 La sección «Dirección: el panel como gestor de tareas» y el modo trabajo acotado a `approve` y `finish` los continúa el [ADR F11-2](F11-2-panel-puesto-de-trabajo.md): tres familias de pestañas (Información, Trabajo y Acción, esta solo con `--trabajo`), bandeja de decisiones que generaliza `pendiente_de_ti[]` en `decisiones[]`, editor del plan, consola del agente embebida condicionada a la PoC N6 (con `Origin` exacto también en `GET` y autenticación que no depende solo de la cookie), y la lanzadora: `tc2 panel` sin proyecto abre «Inicio» en vez de fallar, lo que cambia el comportamiento descrito en «Arranque en un directorio sin proyecto» cuando entre la N13. Las rutas nuevas y sus garantías se deciden allí; aquí no se repiten.
+
+## Adenda TASK-258: `finish` por `POST` de una tarea y la punta de la rama exigida
+
+- Estado: **aceptada** con las decisiones por defecto del plan (D1-D7, lo recomendado y más seguro).
+- Tarea: TASK-258, seguimiento de la decisión 1 de la adenda TASK-246. Código: `crates/tc2/src/terminar/mod.rs` (`terminar_confirmado`, `paso`, `integrar`), `crates/tc2/src/panel/servidor.rs` (`post_trabajo`), `crates/tc2/src/panel/accion.rs` (`Verbo::dialogos`), `crates/tc2/src/panel/trabajo.rs` y `crates/tc2/src/i18n/catalogo/presencia.rs`. La página no cambia: el botón de `finish` en la familia Acción queda para la N5.
+
+### Contrato nuevo del `POST /api/v1/trabajos`
+
+- `{"verbo":"approve","tareas":[{"id","version"}]}`: como en la adenda TASK-246; `version` sigue obligatoria (sin ella o `null`, 400 `cuerpo-invalido`).
+- `{"verbo":"finish","tareas":[{"id"}]}`: **exactamente una tarea** (con dos o más, 400 `tareas-invalidas` sin lanzar nada; la acción mantiene su segunda barrera `uso motivo=id-invalido`) y **sin `version`** (falta o `null`; con valor, 400 `cuerpo-invalido`): la punta la lee y la firma el hijo, el panel no la expone. 202 con `dialogos_esperados: 1` (`finish` sella sin firmar commits; `approve` sigue en 1 + N).
+- Otro verbo, 400 `verbo-invalido`.
+
+### Decisiones, alternativas y motivo
+
+| # | Decisión | Alternativas | Motivo |
+|---|---|---|---|
+| D1 | `finish` por `POST` solo de una tarea. | Lote de `finish`. | Un `finish` no querido se revierte en `develop`; un gesto vale una tarea. |
+| D2 | **La punta firmada se exige en el punto de uso**: `integrar` compara el `head` de `merge_de_la_rama` (lo que va a cerrar, tras el `fetch` de `paso`) con la punta del desafío; si difiere, `rechazada motivo=version-cambiada rama=<r>` sin escribir. Una sola lectura. Sin `fetch` antes del gesto. | Revalidar justo tras `git::traer` (dos lecturas); `fetch` antes del gesto (pieza 2.4 de F11-2). | Comparar lo mismo que se cierra no deja hueco entre lectura y uso; el `fetch` previo provocaría tráfico sin gesto (TASK-245/285) y queda para la N2. |
+| D3 | Un hotfix (`base == main`) con `--confirmar so` sale `rechazada motivo=carril-no-soportado` antes de integrar. | Comparar el sha del PR con la punta firmada. | El hotfix mergea en `main` el sha de la API, no la punta firmada; se cierra desde la terminal. |
+| D4 | En el `POST` de `finish`, `version` falta o es `null`. | Exponer la versión vista y pasar `--vistas`. | Lo vería la bandeja de la N2/N5; hoy no hay de dónde sacarla. |
+| D6 | Punta `-` (sin `origin/<rama>` ni rama local): `rechazada motivo=sin-punta` antes del gesto y sin traer nada. | Firmar el desafío con `-` (lo de antes). | Un desafío con `-` no ata el gesto a ningún commit. |
+| D7 | `dialogos_esperados` de `finish` = 1 (`Verbo::dialogos`). | `1 + N` para todos. | `finish` no firma commits. |
+
+### Lo que no garantiza (límites honestos)
+
+- **Rechazo falso por una ref local vieja**: si `origin/<rama>` del clon estaba atrasada al firmar, el `fetch` de `paso` trae la punta real y `finish` sale `version-cambiada` (falla cerrado). Se vuelve a lanzar `finish` y ya firma la de ahora. El arreglo de raíz es la N2.
+- **Con Windows Hello facial, el gesto vale «Carlos presente», no «Carlos quiso cerrar esta tarea»** (adendas TASK-245 y TASK-246).
+- **Un `tc2` compilado por el agente no queda contenido** (TASK-257).
+- **El panel no muestra la punta antes del gesto**: la persona confirma lo que diga el diálogo del desafío.
+- `lote fin` queda fuera de alcance.
+
+### Pruebas automáticas
+
+`panel::servidor::tests::post_de_finish_solo_con_una_tarea` (T1.1), `tests/panel_servidor.rs::post_como_curl_da_403_con_el_servidor_real` (T1.2, `finish` de dos tareas con el servidor real), y en `tests/terminar.rs`: `t258_finish_confirmado_con_la_punta_cambiada_tras_el_gesto_no_cierra` (T2.1), `t258_finish_confirmado_sin_punta_no_pide_el_gesto` (T2.2) y `t258_finish_confirmado_de_un_hotfix_no_integra` (T2.3); el control positivo sigue siendo `t1_finish_confirmado_solo_cierra_con_la_confirmacion`.
