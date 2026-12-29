@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-286 (en diseño)
+- **En marcha:** TASK-286 (en curso)
 - **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-262, TASK-134, TASK-276, TASK-281, TASK-282, TASK-283, TASK-271, TASK-287, TASK-288
 - **Hitos sin título:** H0
 
@@ -50,7 +50,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
-| TASK-286 | reasignar solo por persona: el agente nunca asigna | — | H0 | TASK-263 |
+| TASK-286 | reasignar solo por persona: el agente nunca asigna | @charliebk | H0 | TASK-263 |
 
 ## En revisión
 
@@ -214,7 +214,7 @@ flowchart TD
 | 306 | TASK-277 | Entradas de proyecto existente y migracion desde la lanzadora | TASK-265, TASK-272, TASK-276, TASK-284 | espera a TASK-265, TASK-272, TASK-276, TASK-284 | — |
 | 307 | TASK-278 | Entrada de proyecto nuevo con tc2 proyecto crear | TASK-277 | espera a TASK-277 | — |
 | 309 | TASK-271 | Consola del agente embebida (solo si la PoC N6 da entra) | TASK-264, TASK-269, TASK-285 | lista para empezar | — |
-| 310 | TASK-286 | reasignar solo por persona: el agente nunca asigna | TASK-263 | en diseño | — |
+| 310 | TASK-286 | reasignar solo por persona: el agente nunca asigna | TASK-263 | en curso | @charliebk |
 | 311 | TASK-275 | Accion > Asignar: propuesta y confirmacion del responsable | TASK-265, TASK-273, TASK-274, TASK-134, TASK-286 | espera a TASK-265, TASK-134, TASK-286 | — |
 | 318 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | lista para empezar | — |
