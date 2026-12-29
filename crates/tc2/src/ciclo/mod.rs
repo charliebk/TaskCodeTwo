@@ -584,7 +584,9 @@ pub fn orden_ronda_extra(
 }
 
 /// `reasignar TASK-NNN <login>` (sin `--json`, que quita `lib.rs`). Sin
-/// login, `uso motivo=sin-login`. Nada se lee ni se escribe antes.
+/// login, `uso motivo=sin-login`. Nada se lee ni se escribe antes. Solo la
+/// lanza una persona en su terminal: la operacion rechaza al agente con
+/// `requiere-persona` (TASK-286, N20 del ADR F11-2).
 pub fn orden_reasignar(args: &[String], e: &Entorno<'_>) -> Informe {
     let u = |motivo: &str| uso(REASIGNAR, motivo, &txt::USO_REASIGNAR);
     match crate::tarea::id_primero(args) {
@@ -596,7 +598,8 @@ pub fn orden_reasignar(args: &[String], e: &Entorno<'_>) -> Informe {
 }
 
 /// `liberar` (sin `destino`) o `reasignar` a `destino` de la tarea `id` en
-/// el repo de `e`.
+/// el repo de `e`. `reasignar` solo lo lanza una persona (TASK-286); el
+/// rechazo del agente sale en seco, sin escribir.
 pub fn dejar_en(e: &Entorno<'_>, id: &str, destino: Option<&str>) -> Informe {
     let nombre = if destino.is_some() {
         REASIGNAR

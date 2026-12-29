@@ -166,9 +166,10 @@ fn la_rama_propia_no_debilita_ocupada() {
     assert_eq!(f.huella(&bare, &b), antes);
 }
 
-/// C3: reasignar a beto (escrito con mayusculas) cambia solo `asignado_a`
-/// al objeto de la lista y anade la fila, sin cambiar el estado; beto hace
-/// `start` y obtiene la rama existente sin perder commits.
+/// C3: ana en su terminal (reasignar solo lo lanza una persona, TASK-286)
+/// reasigna a beto (escrito con mayusculas): cambia solo `asignado_a` al
+/// objeto de la lista y anade la fila `persona`, sin cambiar el estado; beto
+/// hace `start` y obtiene la rama existente sin perder commits.
 #[test]
 fn c3_reasignar_y_el_nuevo_sigue_en_la_rama() {
     let f = Fixture::nueva("liberar-c3");
@@ -181,8 +182,9 @@ fn c3_reasignar_y_el_nuevo_sigue_en_la_rama() {
     let rama = "feature/task-001-uno";
     let de_ana = trabajar(&f, &a, "TASK-001", rama, None);
     let antes = f.publicado(&bare, "TASK-001/tarea.md");
-    let (c, out) = tc2(&f, &a, &["reasignar", "TASK-001", "BETO"]);
-    assert_eq!(c, Some(0), "{out}");
+    let out = como_persona(&a, f.entorno_ssh(), cuenta(1001, "ana"), |e| {
+        dejar_en(e, "TASK-001", Some("BETO"))
+    });
     assert!(out.starts_with("reasignar ok id=TASK-001 commit="), "{out}");
     assert_eq!(valor(&out, "asignado-anterior"), Some("ana"), "{out}");
     assert_eq!(valor(&out, "asignado"), Some("beto"), "{out}");
@@ -195,7 +197,7 @@ fn c3_reasignar_y_el_nuevo_sigue_en_la_rama() {
         ),
         &despues,
         "reasignar",
-        "agente",
+        "persona",
     );
     assert_eq!(despues, esperado);
     assert!(despues.contains("\nestado: \"en-curso\"\n"));
@@ -342,21 +344,47 @@ fn c5_c6_c10_tarea_de_otra_persona_por_actividad() {
     );
 }
 
-/// C6 (la propia): sin terminal, sobre una tarea propia procede (tambien
-/// `reasignar`; `liberar` lo prueba C1).
+/// TASK-286, criterios 1 y 3 (N20 del ADR F11-2): sin terminal, el agente
+/// no reasigna ni su propia tarea ni una libre (3 `requiere-persona`, sin
+/// `asignado=` y sin escribir nada); su propia tarea si la libera (0,
+/// `asignado-anterior=ana`, fila `liberar` del agente).
 #[test]
-fn c6_el_agente_reasigna_la_propia() {
-    let f = Fixture::nueva("liberar-c6");
-    let (_bare, a) = f.preparar(&Preparar {
-        altas: &[&["Uno"]],
+fn n20_el_agente_no_reasigna_la_propia_y_si_la_libera() {
+    let f = Fixture::nueva("liberar-n20");
+    let (bare, a) = f.preparar(&Preparar {
+        altas: &[&["Uno"], &["Dos"]],
         ..Default::default()
     });
     let (c, out) = tc2(&f, &a, &["start", "TASK-001"]);
     assert_eq!(c, Some(0), "{out}");
     trabajar(&f, &a, "TASK-001", "feature/task-001-uno", None);
-    let (c, out) = tc2(&f, &a, &["reasignar", "TASK-001", "beto"]);
+    // La orden trae antes de decidir: lo que traiga no es una escritura.
+    f.git_ssh(&a, &["fetch", "-q", "origin"]);
+    let antes = f.huella(&bare, &a);
+    for id in ["TASK-001", "TASK-002"] {
+        let (c, out) = tc2(&f, &a, &["reasignar", id, "beto"]);
+        assert_eq!(c, Some(3), "{out}");
+        assert!(
+            out.starts_with(&format!("reasignar rechazada id={id} ")),
+            "{out}"
+        );
+        assert_eq!(valor(&out, "motivo"), Some("requiere-persona"), "{out}");
+        assert_eq!(valor(&out, "asignado"), None, "{out}");
+        assert_eq!(f.huella(&bare, &a), antes, "{id}");
+    }
+    let (c, out) = tc2(&f, &a, &["liberar", "TASK-001"]);
     assert_eq!(c, Some(0), "{out}");
-    assert_eq!(valor(&out, "asignado"), Some("beto"), "{out}");
+    assert!(out.starts_with("liberar ok id=TASK-001 commit="), "{out}");
+    assert_eq!(valor(&out, "asignado-anterior"), Some("ana"), "{out}");
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(
+        md.ends_with(&format!(
+            " | liberar | manual | agente | {} |\n",
+            tc2::VERSION
+        )),
+        "{md}"
+    );
+    assert!(md.contains("\nasignado_a: null\n"), "{md}");
 }
 
 /// C7: sin red `liberar` y `reasignar` dan 4 `sinred pendiente=no` sin
@@ -418,8 +446,12 @@ fn c8_trabajo_sin_publicar_no_se_suelta() {
     assert_eq!(f.punta(&bare), p);
     f.git_ssh(&wt, &["add", "a-medias.txt"]);
     f.git_ssh(&wt, &["commit", "-q", "-m", "local"]);
-    let (c, out) = tc2(&f, &a, &["reasignar", "TASK-001", "beto"]);
-    assert_eq!(c, Some(3), "{out}");
+    // Reasignar solo lo lanza una persona (TASK-286).
+    let out = como_persona(&a, f.entorno_ssh(), cuenta(1001, "ana"), |e| {
+        dejar_en(e, "TASK-001", Some("beto"))
+    });
+    assert!(out.starts_with("reasignar rechazada id=TASK-001 "), "{out}");
+    assert_eq!(valor(&out, "motivo"), Some("sin-publicar"), "{out}");
     assert_eq!(
         valor(&out, "worktree-motivo"),
         Some("sin-publicar"),
@@ -569,13 +601,17 @@ fn uso_y_json() {
         assert_eq!((c, out.as_str()), (Some(2), linea));
     }
     assert_eq!(f.huella(&bare, &a), antes);
+    // El agente no reasigna (TASK-286): el rechazo, tambien en `--json`. La
+    // orden trae antes de decidir: lo que traiga no es una escritura.
+    f.git_ssh(&a, &["fetch", "-q", "origin"]);
+    let antes = f.huella(&bare, &a);
     let (c, out) = tc2(&f, &a, &["reasignar", "--json", "TASK-001", "beto"]);
-    assert_eq!(c, Some(0), "{out}");
+    assert_eq!(c, Some(3), "{out}");
     let v: serde_json::Value = serde_json::from_str(&out).unwrap();
     assert_eq!(v["comando"], "reasignar");
     assert_eq!(v["claves"]["id"], "TASK-001");
-    assert_eq!(v["claves"]["asignado"], "beto");
-    assert_eq!(v["claves"]["worktree"], "ninguno");
+    assert_eq!(v["claves"]["motivo"], "requiere-persona");
+    assert_eq!(f.huella(&bare, &a), antes);
 }
 
 /// TASK-234, criterio 1 (integracion): `replanificar` rechaza sin escribir

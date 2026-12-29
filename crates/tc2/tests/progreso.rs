@@ -218,11 +218,13 @@ fn c3_transiciones_reales_reescriben_el_progreso() {
     assert_eq!(linea(&a), "tc2 · sin tarea en curso");
 }
 
-/// Revision 1 de TASK-084 (M4): `reasignar` borra el progreso de la tarea en
-/// el clon de quien la suelta (sigue en curso, asi que `refrescar` lo
-/// reescribiria: solo lo quita la lista de borrado de `de_una_tarea`).
+/// Revision 1 de TASK-084 (M4), con TASK-286 (N20): el agente ya no
+/// reasigna, asi que el `reasignar` del binario sin terminal se rechaza
+/// `requiere-persona` y no borra el progreso de la tarea (sigue en curso y
+/// es suya). Que `reasignar` este en la lista de borrado lo prueba el
+/// unitario `quita_el_progreso_solo_al_soltar_la_tarea` de `lib.rs`.
 #[test]
-fn m4_reasignar_borra_el_progreso() {
+fn m4_n20_reasignar_rechazada_no_borra_el_progreso() {
     let f = Fixture::nueva("progreso-reasignar");
     let (_bare, a) = preparar_2(&f);
     f.poner(&a, &seis());
@@ -239,13 +241,15 @@ fn m4_reasignar_borra_el_progreso() {
     assert!(linea(&a).starts_with("TASK-007 · "));
     // Con la rama publicada (si no, `reasignar` se niega).
     f.git_ssh(&a, &["push", "-q", "origin", "feature/task-007-siete"]);
+    let antes = std::fs::read(&actual).unwrap();
     let (c, out, err) = comun::correr(&a, f.entorno_ssh(), &["reasignar", "TASK-007", "beto"]);
-    assert_eq!(c, Some(0), "{out} {err}");
-    assert!(out.starts_with("reasignar ok id=TASK-007 "), "{out}");
+    assert_eq!(c, Some(3), "{out} {err}");
+    assert!(out.starts_with("reasignar rechazada id=TASK-007 "), "{out}");
+    assert!(out.contains(" motivo=requiere-persona"), "{out}");
     assert!(!out.contains("progreso="), "{out}");
-    assert!(!actual.exists());
-    assert!(!carpeta(&a).join("TASK-007.anterior.json").exists());
-    assert_eq!(linea(&a), "tc2 · sin tarea en curso");
+    assert!(actual.is_file());
+    assert_eq!(std::fs::read(&actual).unwrap(), antes);
+    assert!(linea(&a).starts_with("TASK-007 · "));
 }
 
 /// Un repo con `n` tareas en la rama de estado: las seis terminadas, la

@@ -39,7 +39,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`pausa`](#pausa) | Pausa una tarea en curso y guarda una nota para retomarla. |
 | [`plan`](#plan) | Abre la fase de diseno de una tarea y guarda su plan; antes, tc2 identidad con TC2_TOKEN_PERSONA, en tu terminal, fuera del agente. |
 | [`reanudar`](#reanudar) | Retoma una tarea pausada. |
-| [`reasignar`](#reasignar) | Pasa una tarea a otra persona. |
+| [`reasignar`](#reasignar) | Pasa una tarea a otra persona. Solo la lanza una persona en su terminal; el agente se rechaza con requiere-persona. |
 | [`release`](#release) | Publica una version: abre y mergea el PR de develop a main con sus notas. |
 | [`replanificar`](#replanificar) | Devuelve una tarea en curso al plan (sin aprobar) para rehacerlo, conservando su rama y su worktree. |
 | [`resultado`](#resultado) | Escribe el ## Resultado de una tarea en revision con el texto de un fichero. |
@@ -319,7 +319,7 @@ tc2 reanudar [--json] TASK-NNN
 
 ## reasignar
 
-Pasa una tarea a otra persona.
+Pasa una tarea a otra persona. Solo la lanza una persona en su terminal; el agente se rechaza con requiere-persona.
 
 ```text
 tc2 reasignar [--json] TASK-NNN <login>
