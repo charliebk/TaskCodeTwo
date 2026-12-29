@@ -48,6 +48,10 @@ Medir en Windows las seis condiciones de salida de la consola (ADR F11-2, pieza 
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — c6c53341: helper buscado (tc2 identidad como sonda, SSH_HEREDADAS, transcripcion::ruta_de_sesion, claude purge), usos buscados (accion.rs quitada, servidor.rs host/origin), criterios citados, 0 tests mutados (sin codigo: PoC con controles positivos y negativos)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
