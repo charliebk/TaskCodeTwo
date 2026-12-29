@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-286-reasignar-solo-por-persona-el-agente"
@@ -67,6 +67,15 @@ Quitar al agente del dueno el camino de tc2 reasignar (D3a de la TASK-081, ciclo
 
 - 4D — 95d93062: helper buscado (Dejar::permiso, Fallo::de_tarea, como_persona, identidad::exigir_persona descartado por motivo), usos buscados (reasignar en tests liberar/estimacion/progreso y lib.rs:740), criterios citados (N20, decision 6 F11-2, D3a TASK-081), 8 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 89 | 53 | 36 | 0.67 | 1.67 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 52 | 10 | 42 | 3.96 | 4.96 |
+| total | 141 | 64 | 77 | 1.21 | 2.21 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -75,3 +84,4 @@ Quitar al agente del dueno el camino de tc2 reasignar (D3a de la TASK-081, ciclo
 | 2026-12-29T13:32:35Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-29T14:30:02Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T15:37:58Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-29T15:48:27Z | finish | automatico | persona | 0.1.0-rc.1 |

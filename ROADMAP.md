@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-286 (en revisión)
+- **En marcha:** ninguna
 - **Listas para empezar:** TASK-133, TASK-257, TASK-258, TASK-259, TASK-262, TASK-134, TASK-276, TASK-281, TASK-282, TASK-283, TASK-271, TASK-287, TASK-288
 - **Hitos sin título:** H0
 
@@ -52,9 +52,7 @@ Ninguna.
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-286 | reasignar solo por persona: el agente nunca asigna | @charliebk | H0 | TASK-263 |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -62,7 +60,7 @@ Ninguna.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
-| 312 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136, TASK-264, TASK-265, TASK-266, TASK-267, TASK-268, TASK-269, TASK-270, TASK-271, TASK-272, TASK-273, TASK-274, TASK-275, TASK-276, TASK-277, TASK-278, TASK-284, TASK-285, TASK-286 | espera a TASK-136, TASK-265, TASK-267, TASK-268, TASK-270, TASK-271, TASK-272, TASK-275, TASK-276, TASK-277, TASK-278, TASK-284, TASK-286 | — |
+| 312 | TASK-092 | F9-8b Piloto final: TaskCodeTwo con la 2.0 completa | TASK-040b, TASK-136, TASK-264, TASK-265, TASK-266, TASK-267, TASK-268, TASK-269, TASK-270, TASK-271, TASK-272, TASK-273, TASK-274, TASK-275, TASK-276, TASK-277, TASK-278, TASK-284, TASK-285, TASK-286 | espera a TASK-136, TASK-265, TASK-267, TASK-268, TASK-270, TASK-271, TASK-272, TASK-275, TASK-276, TASK-277, TASK-278, TASK-284 | — |
 | 313 | TASK-072 | F9-9 Publicar 2.0.0 | TASK-068b, TASK-071b, TASK-092, TASK-218 | espera a TASK-092 | — |
 | 314 | TASK-069b | cinco tareas de Topoplanet con la 2.0 (parte b de TASK-069) | TASK-069a, TASK-209e, TASK-093a, TASK-072 | espera a TASK-072 | charlie.bk@gmail.com |
 | 315 | TASK-219 | Migrar CivilBoots y los demas proyectos de Carlos a tc2 | TASK-069b | espera a TASK-069b | — |
@@ -102,7 +100,7 @@ flowchart TD
   T278["TASK-278"]:::borde
   T284["TASK-284"]:::borde
   T285["TASK-285"]:::terminada
-  T286["TASK-286"]:::borde
+  T286["TASK-286"]:::terminada
   T040b --> T092
   T136 --> T092
   T264 --> T092
@@ -195,7 +193,7 @@ flowchart TD
 
 ## H0
 
-113 de 133 terminadas.
+114 de 133 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -214,8 +212,7 @@ flowchart TD
 | 306 | TASK-277 | Entradas de proyecto existente y migracion desde la lanzadora | TASK-265, TASK-272, TASK-276, TASK-284 | espera a TASK-265, TASK-272, TASK-276, TASK-284 | — |
 | 307 | TASK-278 | Entrada de proyecto nuevo con tc2 proyecto crear | TASK-277 | espera a TASK-277 | — |
 | 309 | TASK-271 | Consola del agente embebida (solo si la PoC N6 da entra) | TASK-264, TASK-269, TASK-285 | lista para empezar | — |
-| 310 | TASK-286 | reasignar solo por persona: el agente nunca asigna | TASK-263 | en revisión | @charliebk |
-| 311 | TASK-275 | Accion > Asignar: propuesta y confirmacion del responsable | TASK-265, TASK-273, TASK-274, TASK-134, TASK-286 | espera a TASK-265, TASK-134, TASK-286 | — |
+| 311 | TASK-275 | Accion > Asignar: propuesta y confirmacion del responsable | TASK-265, TASK-273, TASK-274, TASK-134, TASK-286 | espera a TASK-265, TASK-134 | — |
 | 318 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | lista para empezar | — |
 | 320 | TASK-288 | PoC N6b: contencion de permisos de la consola del agente | TASK-269 | lista para empezar | — |
@@ -237,7 +234,6 @@ flowchart TD
   T277["TASK-277 · Entradas de proyecto existente y migracion desde la lanzadora"]:::espera
   T278["TASK-278 · Entrada de proyecto nuevo con tc2 proyecto crear"]:::espera
   T271["TASK-271 · Consola del agente embebida (solo si la PoC N6 da entra)"]:::lista
-  T286["TASK-286 · reasignar solo por persona: el agente nunca asigna"]:::marcha
   T275["TASK-275 · Accion #gt; Asignar: propuesta y confirmacion del responsable"]:::espera
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T287["TASK-287 · tc2 criterios con tarea.md en CRLF y test de la seccion en singular"]:::lista
@@ -247,13 +243,13 @@ flowchart TD
   T258["TASK-258"]:::borde
   T259["TASK-259"]:::borde
   T261["TASK-261"]:::terminada
-  T263["TASK-263"]:::terminada
   T264["TASK-264"]:::terminada
   T266["TASK-266"]:::terminada
   T269["TASK-269"]:::terminada
   T273["TASK-273"]:::terminada
   T274["TASK-274"]:::terminada
   T285["TASK-285"]:::terminada
+  T286["TASK-286"]:::terminada
   T264 --> T265
   T258 --> T265
   T259 --> T265
@@ -282,7 +278,6 @@ flowchart TD
   T264 --> T271
   T269 --> T271
   T285 --> T271
-  T263 --> T286
   T265 --> T275
   T273 --> T275
   T274 --> T275
@@ -292,7 +287,6 @@ flowchart TD
   T261 --> T287
   T269 --> T288
   classDef lista fill:#d4f7d4,stroke:#2e7d32
-  classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
@@ -300,7 +294,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 285.
+Total: 286.
 
 <details>
 <summary>Ver la lista</summary>
@@ -590,6 +584,7 @@ Total: 285.
 - TASK-273 — Reparto en cadenas por persona (modulo reparto) (H0)
 - TASK-274 — Campo papel en personas.yml (solo esquema) (H0)
 - TASK-285 — finish exige persona siempre (H0)
+- TASK-286 — reasignar solo por persona: el agente nunca asigna (H0)
 
 </details>
 
