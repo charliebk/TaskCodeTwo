@@ -196,7 +196,7 @@ flowchart TD
 
 ## H0
 
-114 de 133 terminadas.
+114 de 134 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -219,6 +219,7 @@ flowchart TD
 | 318 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | lista para empezar | — |
 | 320 | TASK-288 | PoC N6b: contencion de permisos de la consola del agente | TASK-269 | lista para empezar | — |
+| 321 | TASK-289 | finish confirmado: test del confirmador real por el binario y rechazos en la referencia | TASK-258 | espera a TASK-258 | — |
 
 ```mermaid
 flowchart TD
@@ -241,6 +242,7 @@ flowchart TD
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T287["TASK-287 · tc2 criterios con tarea.md en CRLF y test de la seccion en singular"]:::lista
   T288["TASK-288 · PoC N6b: contencion de permisos de la consola del agente"]:::lista
+  T289["TASK-289 · finish confirmado: test del confirmador real por el binario y rechazos en la referencia"]:::espera
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T258["TASK-258"]:::borde
@@ -289,6 +291,7 @@ flowchart TD
   T092 --> T222
   T261 --> T287
   T269 --> T288
+  T258 --> T289
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
