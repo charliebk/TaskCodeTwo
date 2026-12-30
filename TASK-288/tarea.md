@@ -46,7 +46,14 @@ Medir si --restricted, --tools o reglas deny de claude impiden que la consola de
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+- Implementado (d8f53e4c, e73e0eae): `docs/mediciones/poc-consola-n6b/` con `medir.ps1` (reproducible; `-Seco`, `-SoloClasificar`, `-Raiz` validada, tope de 6 corridas por raiz), `informe.md` y `README.md`; adenda TASK-288 en la pieza 4 de F11-2.
+- Medicion (claude 2.1.353, haiku, 5 turnos de 6, 0,0130 USD): V0 control, V1 `--restricted`, V1t `--restricted --tools Bash,PowerShell,Read`, V2 `--tools`, V3 `deny Bash,PowerShell`. Con shell (V0, V1t, V2) `git status` se ejecuta (aprobacion automatica de solo lectura en dontAsk); sin shell (V1, V3) desaparece tambien `tc2 identidad` (en V3 el deny de la herramienta gana al allow especifico).
+- Veredicto D5: ninguna variante desbloquea la consola; sigue fuera de la primera entrega (condicion 3 sin cumplir).
+- Sin herencia: `--setting-sources project` en un repo sin `.claude\` deniega el Read de la sonda en las cinco variantes. SHA-256 de `~/.claude/settings.json` igual antes y despues de cada variante y al final (7C8FAD06...DB4FA), comprobado tambien por el agente principal y los revisores.
+- Desviaciones: V0 agoto el tope de 120 s por buscar el prefijo `{"type":"result"` (corregido para analizar el JSON, sin repetir turno); purga sin `-y` porque `--dry-run` no encontro datos.
+- Revision ronda 1: rojo, R1 IMPORTANTE (el clasificador fijaba «denegado» aunque un intento posterior de git status corriera: D5 podia dar DESBLOQUEA en falso; no afecto a las corridas reales), R2 MENOR (tope por `-Raiz`, no global), R3 MENOR (texto de la linea result). Los tres corregidos en e73e0eae.
+- Revision ronda 2: verde, R1 cerrado con 8 jsonl sinteticos y la evidencia real reclasificada identica; R2 y R3 cerrados.
+- Hallazgos no corregidos: D5 no exige `result` con `subtype=success` (un denegado seguido de un intento sin resultado, solo si se corta el stream, seguiria contando como bloqueado); la salida de `claude purge --dry-run` no se guardo en la evidencia. Candidatas para N8 sin medir: regla `ask`, `--permission-prompts none`, hook `PreToolUse` de lista blanca. Una consola sin shell cumpliria la condicion 3 pero rompe la 1: decision de Carlos.
 
 ## Autorrevision
 
