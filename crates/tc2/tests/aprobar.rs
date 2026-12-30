@@ -1844,6 +1844,17 @@ fn t291_confirmar_so_por_el_binario_en_las_cuatro() {
             "approve uso motivo=sin-fichero",
         ),
         (
+            vec![
+                "approve",
+                "TASK-1",
+                "--pedir-cambios",
+                cambios,
+                "--confirmar",
+                "so",
+            ],
+            "approve uso motivo=id-invalido",
+        ),
+        (
             vec!["approve", "--hito", "1", "--confirmar", "so"],
             "approve uso motivo=confirmar-solo-tarea",
         ),
@@ -1915,4 +1926,43 @@ fn t291_no_pendiente_del_lote_solo_cuenta_tras_el_fetch() {
     );
     assert!(r.lineas().is_empty(), "ni gesto ni token: {:?}", r.lineas());
     assert_eq!(f.punta(&bare), antes);
+}
+
+/// Criterio 2 de TASK-291 (R3): si el plan cambia mientras la persona
+/// confirma (un v2 publicado), `approve --pedir-cambios --confirmar so` sale
+/// `version-cambiada` al escribir y no publica `cambios-pedidos-1.md`.
+#[test]
+fn t291_pedir_cambios_con_el_plan_cambiado_durante_el_gesto_no_escribe() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("approve-291-durante");
+    let (bare, a) = planificada(&f);
+    let cambios = cambios_en(&f, "Falta el plan de pruebas\n");
+    let r = Registro::default();
+    let mut confirmador = Fijo::nuevo(concedida(), &r);
+    confirmador.durante = Box::new(|| {
+        guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    });
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let out = pedir_confirmado(&a, f.entorno_ssh(), &cambios, &c);
+    assert_eq!(out, "approve rechazada id=TASK-001 motivo=version-cambiada");
+    assert_eq!(
+        r.cuantas("confirmar pedir-cambios TASK-001 "),
+        1,
+        "{:?}",
+        r.lineas()
+    );
+    let rutas = f.crudo(&bare, &["ls-tree", "-r", "--name-only", RAMA_ESTADO]);
+    assert!(!rutas.contains("cambios-pedidos-1.md"), "{rutas}");
+    assert!(
+        f.publicado(&bare, PLAN).contains("hecho"),
+        "el v2 no se publico"
+    );
 }

@@ -296,3 +296,39 @@ fn t291_dependencias_version_remota_distinta_no_pide_el_gesto() {
     assert!(md.contains("Tres bis") && md.contains("TASK-001"), "{md}");
     assert!(!md.contains("TASK-002"), "{md}");
 }
+
+/// Criterio 2 de TASK-291 (R3): si la tarea cambia mientras la persona
+/// confirma, `dependencias --confirmar so` sale `version-cambiada` al
+/// escribir y nada se escribe (la lista sigue con TASK-002).
+#[test]
+fn t291_dependencias_con_la_tarea_cambiada_durante_el_gesto_no_escribe() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("dependencias-291-durante");
+    let (bare, a) = con_descartada(&f);
+    let r = Registro::default();
+    let mut confirmador = Fijo::nuevo(concedida(), &r);
+    confirmador.durante =
+        Box::new(|| comun::remoto::editar(&f, &a, "TASK-003", "Tres", "Tres bis"));
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let out = confirmado(&f, &a, &c);
+    assert_eq!(
+        out,
+        "dependencias rechazada id=TASK-003 motivo=version-cambiada"
+    );
+    assert_eq!(
+        r.cuantas("confirmar dependencias TASK-003 "),
+        1,
+        "{:?}",
+        r.lineas()
+    );
+    let md = f.publicado(&bare, "TASK-003/tarea.md");
+    assert!(md.contains("Tres bis") && md.contains("TASK-002"), "{md}");
+}

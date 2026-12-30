@@ -810,11 +810,12 @@ fn t291_reasignar_version_remota_distinta_no_pide_el_gesto() {
 }
 
 /// Criterio 2 de TASK-291 (R3): si la tarea cambia mientras la persona
-/// confirma, `reasignar` sale `version-cambiada` al escribir y nada se
-/// escribe; `liberar` de la tarea en curso, confirmado sin cambios, la
-/// suelta con la fila de la persona.
+/// confirma, `reasignar` y `liberar` salen `version-cambiada` al escribir y
+/// nada se escribe (la tarea sigue de ana, con el cambio de quien la edito);
+/// `liberar` de la tarea en curso, confirmado sin cambios, la suelta con la
+/// fila de la persona.
 #[test]
-fn t291_reasignar_con_la_tarea_cambiada_durante_el_gesto_no_escribe() {
+fn t291_liberar_y_reasignar_con_la_tarea_cambiada_durante_el_gesto_no_escriben() {
     use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
     let f = Fixture::nueva("liberar-291-durante");
     let (bare, a) = f.preparar(&Preparar {
@@ -824,28 +825,35 @@ fn t291_reasignar_con_la_tarea_cambiada_durante_el_gesto_no_escribe() {
     let (c, out) = tc2(&f, &a, &["start", "TASK-001"]);
     assert_eq!(c, Some(0), "{out}");
     trabajar(&f, &a, "TASK-001", "feature/task-001-uno", None);
-    let r = Registro::default();
-    let mut confirmador = Fijo::nuevo(concedida(), &r);
-    confirmador.durante = Box::new(|| editar(&f, &a, "TASK-001", "Uno", "Uno bis"));
-    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
-    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let del_resolver = Registro::default();
+    let resolver = resolver(&del_resolver, cuenta(1001, "ana"));
     let usuario = f.carpeta_usuario();
-    let c = tc2::presencia::Confirmacion {
-        confirmador: &confirmador,
-        fuente: &fuente,
-        resolver: &resolver,
-        carpeta_usuario: Some(&usuario),
-    };
-    let out = dejar_confirmado(&f, &a, Some("beto"), &c);
-    assert_eq!(
-        out,
-        "reasignar rechazada id=TASK-001 motivo=version-cambiada"
-    );
-    let md = f.publicado(&bare, "TASK-001/tarea.md");
-    assert!(
-        md.contains("Uno bis") && md.contains("login: \"ana\"}"),
-        "{md}"
-    );
+    for (orden, destino, de, a_) in [
+        ("reasignar", Some("beto"), "Uno", "Uno bis"),
+        ("liberar", None, "Uno bis", "Uno tris"),
+    ] {
+        let r = Registro::default();
+        let mut confirmador = Fijo::nuevo(concedida(), &r);
+        confirmador.durante = Box::new(|| editar(&f, &a, "TASK-001", de, a_));
+        let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+        let c = tc2::presencia::Confirmacion {
+            confirmador: &confirmador,
+            fuente: &fuente,
+            resolver: &resolver,
+            carpeta_usuario: Some(&usuario),
+        };
+        let out = dejar_confirmado(&f, &a, destino, &c);
+        assert_eq!(
+            out,
+            format!("{orden} rechazada id=TASK-001 motivo=version-cambiada")
+        );
+        assert_eq!(r.cuantas(&format!("confirmar {orden} TASK-001 ")), 1);
+        let md = f.publicado(&bare, "TASK-001/tarea.md");
+        assert!(
+            md.contains(a_) && md.contains("login: \"ana\"}"),
+            "{orden}: {md}"
+        );
+    }
 
     let r = Registro::default();
     let confirmador = Fijo::nuevo(concedida(), &r);

@@ -483,8 +483,10 @@ pub fn orden_approve_confirmado(
             Ok(t) => aprobar_lote_confirmado(e, &t, origen, c),
             Err(i) => vec![i],
         },
-        [id, x, f] if x == PEDIR_CAMBIOS && crate::tarea::id_valido(id) => {
-            if vistas.is_some() || origen != aprobar::OrigenLote::Cli {
+        [id, x, f] if x == PEDIR_CAMBIOS && id != HITO => {
+            if !crate::tarea::id_valido(id) {
+                vec![uso_approve("id-invalido")]
+            } else if vistas.is_some() || origen != aprobar::OrigenLote::Cli {
                 vec![uso_approve("argumentos-de-mas")]
             } else {
                 vec![pedir_cambios_confirmado(e, id, f, c)]
