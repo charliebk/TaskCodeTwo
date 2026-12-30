@@ -46,7 +46,11 @@ Seguimiento de la TASK-259 (H1-H3 de su revision): fijo_valido rechaza claves re
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+- Implementado (e877df4c): `fijo_valido` rechaza como trailer fijo, sin distinguir mayusculas, `Plan-Blob` (`PLAN_BLOB`), `Operacion` (de `ANOTACION`, ahora reexportada en `estado/mod.rs`) y las claves de los trailers de blob del mismo sello; mismo rechazo `trailer-invalido` antes de `commit-tree`. Docs de `fijo_valido`, `Sello::Firmado::fijos` y nota TASK-290 en el ADR F11-1.
+- Tests nuevos en `git::estado::tests_stdin`: `t290_fijo_con_clave_reservada_no_se_firma`, `t290_lotes_a_avisar_toma_el_instante_mas_nuevo`, `t290_lotes_a_avisar_no_cuenta_dos_veces_una_k_repetida`; ajustado `fijo_con_salto_de_linea_no_se_firma`.
+- Mutantes del implementador: 12 de 12 muertos (T1 a-f, T2 a-c, T3 a-c). Verificacion rapida en verde (3036 s).
+- Revision rev1 (code-quality-reviewer): verde, sin hallazgos; 6 mutantes del revisor muertos (dos propios: `ANOTACION` sin trim y `partition_point` con `<=`).
+- Hallazgo no corregido (fuera de alcance, D5 del plan): no se rechazan claves repetidas entre los propios fijos (p. ej. dos `Lote`; `MarcaLote::leer` toma el primero). Hoy es imposible porque los fijos salen de `MarcaLote::trailers` con claves fijas.
 
 ## Autorrevision
 
