@@ -112,6 +112,41 @@ fn una_firma_de_un_verbo_no_vale_para_otro() {
     }
 }
 
+/// Criterio 2 de TASK-292: la firma real del desafio de `init` sobre
+/// `objeto=repo` y un hash de plan no vale para `actualizar` con el mismo
+/// objeto y hash, ni para `init` con otro hash.
+#[test]
+fn t292_la_firma_de_init_no_vale_para_actualizar_ni_otro_plan() {
+    let f = Fixture::nueva("presencia-292-repo");
+    let clave = f.clave_ssh();
+    let pub_ = publica(&clave);
+    let d = Desafio {
+        verbo: Verbo::Init,
+        tareas: vec![(presencia::REPO.to_owned(), "a".repeat(64))],
+        nonce: "00ff".to_owned(),
+    };
+    let firma = firmar(programa(), &clave, &d.texto(), NAMESPACE).unwrap();
+    assert_eq!(
+        veredicto_de_firma(programa(), &pub_, &d.texto(), &firma),
+        Veredicto::Concedida(presencia::Firma(firma.clone()))
+    );
+    let actualizar = Desafio {
+        verbo: Verbo::Actualizar,
+        ..d.clone()
+    };
+    let otro_plan = Desafio {
+        tareas: vec![(presencia::REPO.to_owned(), "b".repeat(64))],
+        ..d.clone()
+    };
+    for suplantado in [actualizar, otro_plan] {
+        assert_eq!(
+            veredicto_de_firma(programa(), &pub_, &suplantado.texto(), &firma),
+            Veredicto::Denegada,
+            "{suplantado:?}"
+        );
+    }
+}
+
 /// T3.1 con el firmador real (C3, decision 1): con la clave desechable sin
 /// frase como clave de firma, `ClaveSinProteger` sin llegar a firmar (lo
 /// decide `ssh-keygen -y` con una frase al azar); y fuera de Windows,

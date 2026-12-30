@@ -1966,3 +1966,131 @@ fn t291_pedir_cambios_con_el_plan_cambiado_durante_el_gesto_no_escribe() {
         "el v2 no se publico"
     );
 }
+
+// --- TASK-292: `--confirmar so` en `confiar`, `init` y `actualizar --plan` ---
+
+/// El `plan=` de la ultima linea de `out`.
+fn plan_de_la_linea(out: &str) -> String {
+    out.lines()
+        .last()
+        .and_then(|l| valor(l, "plan"))
+        .unwrap_or_else(|| panic!("sin plan= en {out}"))
+        .to_owned()
+}
+
+/// Criterio 1 de TASK-292 (R2): `--confirmar so` por el binario llega al
+/// camino confirmado de las tres ordenes de repo: con la clave desechable
+/// sin frase y `personas.yml` en la base, el confirmador real las rechaza
+/// con el motivo del canario, codigo 3 y sin escribir (por terminal,
+/// `confiar` saldria por identidad e `init` y `actualizar` aplicarian). Y
+/// los `uso` del despacho: `--confirmar=so` con el texto de repo,
+/// `--simular` con `--confirmar so` (`confirmar-solo-plan`), `--cli` con su
+/// propio `uso` e `init --plan` sin `--confirmar so` (D6).
+#[test]
+fn t292_confirmar_so_por_el_binario_en_las_de_repo() {
+    use comun::migrado::{hash_simulado, repo_aplicable};
+    use comun::verificacion::{CLAVE, Caso, Paso};
+    let canario = motivo_del_canario();
+
+    let c = Caso::nuevo("approve-292-confiar");
+    c.proyecto(Paso::Verde);
+    c.fx.personas_en_base(&c.repo);
+    let clave = c.fx.clave_ssh();
+    let (codigo, out, err) = correr(
+        &c.repo,
+        firmado_aislado(&c.fx, &clave),
+        &["confiar", CLAVE, "--confirmar", "so"],
+    );
+    assert_eq!(codigo, Some(3), "{out}{err}");
+    assert_eq!(out, format!("confiar rechazada motivo={canario}\n"));
+    assert!(
+        std::fs::read_dir(c.fx.datos().join("taskcodetwo").join("confianza"))
+            .map_or(0, Iterator::count)
+            == 0
+    );
+    let (codigo, out, err) = correr(
+        &c.repo,
+        c.fx.entorno(),
+        &["confiar", CLAVE, "--confirmar=so"],
+    );
+    assert_eq!(
+        (codigo, out.as_str()),
+        (Some(2), "confiar uso motivo=confirmar-invalido\n")
+    );
+    assert!(
+        err.contains("init --plan <hash> --confirmar so") && !err.contains("TASK-NNN"),
+        "{err}"
+    );
+
+    let f = Fixture::nueva("approve-292-init");
+    f.crudo(&f.raiz, &["init", "-q", "-b", "develop", "repo"]);
+    let repo = f.raiz.join("repo");
+    f.personas_en_base(&repo);
+    let (_, out, _) = correr(&repo, f.entorno(), &["init", "--simular"]);
+    let h = plan_de_la_linea(&out);
+    let antes = comun::instantanea(&repo, &[]);
+    let (codigo, out, err) = correr(
+        &repo,
+        firmado_aislado(&f, &clave),
+        &["init", "--plan", &h, "--confirmar", "so"],
+    );
+    assert_eq!(codigo, Some(3), "{out}{err}");
+    assert_eq!(out, format!("init rechazada motivo={canario}\n"));
+    assert_eq!(comun::instantanea(&repo, &[]), antes);
+    for (args, linea) in [
+        (
+            vec!["init", "--simular", "--confirmar", "so"],
+            "init uso motivo=confirmar-solo-plan\n",
+        ),
+        (
+            vec!["init", "--plan", h.as_str()],
+            "init uso motivo=argumentos\n",
+        ),
+    ] {
+        let (codigo, out, _) = correr(&repo, f.entorno(), &args);
+        assert_eq!((codigo, out.as_str()), (Some(2), linea), "{args:?}");
+    }
+    assert_eq!(comun::instantanea(&repo, &[]), antes);
+
+    let f = Fixture::nueva("approve-292-actualizar");
+    let (repo, ruta, _) = repo_aplicable(&f);
+    f.personas_en_base(&repo);
+    let h = hash_simulado(&f, &repo, &["--config", &ruta]);
+    let refs = f.crudo(&repo, &["for-each-ref"]);
+    let (codigo, out, err) = correr(
+        &repo,
+        firmado_aislado(&f, &clave),
+        &[
+            "actualizar",
+            "--plan",
+            &h,
+            "--config",
+            &ruta,
+            "--confirmar",
+            "so",
+        ],
+    );
+    assert_eq!(codigo, Some(3), "{out}{err}");
+    assert_eq!(out, format!("actualizar rechazada motivo={canario}\n"));
+    assert_eq!(f.crudo(&repo, &["for-each-ref"]), refs);
+    assert!(!repo.join(".git/taskcodetwo/actualizar").exists());
+    let (codigo, out, _) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--simular", "--confirmar", "so"],
+    );
+    assert_eq!(
+        (codigo, out.as_str()),
+        (Some(2), "actualizar uso motivo=confirmar-solo-plan\n")
+    );
+    let (codigo, out, _) = correr(
+        &repo,
+        f.entorno(),
+        &["actualizar", "--cli", "--confirmar", "so"],
+    );
+    assert_eq!(codigo, Some(2), "{out}");
+    assert!(
+        out.starts_with("actualizar uso ") && !out.contains("confirmar-"),
+        "{out}"
+    );
+}

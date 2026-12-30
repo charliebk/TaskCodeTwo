@@ -51,6 +51,7 @@ use crate::estado::{Estado, Fallo, Vista};
 use crate::git::{self, Git, Subcomando};
 use crate::i18n::Idioma;
 use crate::i18n::catalogo::actualizar as txt;
+use crate::presencia::{Confirmacion, Verbo};
 use crate::tarea::{Documento, id_de_carpeta};
 
 /// Nombre de la orden (la de [`crate::actualizar_cli`]).
@@ -209,7 +210,7 @@ impl Plan {
             .filter(|a| !ESTADO_REAL.contains(&a.clase))
             .map(|a| a.escribir(true))
             .collect();
-        distribucion::sha256::hex(lineas.join("\n").as_bytes())
+        crate::plan_dato::hash_de_lineas(&lineas)
     }
 }
 
@@ -1117,8 +1118,9 @@ struct Opciones {
     desde: Option<String>,
 }
 
-/// Si `h` tiene la forma de un hash de plan: sha256 en hexadecimal.
-fn es_hash(h: &str) -> bool {
+/// Si `h` tiene la forma de un hash de plan: sha256 en hexadecimal (el de
+/// `actualizar` y, desde TASK-292, el de `init`).
+pub(crate) fn es_hash(h: &str) -> bool {
     h.len() == 64 && h.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
@@ -1276,6 +1278,21 @@ fn planificar_orden(
         Some(Modo::Plan(_)) => Some(preparar_aplicacion(g, dir, cadena)?),
         _ => None,
     };
+    let plan = plan_de(g, dir, &o, aplicacion.as_ref(), cadena)?;
+    Ok((o.modo, plan, aplicacion))
+}
+
+/// El plan de las opciones `o` (`--inventario`, `--config`), sin tomar el
+/// cerrojo: con una `aplicacion` que reanuda, sobre el SHA de su marcador;
+/// si no, sobre `HEAD`. Lo usan [`planificar_orden`] y, otra vez tras el
+/// gesto con el mismo cerrojo, [`orden_confirmada`] (TASK-292, R3).
+fn plan_de(
+    g: &Git,
+    dir: &Path,
+    o: &Opciones,
+    aplicacion: Option<&Aplicacion>,
+    cadena: &cadena::Cadena<'_>,
+) -> Result<Plan, Informe> {
     let inventario = match &o.inventario {
         Some(r) => Some(
             leer_fichero(dir, r)
@@ -1291,10 +1308,8 @@ fn planificar_orden(
     let (inventario, declarada) = (inventario.as_deref(), declarada.as_deref());
     // Al reanudar, el plan se recalcula sobre el SHA del marcador, no
     // sobre HEAD (TASK-187e).
-    let reanudable = aplicacion
-        .as_ref()
-        .and_then(|a| a.reanudable.as_ref().map(|(m, _)| (a, m)));
-    let plan = match reanudable {
+    let reanudable = aplicacion.and_then(|a| a.reanudable.as_ref().map(|(m, _)| (a, m)));
+    Ok(match reanudable {
         Some((a, m)) => {
             // Con HEAD aun fuera de `actualizar/formato-2` el arbol es el
             // de la base: sus precondiciones cuentan (MEN-1 de rust-wasm
@@ -1312,8 +1327,7 @@ fn planificar_orden(
             )?
         }
         None => planificar_con(g, dir, inventario, declarada, cadena)?,
-    };
-    Ok((o.modo, plan, aplicacion))
+    })
 }
 
 /// La salida de `--simular`: las acciones de `plan` y la linea final.
@@ -1488,14 +1502,12 @@ fn orden_plan(
                 .con("plan", plan.hash()),
         )
     } else {
-        // La cadena de formatos no publica: ni `origin` ni marcador.
-        let aplicado = aplicar::validar(plan, esperado).and_then(|()| match &plan.cadena {
+        let aplicado = comprobar(g, a, plan, esperado).and_then(|()| match &plan.cadena {
             Some(c) => cadena_aplicar::ejecutar(g, &a.principal, plan, c),
-            None => con_remoto(g, &a.principal).and_then(|()| match &a.reanudable {
+            None => match &a.reanudable {
                 None => aplicar::ejecutar(g, &a.principal, &a.comun, &a.cerrojo, plan),
-                Some((m, _)) if m.plan != esperado => Err(plan_distinto(&m.plan, esperado)),
                 Some((m, h)) => aplicar::reanudar(g, &a.principal, &a.comun, &a.cerrojo, m, h),
-            }),
+            },
         });
         match aplicado {
             Err(i) => (aplicar::causas(plan, &i), i),
@@ -1506,15 +1518,98 @@ fn orden_plan(
     con_acciones(&causas, fin.salida_en(json, idioma), json)
 }
 
+/// Lo que `--plan <hash>` comprueba antes de escribir nada, sin escribir:
+/// [`aplicar::validar`] (`plan-distinto`, `precondicion`,
+/// `hueco-bloqueante`) y, salvo en la cadena de formatos, que no publica,
+/// `origin` ([`con_remoto`]) y que la migracion a medias que se reanuda sea
+/// la de `esperado`. Lo usan [`orden_plan`] y, antes del gesto,
+/// [`orden_confirmada`] (TASK-292).
+fn comprobar(g: &Git, a: &Aplicacion, plan: &Plan, esperado: &str) -> Result<(), Informe> {
+    aplicar::validar(plan, esperado)?;
+    if plan.cadena.is_some() {
+        return Ok(());
+    }
+    con_remoto(g, &a.principal)?;
+    match &a.reanudable {
+        Some((m, _)) if m.plan != esperado => Err(plan_distinto(&m.plan, esperado)),
+        _ => Ok(()),
+    }
+}
+
+/// `actualizar --plan <hash> --confirmar so` en `dir` (TASK-292; `lib.rs`
+/// quita `--json` y `--confirmar so`), con la cadena real.
+pub fn orden_confirmada(
+    args: &[String],
+    g: &Git,
+    dir: &Path,
+    (json, idioma): (bool, Idioma),
+    c: &Confirmacion<'_>,
+) -> Salida {
+    orden_confirmada_con(args, (g, dir), (json, idioma), c, &cadena::REAL)
+}
+
+/// [`orden_confirmada`] con la cadena de formatos inyectada. Solo `--plan
+/// <hash>` (con `--inventario` o `--config`, sin `--desde`; si no, `uso
+/// motivo=confirmar-solo-plan`). Antes del gesto, todo lo previsible (D3):
+/// [`preparar_aplicacion`] (el cerrojo del clon, hasta el final), el plan,
+/// `sin-cambios` si ya esta migrado y [`comprobar`] (con las lineas de sus
+/// causas). Despues, la persona confirma `objeto=repo version=<hash>`
+/// ([`crate::presencia::previo_de_repo`], con la lista de la base, D7) y,
+/// tras el gesto, el plan otra vez con el mismo cerrojo (R3) y
+/// [`orden_plan`], que lo vuelve a validar contra el hash confirmado antes
+/// de escribir (D4).
+fn orden_confirmada_con(
+    args: &[String],
+    (g, dir): (&Git, &Path),
+    (json, idioma): (bool, Idioma),
+    c: &Confirmacion<'_>,
+    cadena: &cadena::Cadena<'_>,
+) -> Salida {
+    let o = match leer_opciones(args) {
+        Ok(o) => o,
+        Err(i) => return i.salida_en(json, idioma),
+    };
+    let esperado = match (&o.modo, &o.desde) {
+        (Some(Modo::Plan(h)), None) => h.clone(),
+        _ => return crate::presencia::uso(NOMBRE, "confirmar-solo-plan").salida_en(json, idioma),
+    };
+    let a = match preparar_aplicacion(g, dir, cadena) {
+        Ok(a) => a,
+        Err(i) => return i.salida_en(json, idioma),
+    };
+    let plan = match plan_de(g, dir, &o, Some(&a), cadena) {
+        Ok(p) => p,
+        Err(i) => return i.salida_en(json, idioma),
+    };
+    if plan.ya_migrado {
+        return orden_plan(g, &a, &plan, &esperado, json, idioma);
+    }
+    if let Err(i) = comprobar(g, &a, &plan, &esperado) {
+        let causas = aplicar::causas(&plan, &i);
+        return con_acciones(&causas, i.salida_en(json, idioma), json);
+    }
+    // El cerrojo de la confirmacion se tiene hasta escribir.
+    let _previo = match crate::presencia::previo_de_repo(
+        c,
+        (NOMBRE, Verbo::Actualizar, crate::presencia::REPO),
+        &txt::ACTUALIZAR_SIN_PERSONA,
+        (g, &a.principal),
+        &esperado,
+    ) {
+        Ok(p) => p,
+        Err(i) => return i.salida_en(json, idioma),
+    };
+    match plan_de(g, dir, &o, Some(&a), cadena) {
+        Ok(ahora) => orden_plan(g, &a, &ahora, &esperado, json, idioma),
+        Err(i) => i.salida_en(json, idioma),
+    }
+}
+
 /// `rechazada motivo=plan-distinto plan=<plan> esperado=<esperado>`: el plan
 /// recalculado (`plan`) ya no es el de `--simular` (`esperado`). El de
 /// `--plan` (al validar y al reanudar) y el de la recuperacion (TASK-212d).
 fn plan_distinto(plan: &str, esperado: &str) -> Informe {
-    Informe::nuevo(NOMBRE, Resultado::Rechazada)
-        .con("motivo", "plan-distinto")
-        .con("plan", plan)
-        .con("esperado", esperado)
-        .diagnostico(crate::i18n::Mensaje::nuevo(&txt::PLAN_DISTINTO).con("esperado", esperado))
+    crate::plan_dato::plan_distinto(NOMBRE, plan, esperado)
 }
 
 /// `rechazada motivo=sin-remoto` si el clon no tiene `origin` (sin hablar

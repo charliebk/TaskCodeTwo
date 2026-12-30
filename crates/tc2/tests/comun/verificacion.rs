@@ -207,16 +207,7 @@ impl Caso {
     /// Ninguna variable de escape en el binario.
     pub fn confiar_como_persona(&self) -> Output {
         use tc2::i18n::Idioma;
-        let almacen = tc2::confianza::almacen(&tc2::instalacion::Entorno::de_variables(
-            tc2::instalacion::Sistema::actual(),
-            PathBuf::from("tc2"),
-            0,
-            |k| match k {
-                "LOCALAPPDATA" | "XDG_CACHE_HOME" => Some(self.datos.display().to_string()),
-                _ => None,
-            },
-        ))
-        .expect("almacen de confianza");
+        let almacen = self.almacen();
         let i = match tc2::confianza::confiar_clave(&self.repo, &almacen, CLAVE) {
             Ok(i) | Err(i) => i,
         };
@@ -228,6 +219,21 @@ impl Caso {
             stdout: s.stdout.into_bytes(),
             stderr: s.stderr.into_bytes(),
         }
+    }
+
+    /// El almacen de confianza de `datos`, el que usa el binario de
+    /// [`Caso::tc2`].
+    pub fn almacen(&self) -> PathBuf {
+        tc2::confianza::almacen(&tc2::instalacion::Entorno::de_variables(
+            tc2::instalacion::Sistema::actual(),
+            PathBuf::from("tc2"),
+            0,
+            |k| match k {
+                "LOCALAPPDATA" | "XDG_CACHE_HOME" => Some(self.datos.display().to_string()),
+                _ => None,
+            },
+        ))
+        .expect("almacen de confianza")
     }
 
     pub fn confiar(&self) {

@@ -226,6 +226,32 @@ impl Fixture {
         clave
     }
 
+    /// `personas.yml` ([`remoto::PERSONAS`]) en `origin/develop` de `repo`
+    /// sin remoto y sin tocar `HEAD`, el indice ni el arbol: la ref local
+    /// que lee `identidad::personas_de_base` (TASK-292, D7: sin ella, los
+    /// verbos de repo no piden el gesto).
+    pub fn personas_en_base(&self, repo: &Path) {
+        let base = self.raiz.join("base-personas");
+        if !base.exists() {
+            self.crudo(
+                &self.raiz,
+                &["init", "-q", "-b", "develop", "base-personas"],
+            );
+            escribir(&base, ".taskcode/personas.yml", remoto::PERSONAS);
+            self.crudo(&base, &["add", "-A"]);
+            self.crudo(&base, &["commit", "-q", "-m", "personas"]);
+        }
+        self.crudo(
+            repo,
+            &[
+                "fetch",
+                "-q",
+                base.to_str().unwrap(),
+                "develop:refs/remotes/origin/develop",
+            ],
+        );
+    }
+
     /// Otro clon del mismo remoto (otra persona).
     pub fn otro_clon(&self, bare: &Path, nombre: &str) -> PathBuf {
         self.crudo(&self.raiz, &["clone", "-q", bare.to_str().unwrap(), nombre]);

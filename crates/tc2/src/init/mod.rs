@@ -28,7 +28,9 @@
 //!
 //! Salida: una linea `accion ruta=... clase=... dueno=... decision=...` por
 //! accion y al final `init <resultado> [simular=si] crea=N existe=N
-//! persona=N pendiente=N`.
+//! persona=N pendiente=N`; `--simular` (sin `--aplicar-puertas`) anade
+//! `plan=<hash>` ([`hash_del_plan`], TASK-292), el que pide `init --plan
+//! <hash> --confirmar so` ([`init_confirmado`]).
 
 mod aplicar;
 mod inventario;
@@ -44,6 +46,7 @@ use crate::instalacion::Shell;
 use crate::plan_dato::{self, t};
 use crate::plataforma::Credenciales;
 use crate::plataforma::puertas::Origenes;
+use crate::presencia::{Confirmacion, Verbo};
 
 /// Nombre de la orden.
 pub const NOMBRE: &str = "init";
@@ -287,12 +290,91 @@ fn lista(i: &Informe, k: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// El hash del plan de `init` (TASK-292): [`plan_dato::hash_de_lineas`] de
+/// las lineas JSON de sus acciones, la misma formula que el de
+/// `actualizar`. Lo pinta `--simular` (`plan=`) y lo exige `--plan <hash>
+/// --confirmar so`.
+pub fn hash_del_plan(acciones: &[Accion]) -> String {
+    let lineas: Vec<String> = acciones.iter().map(Accion::json).collect();
+    plan_dato::hash_de_lineas(&lineas)
+}
+
 /// `init` con las opciones ya leidas.
 pub fn init(op: Opciones, c: &Contexto<'_>) -> Hecho {
-    let (mut acciones, conexion) = match inventario::plan(c, op.aplicar_puertas) {
+    match inventario::plan(c, op.aplicar_puertas) {
+        Ok((acciones, conexion)) => ejecutar(op, c, acciones, &conexion),
+        Err(i) => Hecho::solo(i),
+    }
+}
+
+/// Lee `--plan <hash>` de `init --confirmar so` (TASK-292; sin `--json` ni
+/// `--confirmar so`): exactamente eso, con un hash de la forma de
+/// `--simular`; otra cosa (`--simular`, `--aplicar-puertas`, nada...), `uso
+/// motivo=confirmar-solo-plan`.
+pub fn leer_plan_confirmado(args: &[String]) -> Result<String, Informe> {
+    match args {
+        [p, h] if p == "--plan" && crate::migrar::es_hash(h) => Ok(h.to_ascii_lowercase()),
+        _ => Err(crate::presencia::uso(NOMBRE, "confirmar-solo-plan")),
+    }
+}
+
+/// `init --plan <hash> --confirmar so` (TASK-292) con el contexto `c`. Antes
+/// del gesto, todo lo previsible (D3): el inventario y su hash, que tiene
+/// que ser `esperado`, el de `--simular` (si no, `rechazada
+/// motivo=plan-distinto`); un plan que se rechaza sale igual que sin
+/// confirmar, y uno sin nada que crear sale `sin-cambios`, los dos sin
+/// gesto. Despues, la persona confirma `objeto=repo version=<hash>`
+/// ([`crate::presencia::previo_de_repo`], con la lista de la base, D7) y,
+/// tras el gesto, el inventario otra vez: si su hash ya no es el confirmado,
+/// `plan-distinto` sin escribir (D4); si lo es, se aplica.
+pub fn init_confirmado(esperado: &str, c: &Contexto<'_>, conf: &Confirmacion<'_>) -> Hecho {
+    let op = Opciones::default();
+    let (acciones, conexion) = match inventario::plan(c, false) {
         Ok(v) => v,
         Err(i) => return Hecho::solo(i),
     };
+    let hash = hash_del_plan(&acciones);
+    if hash != esperado {
+        return Hecho::solo(plan_dato::plan_distinto(NOMBRE, &hash, esperado));
+    }
+    let decide = |d: Decision| acciones.iter().any(|a| a.decision == d);
+    if decide(Decision::Rechaza) || !decide(Decision::Crea) {
+        return ejecutar(op, c, acciones, &conexion);
+    }
+    // El cerrojo de la confirmacion se tiene hasta aplicar.
+    let _previo = match crate::presencia::previo_de_repo(
+        conf,
+        (NOMBRE, Verbo::Init, crate::presencia::REPO),
+        &txt::INIT_SIN_PERSONA,
+        (c.git, c.dir),
+        &hash,
+    ) {
+        Ok(p) => p,
+        Err(i) => return Hecho::solo(i),
+    };
+    let (acciones, conexion) = match inventario::plan(c, false) {
+        Ok(v) => v,
+        Err(i) => return Hecho::solo(i),
+    };
+    let ahora = hash_del_plan(&acciones);
+    if ahora != hash {
+        return Hecho::solo(plan_dato::plan_distinto(NOMBRE, &ahora, &hash));
+    }
+    ejecutar(op, c, acciones, &conexion)
+}
+
+/// Lo que hace `init` con el plan ya calculado (`acciones` y la conexion con
+/// la plataforma): el rechazo si alguna linea rechaza, `--simular` o la
+/// aplicacion en orden, y la linea final.
+fn ejecutar(
+    op: Opciones,
+    c: &Contexto<'_>,
+    mut acciones: Vec<Accion>,
+    conexion: &inventario::Conexion,
+) -> Hecho {
+    // El hash de lo que se pinta, antes de rechazar o aplicar (TASK-292);
+    // con `--aplicar-puertas` no se pinta: `--plan` no la admite.
+    let plan = (op.simular && !op.aplicar_puertas).then(|| hash_del_plan(&acciones));
     // Claves de las puertas para la linea final (`sin-aprobaciones=si`).
     let notas: Vec<(&'static str, String)> = acciones
         .iter()
@@ -353,7 +435,7 @@ pub fn init(op: Opciones, c: &Contexto<'_>) -> Hecho {
         // (ruta, error) del primer fallo; lo que venia detras no se aplica.
         let mut fallo = plan_dato::aplicar_en_orden(&mut acciones, |a| match &a.efecto {
             Efecto::AplicarPuertas { origenes, .. } => {
-                let i = aplicar::puertas(&conexion, origenes);
+                let i = aplicar::puertas(conexion, origenes);
                 let r = if i.resultado.es_exito() {
                     Ok(())
                 } else {
@@ -423,7 +505,10 @@ pub fn init(op: Opciones, c: &Contexto<'_>) -> Hecho {
     } else {
         Resultado::SinCambios
     };
-    let informe = cuenta(r, &acciones, &[]);
+    let mut informe = cuenta(r, &acciones, &[]);
+    if let Some(h) = plan {
+        informe = informe.con("plan", h);
+    }
     Hecho { acciones, informe }
 }
 
@@ -438,15 +523,29 @@ pub fn orden(args: &[String], json: bool, idioma: Idioma) -> Salida {
         Ok(d) => d,
         Err(i) => return i.salida_en(json, idioma),
     };
-    let git = Git::nuevo();
+    con_contexto(&dir, &Git::nuevo(), |c| init(op, c)).salida_en(json, idioma)
+}
+
+/// `init --plan <hash> --confirmar so` desde la linea de ordenes (TASK-292;
+/// `lib.rs` quita `--json` y `--confirmar so`) en `dir`, con los tokens del
+/// proceso: [`leer_plan_confirmado`] y [`init_confirmado`].
+pub fn orden_confirmada(args: &[String], dir: &Path, g: &Git, conf: &Confirmacion<'_>) -> Hecho {
+    match leer_plan_confirmado(args) {
+        Ok(h) => con_contexto(dir, g, |c| init_confirmado(&h, c, conf)),
+        Err(i) => Hecho::solo(i),
+    }
+}
+
+/// `f` con el [`Contexto`] de la orden en `dir`: los tokens y la shell del
+/// proceso.
+fn con_contexto<T>(dir: &Path, git: &Git, f: impl FnOnce(&Contexto<'_>) -> T) -> T {
     let credenciales = || -> Box<dyn Credenciales> { crate::plataforma::de_entorno() };
-    let c = Contexto {
-        dir: &dir,
-        git: &git,
+    f(&Contexto {
+        dir,
+        git,
         credenciales: &credenciales,
         shell: Shell::del_proceso(),
-    };
-    init(op, &c).salida_en(json, idioma)
+    })
 }
 
 #[cfg(test)]
@@ -481,6 +580,34 @@ mod tests {
             assert_eq!(
                 i.as_ref().map(|i| (i.resultado, i.valor("motivo"))),
                 Some((Resultado::Uso, Some("argumentos"))),
+                "{args:?}"
+            );
+        }
+    }
+
+    /// TASK-292 (D8): `init --confirmar so` solo admite `--plan <hash>`.
+    #[test]
+    fn leer_plan_confirmado_solo_admite_plan_y_hash() {
+        let v = crate::prueba::cadenas;
+        let h = "A".repeat(64);
+        assert_eq!(
+            leer_plan_confirmado(&v(&["--plan", &h])),
+            Ok("a".repeat(64))
+        );
+        for args in [
+            v(&[]),
+            v(&["--simular"]),
+            v(&["--plan"]),
+            v(&["--plan", &h[..63]]),
+            v(&["--plan", &h, "--simular"]),
+            v(&["--aplicar-puertas", "--plan", &h]),
+        ] {
+            assert_eq!(
+                leer_plan_confirmado(&args)
+                    .err()
+                    .map(|i| i.linea())
+                    .as_deref(),
+                Some("init uso motivo=confirmar-solo-plan"),
                 "{args:?}"
             );
         }

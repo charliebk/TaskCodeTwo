@@ -6,7 +6,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 
 | Command | What it does |
 |---|---|
-| [`actualizar`](#actualizar) | With --cli, updates tc2 itself to the latest or to the given version. With --simular and --plan <hash> it migrates the project: from 0.16 to 2.0, or the 2.x config to a new format in a commit on the local branch actualizar/cadena (unpublished: you open the PR), and --deshacer discards it before the merge. Chain rejections: migracion-pendiente (an unfinished 0.16 migration), rama-cadena-previa, tabla-mal-formada, salto-no-soportado and paso-fallido; for --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso and rama-previa-ausente. If the branch switch fails it ends with vuelta-atras=hecha or vuelta-atras=parada with what to do by hand. |
+| [`actualizar`](#actualizar) | With --cli, updates tc2 itself to the latest or to the given version. With --simular and --plan <hash> it migrates the project: from 0.16 to 2.0, or the 2.x config to a new format in a commit on the local branch actualizar/cadena (unpublished: you open the PR), and --deshacer discards it before the merge. Chain rejections: migracion-pendiente (an unfinished 0.16 migration), rama-cadena-previa, tabla-mal-formada, salto-no-soportado and paso-fallido; for --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso and rama-previa-ausente. If the branch switch fails it ends with vuelta-atras=hecha or vuelta-atras=parada with what to do by hand. With --plan <hash> --confirmar so the person confirms with their gesture (no fetch); before the gesture every foreseeable rejection (plan-distinto, precondicion, sin-remoto...) and sin-cambios come out, and without personas.yml in the base nothing is confirmed (rechazada motivo=identidad rol=persona); after the gesture the plan is computed again and, if it is no longer the confirmed one, plan-distinto without writing. |
 | [`actualizar-rama`](#actualizar-rama) | Brings the new changes of its base into the task branch. |
 | [`approve`](#approve) | Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger. Before the gesture origin is fetched: if what is published changed from what the clone had (or from --vistas), rechazada motivo=version-cambiada without asking for it. With --pedir-cambios and --confirmar so, the person confirms the requested changes (verb pedir-cambios). With several IDs and --vistas (the seen version of each plan), a batch of up to 5 with a single challenge and one commit per task: it is rejected whole before the gesture if a plan changed (motivo=version-cambiada) and it stops at the first failure (one line per task and the closing line lote=N hechas=k). |
 | [`auto`](#auto) | Takes a task through its whole cycle in automatic mode, stopping at the human gates. |
@@ -15,7 +15,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`board`](#board) | Shows the task board by state. |
 | [`carril`](#carril) | Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes, from a caller on workflow_run of verificacion (docs/ci/carril.md). |
 | [`compatible`](#compatible) | Says whether this tc2 supports a range of protocol versions. |
-| [`confiar`](#confiar) | Trusts a command from the repo configuration so tc2 can run it; it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
+| [`confiar`](#confiar) | Trusts a command from the repo configuration so tc2 can run it; it requires the person, by terminal (TC2_TOKEN_PERSONA) or with --confirmar so (signature of the full fingerprint of the closure with objeto=<key> and, after the gesture, the fingerprint again: if it changed, rechazada motivo=version-cambiada without saving); without personas.yml in the base nothing is confirmed. An agent gets rechazada motivo=identidad rol=persona, exit code 3. |
 | [`criterios`](#criterios) | Rewrites the acceptance criteria of a task not yet started (planned, or in design without an approved plan or an open round) in a signed commit; it requires the person at their terminal or with --confirmar so (before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
 | [`dependencias`](#dependencias) | Changes the dependencies of an unapproved task (--quitar and --poner, repeatable); it requires the person, at their terminal (TC2_TOKEN_PERSONA) or with --confirmar so (before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
 | [`descartar`](#descartar) | Discards a task with its reason, without deleting it. |
@@ -28,7 +28,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`hallazgos`](#hallazgos) | Peer review tools: validates, groups and summarizes findings. |
 | [`identidad`](#identidad) | Says which GitHub or GitLab account you work with; you run it, in your terminal, outside the agent, with TC2_TOKEN_PERSONA. |
 | [`import`](#import) | Creates several tasks from a file. |
-| [`init`](#init) | Prepares the project to work with tc2; with --simular it only shows the plan; with --aplicar-puertas it accepts the checks of the PR that a merge commit integrated (its second parent). |
+| [`init`](#init) | Prepares the project to work with tc2; with --simular it only shows the plan and its hash (plan=, without --aplicar-puertas); with --aplicar-puertas it accepts the checks of the PR that a merge commit integrated (its second parent). With --plan <hash> --confirmar so the person confirms that plan with their gesture (objeto=repo version=<hash>): if the current plan is not the one from --simular, plan-distinto without a gesture; with nothing to create, sin-cambios without a gesture; without personas.yml in the base nothing is confirmed; after the gesture the plan is computed again and, if it changed, plan-distinto without writing. |
 | [`liberar`](#liberar) | Releases an assigned task so someone else can take it. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello; before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it. |
 | [`lote`](#lote) | Chains several tasks in automatic mode with a token or time budget. |
 | [`metricas`](#metricas) | Measures time per phase, rounds, findings and tokens per task and per version. |
@@ -55,7 +55,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 
 ## actualizar
 
-With --cli, updates tc2 itself to the latest or to the given version. With --simular and --plan <hash> it migrates the project: from 0.16 to 2.0, or the 2.x config to a new format in a commit on the local branch actualizar/cadena (unpublished: you open the PR), and --deshacer discards it before the merge. Chain rejections: migracion-pendiente (an unfinished 0.16 migration), rama-cadena-previa, tabla-mal-formada, salto-no-soportado and paso-fallido; for --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso and rama-previa-ausente. If the branch switch fails it ends with vuelta-atras=hecha or vuelta-atras=parada with what to do by hand.
+With --cli, updates tc2 itself to the latest or to the given version. With --simular and --plan <hash> it migrates the project: from 0.16 to 2.0, or the 2.x config to a new format in a commit on the local branch actualizar/cadena (unpublished: you open the PR), and --deshacer discards it before the merge. Chain rejections: migracion-pendiente (an unfinished 0.16 migration), rama-cadena-previa, tabla-mal-formada, salto-no-soportado and paso-fallido; for --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso and rama-previa-ausente. If the branch switch fails it ends with vuelta-atras=hecha or vuelta-atras=parada with what to do by hand. With --plan <hash> --confirmar so the person confirms with their gesture (no fetch); before the gesture every foreseeable rejection (plan-distinto, precondicion, sin-remoto...) and sin-cambios come out, and without personas.yml in the base nothing is confirmed (rechazada motivo=identidad rol=persona); after the gesture the plan is computed again and, if it is no longer the confirmed one, plan-distinto without writing.
 
 ```text
 tc2 actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]
@@ -127,10 +127,10 @@ tc2 compatible [--json] --protocolo <A-B> (A and B integers, A <= B)
 
 ## confiar
 
-Trusts a command from the repo configuration so tc2 can run it; it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3.
+Trusts a command from the repo configuration so tc2 can run it; it requires the person, by terminal (TC2_TOKEN_PERSONA) or with --confirmar so (signature of the full fingerprint of the closure with objeto=<key> and, after the gesture, the fingerprint again: if it changed, rechazada motivo=version-cambiada without saving); without personas.yml in the base nothing is confirmed. An agent gets rechazada motivo=identidad rol=persona, exit code 3.
 
 ```text
-tc2 confiar [--json] <key>
+tc2 confiar [--json] <key> [--confirmar so]
 ```
 
 ## criterios
@@ -231,10 +231,10 @@ tc2 import [--json] [--simular] [--sprint <N>] <file>
 
 ## init
 
-Prepares the project to work with tc2; with --simular it only shows the plan; with --aplicar-puertas it accepts the checks of the PR that a merge commit integrated (its second parent).
+Prepares the project to work with tc2; with --simular it only shows the plan and its hash (plan=, without --aplicar-puertas); with --aplicar-puertas it accepts the checks of the PR that a merge commit integrated (its second parent). With --plan <hash> --confirmar so the person confirms that plan with their gesture (objeto=repo version=<hash>): if the current plan is not the one from --simular, plan-distinto without a gesture; with nothing to create, sin-cambios without a gesture; without personas.yml in the base nothing is confirmed; after the gesture the plan is computed again and, if it changed, plan-distinto without writing.
 
 ```text
-tc2 init [--simular] [--aplicar-puertas] [--json]
+tc2 init [--simular] [--aplicar-puertas] [--json] | init --plan <hash> --confirmar so [--json]
 ```
 
 ## liberar
