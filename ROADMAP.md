@@ -191,7 +191,7 @@ flowchart TD
 
 ## H0
 
-120 de 144 terminadas.
+120 de 145 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -219,6 +219,7 @@ flowchart TD
 | 329 | TASK-297 | T-B confirmacion remota: verificacion D4 pura y claves Confirmacion reservadas | — | lista para empezar | — |
 | 330 | TASK-298 | T-D confirmacion remota: puerta del plan en carril con la review D4 | TASK-297 | espera a TASK-297 | — |
 | 331 | TASK-299 | T-C confirmacion remota: approve --confirmar github, pedir y recoger | TASK-296, TASK-297, TASK-298 | espera a TASK-296, TASK-297, TASK-298 | — |
+| 332 | TASK-300 | T-E confirmacion remota: finish --confirmar github | TASK-299, TASK-298 | espera a TASK-299, TASK-298 | — |
 
 ```mermaid
 flowchart TD
@@ -246,6 +247,7 @@ flowchart TD
   T297["TASK-297 · T-B confirmacion remota: verificacion D4 pura y claves Confirmacion reservadas"]:::lista
   T298["TASK-298 · T-D confirmacion remota: puerta del plan en carril con la review D4"]:::espera
   T299["TASK-299 · T-C confirmacion remota: approve --confirmar github, pedir y recoger"]:::espera
+  T300["TASK-300 · T-E confirmacion remota: finish --confirmar github"]:::espera
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T261["TASK-261"]:::terminada
@@ -295,6 +297,8 @@ flowchart TD
   T296 --> T299
   T297 --> T299
   T298 --> T299
+  T299 --> T300
+  T298 --> T300
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
