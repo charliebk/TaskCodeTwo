@@ -1051,6 +1051,7 @@ fn board_y_doctor(f: &Fixture, a: &Path) -> (String, Vec<String>, Vec<String>) {
         git: &g,
         conectar: &sin,
         claude: None,
+        hello: None,
     })
     .unwrap_or_else(|i| panic!("{}", i.linea()));
     let doctor = hs

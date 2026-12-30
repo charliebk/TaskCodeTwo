@@ -55,6 +55,7 @@ fn hallazgos(
         git: g,
         conectar,
         claude: None,
+        hello: None,
     })
     .unwrap_or_else(|i| panic!("{}", i.linea()))
 }
@@ -149,6 +150,7 @@ fn legado(f: &Fixture, dir: &Path, claude: Option<&Path>) -> Vec<Hallazgo> {
         git: &g,
         conectar: &sin_plataforma,
         claude,
+        hello: None,
     })
     .unwrap_or_else(|i| panic!("{}", i.linea()));
     hs.into_iter().filter(|h| h.area == "legado").collect()
@@ -227,6 +229,7 @@ fn legado_no_mira_un_proyecto_016() {
         git: &g,
         conectar: &sin_plataforma,
         claude: Some(&claude),
+        hello: None,
     })
     .unwrap_or_else(|i| panic!("{}", i.linea()));
     assert_eq!(
@@ -1614,4 +1617,44 @@ fn sin_red_sin_credenciales_o_sin_plataforma_no_comprueba() {
             .contains(" plataforma=no-configurada"),
         "{out}"
     );
+}
+
+/// Un lector de Windows Hello que da siempre `f`.
+struct HelloFalso(doctor::hello::Factores);
+
+impl doctor::hello::Biometria for HelloFalso {
+    fn factores(&self) -> Result<doctor::hello::Factores, String> {
+        Ok(self.0)
+    }
+}
+
+/// T2.2 (TASK-257): con un lector que ve la cara disponible, `comprobar`
+/// da el aviso `entorno hello`; sin lector (fuera de Windows), ningun
+/// hallazgo `hello`.
+#[test]
+fn t257_doctor_avisa_de_la_cara_con_el_lector() {
+    let f = Fixture::nueva("doctor-t257-hello");
+    let (_, clon) = f.remoto_y_clon();
+    let g = f.git();
+    let cara = HelloFalso(doctor::hello::Factores {
+        configurada: false,
+        disponibles: doctor::hello::CARA,
+        inscritos: Some(0),
+    });
+    let (hs, _) = doctor::comprobar(&Entorno {
+        dir: &clon,
+        git: &g,
+        conectar: &sin_plataforma,
+        claude: None,
+        hello: Some(&cara),
+    })
+    .unwrap_or_else(|i| panic!("{}", i.linea()));
+    assert_eq!(
+        de(&hs, "entorno", "hello"),
+        [
+            "entorno hello aviso motivo=cara-es-presencia inscrita=no arreglo=ver-adenda-TASK-245-F11-1"
+        ]
+    );
+    let (hs, _) = hallazgos(&g, &clon, &sin_plataforma);
+    assert!(hs.iter().all(|h| h.id != "hello"), "{hs:?}");
 }

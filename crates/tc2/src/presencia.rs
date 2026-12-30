@@ -15,9 +15,12 @@
 //! con el entorno vaciado salvo una lista blanca corta ([`SSH_HEREDADAS`]:
 //! ni askpass, ni ayudante FIDO `SSH_SK_HELPER`, ni `SSH_AUTH_SOCK`). Eso no
 //! aparta al agente de SSH: en Windows se alcanza por la tuberia por defecto
-//! `\\.\pipe\openssh-ssh-agent` aunque no haya `SSH_AUTH_SOCK`; con una
-//! clave `-sk` cada firma sigue pidiendo el gesto. Se
-//! verifica con `ssh-keygen -Y verify` sin `no-touch-required`.
+//! `\\.\pipe\openssh-ssh-agent` aunque no haya `SSH_AUTH_SOCK`. Lo que
+//! garantiza tc2 es que la firma se verifica con `ssh-keygen -Y verify` sin
+//! `no-touch-required` ([`veredicto_de_firma`]): una firma sin el bit de
+//! presencia no vale. Que para poner ese bit Windows Hello pida un gesto, y
+//! cual (PIN, huella o cara), lo decide Windows, no tc2; con la cara basta
+//! estar delante (M-R3-1 de TASK-245 y nota TASK-257 del ADR F11-1).
 //!
 //! Antes del gesto ([`previo_confirmado`], TASK-265, adenda TASK-265 del
 //! ADR F11-2, D2): el cerrojo de la confirmacion del usuario, la version
@@ -39,7 +42,9 @@
 //!
 //! Ninguna variable de entorno ni configuracion elige el [`Confirmador`] ni
 //! la [`FuenteToken`]: los fija `lib.rs` (el real) y los tests de la
-//! biblioteca (dobles en proceso).
+//! biblioteca (dobles en proceso). El `ssh-keygen` va por ruta absoluta;
+//! `gh` no: [`GhAuthToken`] lo busca en el `PATH` (H4 de TASK-245,
+//! descartado en TASK-257, ver su doc).
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -1035,6 +1040,13 @@ impl Confirmador for FirmaSsh {
 /// `GH_TOKEN` y `GITHUB_TOKEN` quitados, la salida capturada y nunca a disco
 /// ni a log. No honra `TC2_GH` (seria una via de escape para el agente; F1-8
 /// adenda TASK-247, via D).
+///
+/// `gh` sale del `PATH`, no de una ruta absoluta (H4 de TASK-245, descartado
+/// en TASK-257, D8): se lanza solo tras [`Veredicto::Concedida`], y el token
+/// que devuelva pasa por [`crate::identidad::exigir_persona`]; quien pueda
+/// poner otro `gh` en el `PATH` del usuario ya tiene su sesion (A5 del ADR
+/// F11-1). Fijar la ruta romperia instalaciones legitimas (scoop, choco,
+/// winget en otra carpeta) sin ganar nada.
 #[derive(Debug, Clone, Copy)]
 pub struct GhAuthToken<'a> {
     /// Puerto Git del repo.
