@@ -48,6 +48,10 @@ Seguimiento de la TASK-259 (H1-H3 de su revision): fijo_valido rechaza claves re
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — e877df4c: helper buscado (fijo_valido ampliado, sin segundo predicado; PLAN_BLOB y ANOTACION reutilizadas, ANOTACION reexportada), usos buscados (unica llamada en construir_commit_sellado y el test existente), criterios citados (claves reservadas, instante mas nuevo, k repetida), 12 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
