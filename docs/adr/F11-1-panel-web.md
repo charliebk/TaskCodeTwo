@@ -521,6 +521,10 @@ En el repo E2E o en uno de prueba, con una tarea en `approve` y otra mergeada en
 - **H3 de TASK-245, corregido**: la resolución de quién es tras el gesto vive en `resolver_tras_el_gesto` (`lib.rs`), siempre con terminal, y un test lo fija.
 - **Tests**: `doctor::hello::tests::t257_factores_y_hallazgo_de_hello`, `tests/doctor.rs` `t257_doctor_avisa_de_la_cara_con_el_lector`, y en `lib.rs` `t257_doctor_mira_hello_solo_en_windows` y `t257_resolver_tras_el_gesto_va_con_terminal`.
 
+### Nota TASK-295 (2026-12-30): confirmar desde el móvil
+
+`--confirmar so` exige estar delante del PC. Para confirmar `approve` y `finish` desde el móvil en remote control, el [ADR F11-3](F11-3-confirmacion-remota.md) decide `--confirmar github`: una review «Approve» de `charliebk` en GitHub Mobile sobre un PR de confirmación que abre la App del agente y cuyo único commit lleva este mismo desafío (`Desafio::texto()`), verificada por tc2 y por la puerta `carril`. Solo se implementa si en el PC no quedan credenciales de la persona con escritura en PR (D7 de F11-3, que es el A5 de arriba); si no, el plan B es una página WebAuthn con la passkey del móvil. Este camino no cambia.
+
 ## Adenda TASK-246 (F11-9c): lote de `approve` por `POST` desde el panel
 
 - Estado: **aceptada** con las decisiones por defecto del plan (recomendadas, revisables por Carlos al aprobar).
