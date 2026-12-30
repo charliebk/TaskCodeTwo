@@ -1,0 +1,163 @@
+{
+  "version": 3,
+  "tarea": "TASK-295",
+  "pr": 61,
+  "sha": "daf30aa045e5aaf2c9e4625d216f2ab2946e0610",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 4,
+  "menores": 3,
+  "nuevos": 7,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 7 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 4 IMPORTANTE, 3 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 7 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R295-1",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "docs/adr/F11-3-confirmacion-remota.md",
+        "linea": 82,
+        "descripcion": "El phishing se da por contenido con titulo, cuerpo y S, pero titulo y cuerpo los escribe la App (el agente) y D4 no los comprueba; la primera linea de S es 'tc2-confirmacion' (NAMESPACE) y la version es un hash de blob que Carlos no puede relacionar con el plan desde el movil, asi que lo aprobado puede no ser lo visto.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "El agente abre el PR de confirmacion con titulo 'tc2 approve TASK-100 v<x>' y S con tarea=TASK-200 version=<blob de un plan alterado>",
+            "Carlos ve en GitHub Mobile el titulo y la cabecera del commit ('tc2-confirmacion') y pulsa Approve",
+            "D4 valida verbo, (id, version) y commit_id de S sin mirar titulo ni cuerpo"
+          ],
+          "fallo_esperado": "D4 acepta la aprobacion de TASK-200 aunque Carlos creyo aprobar TASK-100 o un plan que no ha visto"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R295-2",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "docs/adr/F11-3-confirmacion-remota.md",
+        "linea": 187,
+        "descripcion": "D7, la unica condicion que sostiene RR-04 en B1, solo nombra gh, GCM y navegadores: deja fuera TC2_TOKEN_PERSONA (como lanza Carlos approve y finish segun CLAUDE.md) y otros tokens OAuth de charliebk con repo en el administrador de credenciales de Windows (VS Code, GitHub Desktop); tampoco dice que --confirmar so lee 'gh auth token' (presencia.rs:1058) y debe seguir funcionando con el PAT de lectura.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "Carlos cumple D7 al pie de la letra: gh con PAT fine-grained de lectura, GCM igual y sin sesion de github.com en navegadores",
+            "Queda en el PC TC2_TOKEN_PERSONA o un token OAuth de otra herramienta con scope repo",
+            "El agente publica con ese token una review APPROVED como charliebk sobre S"
+          ],
+          "fallo_esperado": "D4 acepta un acto que no hizo Carlos aunque D7 se dio por cumplida y el detector de T-A no avisa"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R295-3",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "docs/adr/F11-3-confirmacion-remota.md",
+        "linea": 181,
+        "descripcion": "D5 hace que puerta_del_plan acepte la firma o D4, pero no dice como se calculan los firmantes que usa puerta_d6a (hoy salen solo de las firmas, carril.rs:474-484); si T-D los deja vacios en el camino D4, una sola persona cubre la aprobacion del plan y la 'otra persona' de D6a.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Riesgo alto con dos personas en la lista; approve de A por D4 (sin firma) y A aprueba tambien el PR de la tarea",
+          "esperado": "falta:d6a (A ya aprobo el plan)",
+          "obtenido": "Sin regla en el ADR: con firmantes vacios D6a pasa en verde con A"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R295-4",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-3-confirmacion-remota.md",
+        "linea": 106,
+        "descripcion": "El motivo de no hacer P1 vale para P1 y P4, pero no para P2 y P3: la aprobacion desde GitHub Mobile fuera de casa (latencia y toques) y la lectura de la review (User 11063961, commit_id == head) se pueden medir ya sobre un PR normal que abrio la App con tc2 review, leyendo sin autenticar porque el repo es publico, como hizo P0.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "Tomar el PR de la TASK-295 abierto por tc2-agente-charliebk[bot] con tc2 review",
+            "Carlos pulsa Review changes -> Approve en GitHub Mobile con el wifi apagado y anota la hora",
+            "GET sin autenticar de /repos/charliebk/TaskCodeTwo/pulls/<n>/reviews"
+          ],
+          "fallo_esperado": "Se obtienen las medidas de P2 y P3 sin la App, sin el .pem y sin codigo nuevo, en contra de lo que dice el ADR"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R295-5",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/adr/F11-3-confirmacion-remota.md",
+        "linea": 117,
+        "descripcion": "Dice que tc2 review abre el PR contra develop, pero revision::publicar usa tarea::base_de, que da develop, main para hotfix/ o el base: de la tarea (su lote).",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tc2 review de una tarea con base: lote/x o con rama hotfix/...",
+          "esperado": "PR contra develop (segun el ADR)",
+          "obtenido": "PR contra lote/x o main (modelo.rs:116-121)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R295-6",
+        "severidad": "MENOR",
+        "clase": "puerta-seguridad",
+        "fichero": "docs/adr/F11-3-confirmacion-remota.md",
+        "linea": 177,
+        "descripcion": "D4 'lee S como Desafio' en vez de exigir que el mensaje sea byte a byte el Desafio::texto() reconstruido (D1 lo promete), lo que deja hueco a parseos laxos; y la regla de submitted_at solo mira la 'ultima decision firmada', no las tomadas por B1, que no van firmadas.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "S con el desafio valido mas lineas extra o CRLF; o una decision previa de la persona tomada por B1",
+          "esperado": "D4 rechaza (mensaje distinto del texto exacto; la decision B1 cuenta para submitted_at)",
+          "obtenido": "La redaccion de D4 admite aceptar el parse y no cuenta la decision B1"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R295-7",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "docs/adr/F11-3-confirmacion-remota.md",
+        "linea": 260,
+        "descripcion": "El criterio 3 pide las tareas dadas de alta y el commit solo las lista (las dara de alta quien cierre); ademas las tareas que sustituyen a T-C y T-E en el plan B (PoC de A' e implementacion) no tienen orden ni dependencias, ni se dice de que dependen T-F y T-G.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "Buscar en la rama de estado tareas T-A..T-G con etiqueta seguridad tras daf30aa0",
+            "Leer la seccion Consecuencias buscando las tareas del plan B con su orden"
+          ],
+          "fallo_esperado": "No hay altas en este commit y las tareas del plan B no tienen orden ni dependencias"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
