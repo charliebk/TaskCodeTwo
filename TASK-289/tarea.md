@@ -48,6 +48,10 @@ Seguimiento de la TASK-258 (H1 y observaciones de su revision): volver a fijar q
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — bde89835: helper buscado (rechazo_de_rama, HOTFIX_CONFIRMADO reutilizados en carril_confirmado; paso usa el mismo helper), usos buscados (paso y leer(tras) de terminar_confirmado_con_tokens), criterios citados (CA del confirmador real, ayuda con los tres rechazos, hotfix antes del gesto), 8 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
