@@ -7,21 +7,21 @@ sprint: 0
 etiquetas: ["consola"]
 complejidad: "simple"
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-288-poc-n6b-contencion-de-permisos-de-la"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura"], reglas: ["M04", "S02", "S14"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-29T12:03:50Z"
-  nivel: "repo"
-  n: 282
-  por_fase: {implementacion: [45, 74], rondas: [0, 37], cierre: [37, 64]}
-  total: [99, 154]
+  calculada: "2026-12-30T19:36:59Z"
+  nivel: "carril"
+  n: 30
+  por_fase: {implementacion: [70, 96], rondas: [0, 0], cierre: [47, 90]}
+  total: [124, 180]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -54,3 +54,4 @@ Medir si --restricted, --tools o reglas deny de claude impiden que la consola de
 |---|---|---|---|---|
 | 2026-12-30T19:28:59Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T19:35:29Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-30T19:36:59Z | start | automatico | agente | 0.1.0-rc.1 |

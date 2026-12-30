@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-288 (en diseño)
+- **En marcha:** TASK-288 (en curso)
 - **Listas para empezar:** TASK-133, TASK-257, TASK-262, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287
 - **Hitos sin título:** H0
 
@@ -50,7 +50,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
-| TASK-288 | PoC N6b: contencion de permisos de la consola del agente | — | H0 | TASK-269 |
+| TASK-288 | PoC N6b: contencion de permisos de la consola del agente | @charliebk | H0 | TASK-269 |
 
 ## En revisión
 
@@ -210,7 +210,7 @@ flowchart TD
 | 311 | TASK-275 | Accion > Asignar: propuesta y confirmacion del responsable | TASK-265, TASK-273, TASK-274, TASK-134, TASK-286 | espera a TASK-134 | — |
 | 318 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | lista para empezar | — |
-| 320 | TASK-288 | PoC N6b: contencion de permisos de la consola del agente | TASK-269 | en diseño | — |
+| 320 | TASK-288 | PoC N6b: contencion de permisos de la consola del agente | TASK-269 | en curso | @charliebk |
 
 ```mermaid
 flowchart TD
