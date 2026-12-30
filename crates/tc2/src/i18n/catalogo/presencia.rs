@@ -27,6 +27,14 @@ crate::i18n::textos! {
         es: "--confirmar solo admite el valor so, una vez: {op} TASK-NNN --confirmar so",
         en: "--confirmar only takes the value so, once: {op} TASK-NNN --confirmar so",
     }
+    CONFIRMAR_INVALIDO_REPO {
+        es: "--confirmar solo admite el valor so, una vez: confiar <clave> --confirmar so, init --plan <hash> --confirmar so o actualizar --plan <hash> --confirmar so ({op})",
+        en: "--confirmar only takes the value so, once: confiar <key> --confirmar so, init --plan <hash> --confirmar so or actualizar --plan <hash> --confirmar so ({op})",
+    }
+    CONFIRMAR_SOLO_PLAN {
+        es: "{op} --confirmar so solo vale con --plan <hash>, el hash que pinto {op} --simular (sin --simular, --desde, --deshacer, --informe ni --aplicar-puertas)",
+        en: "{op} --confirmar so only works with --plan <hash>, the hash that {op} --simular printed (without --simular, --desde, --deshacer, --informe or --aplicar-puertas)",
+    }
     CONFIRMAR_SOLO_TAREA {
         es: "--confirmar so solo vale con approve TASK-NNN, un lote de IDs o approve TASK-NNN --pedir-cambios <fichero> (no con --hito)",
         en: "--confirmar so only works with approve TASK-NNN, a batch of IDs or approve TASK-NNN --pedir-cambios <file> (not with --hito)",

@@ -60,6 +60,10 @@ pub const OPCION: &str = "--confirmar";
 /// Unico valor de [`OPCION`]: la confirmacion la emite el sistema operativo.
 pub const SO: &str = "so";
 
+/// El `objeto=` que firman `init` y `actualizar --plan` (TASK-292): el
+/// repo entero (`confiar` firma su clave).
+pub const REPO: &str = "repo";
+
 /// Namespace de la firma del desafio (`ssh-keygen -Y sign -n`): una firma de
 /// commit (`git`) o de otro uso no vale como confirmacion.
 pub const NAMESPACE: &str = "tc2-confirmacion";
@@ -518,6 +522,61 @@ pub fn previo_confirmado(
     })
 }
 
+/// Lo comun del camino confirmado de los verbos de repo (TASK-292:
+/// `confiar`, `init` y `actualizar --plan`), hermano de
+/// `ciclo::previo_de_tarea`: antes de nada, la lista de personas de la base
+/// ([`identidad::exigir_lista`], D7: sin `personas.yml` no se pide el
+/// gesto); despues [`previo_confirmado`] sobre el unico `objeto` (la clave o
+/// `repo`) con `version`, que la orden ya calculo y comprobo contra lo que
+/// vio la persona (la huella del cierre o el hash de `--simular`). Sin
+/// `fetch` (D5): la version es local. El [`Previo`] (con el cerrojo de la
+/// confirmacion) se tiene hasta escribir; la segunda comprobacion tras el
+/// gesto es de cada orden.
+pub fn previo_de_repo(
+    c: &Confirmacion<'_>,
+    (op, verbo, objeto): (&str, Verbo, &str),
+    sin_persona: &'static Texto,
+    (g, dir): (&Git, &Path),
+    version: &str,
+) -> Paso<Previo> {
+    debug_assert!(verbo.de_repo(), "{verbo:?} no es de repo");
+    identidad::exigir_lista(op, sin_persona, g, dir)?;
+    let leer = |_: bool| -> Paso<Vec<Paso<String>>> { Ok(vec![Ok(version.to_owned())]) };
+    previo_confirmado(
+        c,
+        (op, verbo, &[objeto]),
+        sin_persona,
+        &leer,
+        &|| Ok(()),
+        &[],
+    )
+    .map_err(|(_, i)| i)
+}
+
+/// La segunda comprobacion de un verbo de repo tras el gesto (TASK-292,
+/// D4): la version de ahora de `objeto` (`actual`) tiene que ser la
+/// confirmada; si no, `rechazada motivo=version-cambiada` de `op` con
+/// `mensaje` (`{objeto}`, `{confirmada}` y `{actual}`), sin escribir.
+pub fn exigir_misma(
+    op: &str,
+    objeto: &str,
+    confirmada: &str,
+    actual: &str,
+    mensaje: &'static Texto,
+) -> Paso<()> {
+    if confirmada == actual {
+        return Ok(());
+    }
+    Err(Informe::nuevo(op, Resultado::Rechazada)
+        .con("motivo", "version-cambiada")
+        .diagnostico(
+            Mensaje::nuevo(mensaje)
+                .con("objeto", objeto)
+                .con("confirmada", confirmada)
+                .con("actual", actual),
+        ))
+}
+
 /// Las credenciales del camino confirmado: el token de la persona es `t`
 /// (nunca el `TC2_TOKEN_PERSONA` del entorno), con terminal, y del entorno
 /// solo la lista local de hosts de API (`TC2_API_HOSTS`, TASK-191). Ningun
@@ -635,11 +694,16 @@ pub fn sacar_confirmar(args: &[String]) -> Result<(Vec<String>, bool), &'static 
 }
 
 /// El `uso` de `op` por [`sacar_confirmar`] (o por pedirla donde no vale).
+/// Las ordenes de los verbos de repo ([`Verbo::de_repo`], TASK-292) tienen
+/// su texto: no llevan `TASK-NNN`; `confirmar-solo-plan` es el de `init` y
+/// `actualizar` confirmados sin `--plan <hash>`.
 pub fn uso(op: &str, motivo: &str) -> Informe {
-    let m = if motivo == "confirmar-solo-tarea" {
-        Mensaje::nuevo(&txt::CONFIRMAR_SOLO_TAREA)
-    } else {
-        Mensaje::nuevo(&txt::CONFIRMAR_INVALIDO).con("op", op)
+    let de_repo = Verbo::TODOS.iter().any(|v| v.de_repo() && v.nombre() == op);
+    let m = match motivo {
+        "confirmar-solo-tarea" => Mensaje::nuevo(&txt::CONFIRMAR_SOLO_TAREA),
+        "confirmar-solo-plan" => Mensaje::nuevo(&txt::CONFIRMAR_SOLO_PLAN).con("op", op),
+        _ if de_repo => Mensaje::nuevo(&txt::CONFIRMAR_INVALIDO_REPO).con("op", op),
+        _ => Mensaje::nuevo(&txt::CONFIRMAR_INVALIDO).con("op", op),
     };
     Informe::nuevo(op, Resultado::Uso)
         .con("motivo", motivo)
@@ -1306,6 +1370,75 @@ mod tests {
         assert_eq!(
             d.map(|d| (d.verbo, d.nonce)),
             Ok((Verbo::PedirCambios, "ab".to_owned()))
+        );
+    }
+
+    /// Criterio 2 de TASK-292 (dorado): los verbos de repo firman su nombre
+    /// y `objeto=<clave|repo> version=<v>`.
+    #[test]
+    fn el_texto_de_los_verbos_de_repo() {
+        let h = "ab".repeat(32);
+        for (verbo, objeto, nombre) in [
+            (Verbo::Init, REPO, "init"),
+            (Verbo::Actualizar, REPO, "actualizar"),
+            (Verbo::Confiar, "verificacion.comando", "confiar"),
+        ] {
+            let d = Desafio {
+                verbo,
+                tareas: vec![(objeto.to_owned(), h.clone())],
+                nonce: "0f".to_owned(),
+            };
+            assert_eq!(
+                d.texto(),
+                format!(
+                    "tc2-confirmacion\nverbo={nombre}\nobjeto={objeto} version={h}\nnonce=0f\n"
+                )
+            );
+        }
+        assert_eq!(REPO, "repo");
+    }
+
+    /// TASK-292: el `uso` de `--confirmar` mal escrito en una orden de repo
+    /// no habla de `TASK-NNN`; `confirmar-solo-plan` tiene el suyo; los de
+    /// tarea no cambian.
+    #[test]
+    fn el_uso_de_los_verbos_de_repo_tiene_su_texto() {
+        let texto = |i: Informe| {
+            (
+                i.linea(),
+                i.diagnostico
+                    .map(|m| m.texto(crate::i18n::Idioma::Es))
+                    .unwrap_or_default(),
+            )
+        };
+        for op in ["confiar", "init", "actualizar"] {
+            let (linea, t) = texto(uso(op, "confirmar-invalido"));
+            assert_eq!(linea, format!("{op} uso motivo=confirmar-invalido"));
+            assert!(!t.contains("TASK-NNN"), "{op}: {t}");
+            assert!(t.contains("init --plan <hash> --confirmar so"), "{op}: {t}");
+        }
+        let (linea, t) = texto(uso("init", "confirmar-solo-plan"));
+        assert_eq!(linea, "init uso motivo=confirmar-solo-plan");
+        assert!(
+            t.starts_with("init --confirmar so solo vale con --plan <hash>"),
+            "{t}"
+        );
+        let (_, t) = texto(uso("approve", "confirmar-invalido"));
+        assert_eq!(
+            t,
+            "--confirmar solo admite el valor so, una vez: approve TASK-NNN --confirmar so"
+        );
+    }
+
+    /// TASK-292 (D4): `exigir_misma` solo deja pasar la version confirmada.
+    #[test]
+    fn exigir_misma_rechaza_otra_version() {
+        let m = &crate::i18n::catalogo::verificacion::CONFIANZA_CAMBIADA;
+        assert!(exigir_misma("confiar", "k", "a", "a", m).is_ok());
+        let i = exigir_misma("confiar", "k", "a", "b", m).err();
+        assert_eq!(
+            i.map(|i| i.linea()).as_deref(),
+            Some("confiar rechazada motivo=version-cambiada")
         );
     }
 

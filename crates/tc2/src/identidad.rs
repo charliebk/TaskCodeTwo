@@ -706,6 +706,22 @@ pub(crate) fn sin_persona(op: &str, mensaje: &'static Texto, rechazo: Option<Inf
     i
 }
 
+/// Antes del gesto de un verbo de repo (TASK-292, D7): sin `personas.yml`
+/// en la base, [`resolver`] no admitira a nadie tras el gesto, asi que no
+/// se pide: [`sin_persona`] de `op` con `mensaje` (`rechazada
+/// motivo=identidad rol=persona`), sin red ni token. Otro fallo de la lista
+/// se propaga como de `op`. Solo ahorra un gesto inutil: la puerta sigue
+/// siendo [`resolver`] tras el gesto.
+pub(crate) fn exigir_lista(op: &str, mensaje: &'static Texto, g: &Git, dir: &Path) -> Paso<()> {
+    match personas_de_base(g, dir) {
+        Ok(_) => Ok(()),
+        Err(i) if i.valor("motivo") == Some(LISTA_AUSENTE) => {
+            Err(sin_persona(op, mensaje, Some(i)))
+        }
+        Err(i) => Err(i.renombrado(op)),
+    }
+}
+
 /// Solo pasa quien es la persona (verificada ahora, con terminal): el agente
 /// y una identidad que no se resuelve (sin plataforma, sin lista de personas,
 /// sin red...) se rechazan con [`sin_persona`]; los fallos que no son de

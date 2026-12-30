@@ -3035,3 +3035,270 @@ fn informe_no_cuenta_lo_puesto_a_mano() {
         "{out}"
     );
 }
+
+// --- TASK-292: `actualizar --plan <hash> --confirmar so` ---
+
+use comun::presencia::{
+    Fijo, Registro, TOKEN_AGENTE, TOKEN_PERSONA, Tokens, concedida, no_conceden, resolver,
+};
+use tc2::presencia::{Confirmacion, Veredicto};
+
+/// `actualizar <args> --confirmar so` en `repo` con `conf` (la biblioteca):
+/// codigo, stdout y stderr.
+fn actualizar_confirmado(
+    f: &Fixture,
+    repo: &Path,
+    args: &[&str],
+    conf: &Confirmacion<'_>,
+) -> (u8, String, String) {
+    let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+    let s =
+        tc2::migrar::orden_confirmada(&args, &f.git(), repo, (false, tc2::i18n::Idioma::Es), conf);
+    (s.codigo, s.stdout, s.stderr)
+}
+
+/// [`repo_aplicable`] con `personas.yml` en `origin/develop` (D7): el repo,
+/// la ruta de `--config` y el hash simulado con ella.
+fn repo_confirmable(f: &Fixture) -> (PathBuf, String, String) {
+    let (repo, ruta, _) = repo_aplicable(f);
+    f.personas_en_base(&repo);
+    let h = hash_simulado(f, &repo, &["--config", &ruta]);
+    (repo, ruta, h)
+}
+
+/// Lo que `--plan` no debe tocar: los ficheros (con `.git`, sin el cerrojo
+/// del clon), las refs del clon y las del bare.
+fn sin_tocar(f: &Fixture, repo: &Path) -> (BTreeMap<PathBuf, Vec<u8>>, String, String) {
+    (
+        instantanea_sin_cerrojo(repo),
+        f.crudo(repo, &["for-each-ref"]),
+        f.crudo(&bare(f), &["for-each-ref"]),
+    )
+}
+
+/// Criterio 1 de TASK-292: con cada veredicto que no concede, `actualizar
+/// --plan --confirmar so` sale `actualizar rechazada motivo=<m>` sin escribir
+/// ni publicar, con un solo desafio `confirmar actualizar repo <hash>` y sin
+/// token ni resolver; con el token del agente, `motivo=identidad
+/// rol=persona`.
+#[test]
+fn t292_actualizar_sin_firma_no_escribe() {
+    let f = Fixture::nueva("actualizar-292-sin-firma");
+    let (repo, ruta, h) = repo_confirmable(&f);
+    let antes = sin_tocar(&f, &repo);
+    let usuario = f.carpeta_usuario();
+    let args = ["--plan", h.as_str(), "--config", ruta.as_str()];
+    let mut casos = no_conceden();
+    casos.push((concedida(), "identidad rol=persona"));
+    for (v, motivo) in casos {
+        let r = Registro::default();
+        let confirmador = Fijo::nuevo(v.clone(), &r);
+        let fuente = Tokens::de(&[TOKEN_AGENTE], &r);
+        let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+        let conf = Confirmacion {
+            confirmador: &confirmador,
+            fuente: &fuente,
+            resolver: &resolver,
+            carpeta_usuario: Some(&usuario),
+        };
+        let (c, out, err) = actualizar_confirmado(&f, &repo, &args, &conf);
+        assert_eq!(c, 3, "{v:?}: {out}{err}");
+        assert_eq!(
+            out,
+            format!("actualizar rechazada motivo={motivo}\n"),
+            "{v:?}"
+        );
+        assert_eq!(sin_tocar(&f, &repo), antes, "{v:?}");
+        assert_eq!(
+            r.cuantas(&format!("confirmar actualizar repo {h}")),
+            1,
+            "{v:?}"
+        );
+        let esperadas = if matches!(v, Veredicto::Concedida(_)) {
+            3
+        } else {
+            1
+        };
+        assert_eq!(r.lineas().len(), esperadas, "{v:?}: {:?}", r.lineas());
+    }
+}
+
+/// Criterio 3 de TASK-292: si el plan cambia entre `--simular` y la orden
+/// confirmada, `plan-distinto` antes del gesto (ni desafio ni token) y sin
+/// escribir; una precondicion sale igual, con la linea de su causa delante.
+/// Control positivo: con el hash de ahora se llega al gesto (criterio 2:
+/// `confirmar actualizar repo <hash>`).
+#[test]
+fn t292_plan_cambiado_tras_simular_no_pide_el_gesto() {
+    let f = Fixture::nueva("actualizar-292-cambiado");
+    let (repo, ruta, h) = repo_confirmable(&f);
+    let log = repo.join(".git/taskcode").join(LOG_GITFLOW);
+    let mut bytes = std::fs::read(&log).unwrap();
+    bytes.extend_from_slice(b"finish TASK-001\n");
+    std::fs::write(&log, bytes).unwrap();
+    let antes = sin_tocar(&f, &repo);
+    let usuario = f.carpeta_usuario();
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(Veredicto::Denegada, &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+    let conf = Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let (c, out, err) = actualizar_confirmado(&f, &repo, &["--plan", &h, "--config", &ruta], &conf);
+    assert_eq!(c, 3, "{out}{err}");
+    assert!(
+        out.starts_with("actualizar rechazada motivo=plan-distinto plan=")
+            && out.ends_with(&format!(" esperado={h}\n")),
+        "{out}"
+    );
+    assert!(r.lineas().is_empty(), "ni gesto ni token: {:?}", r.lineas());
+    assert_eq!(sin_tocar(&f, &repo), antes);
+
+    escribir(&repo, "nuevo.txt", "x");
+    let sucio = hash_simulado(&f, &repo, &["--config", &ruta]);
+    let (c, out, _) =
+        actualizar_confirmado(&f, &repo, &["--plan", &sucio, "--config", &ruta], &conf);
+    assert_eq!(c, 3, "{out}");
+    assert!(
+        out.starts_with(
+            "accion ruta=. clase=precondicion dueno=taskcode-0.16 decision=bloquea motivo=arbol-sucio ficheros=1\n"
+        ),
+        "{out}"
+    );
+    assert!(
+        out.contains("actualizar rechazada motivo=precondicion plan="),
+        "{out}"
+    );
+    assert!(r.lineas().is_empty(), "ni gesto ni token: {:?}", r.lineas());
+    std::fs::remove_file(repo.join("nuevo.txt")).unwrap();
+
+    let ahora = hash_simulado(&f, &repo, &["--config", &ruta]);
+    let (c, out, _) =
+        actualizar_confirmado(&f, &repo, &["--plan", &ahora, "--config", &ruta], &conf);
+    assert_eq!(
+        (c, out.as_str()),
+        (3, "actualizar rechazada motivo=confirmacion\n")
+    );
+    assert_eq!(r.lineas(), [format!("confirmar actualizar repo {ahora}")]);
+    assert_eq!(sin_tocar(&f, &repo), antes);
+}
+
+/// Criterio 3 de TASK-292 (D4): si el plan cambia durante el gesto (una
+/// linea mas en un log de `.git/taskcode/`), tras el gesto se replanifica y
+/// sale `plan-distinto` sin escribir ni publicar.
+#[test]
+fn t292_actualizar_cambiado_durante_el_gesto_no_escribe() {
+    let f = Fixture::nueva("actualizar-292-durante");
+    let (repo, ruta, h) = repo_confirmable(&f);
+    let refs = f.crudo(&repo, &["for-each-ref"]);
+    let usuario = f.carpeta_usuario();
+    let r = Registro::default();
+    let log = repo.join(".git/taskcode").join(LOG_GITFLOW);
+    let confirmador = Fijo {
+        veredicto: concedida(),
+        registro: &r,
+        durante: Box::new(move || {
+            let mut bytes = std::fs::read(&log).unwrap();
+            bytes.extend_from_slice(b"finish TASK-001\n");
+            std::fs::write(&log, bytes).unwrap();
+        }),
+    };
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+    let conf = Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let (c, out, err) = actualizar_confirmado(&f, &repo, &["--plan", &h, "--config", &ruta], &conf);
+    assert_eq!(c, 3, "{out}{err}");
+    assert!(
+        out.starts_with("actualizar rechazada motivo=plan-distinto plan=")
+            && out.ends_with(&format!(" esperado={h}\n")),
+        "{out}"
+    );
+    assert_eq!(
+        r.lineas(),
+        [
+            format!("confirmar actualizar repo {h}"),
+            "token".to_owned(),
+            "resolver".to_owned()
+        ]
+    );
+    assert_eq!(f.crudo(&bare(&f), &["for-each-ref"]), "", "{out}");
+    como_antes(&f, &repo, &refs, &out);
+}
+
+/// TASK-292 (R3): concedido de punta a punta, el plan se recalcula tras el
+/// gesto con el cerrojo ya tomado (sin `motivo=cerrojo`) y la migracion se
+/// publica como sin confirmar.
+#[test]
+fn t292_actualizar_confirmado_publica() {
+    let f = Fixture::nueva("actualizar-292-publica");
+    let (repo, ruta, h) = repo_confirmable(&f);
+    let usuario = f.carpeta_usuario();
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+    let conf = Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let (c, out, err) = actualizar_confirmado(&f, &repo, &["--plan", &h, "--config", &ruta], &conf);
+    publicada(
+        &f,
+        &repo,
+        &h,
+        CLAVES_VERDE,
+        (Some(i32::from(c)), &out, &err),
+    );
+    assert_eq!(r.cuantas(&format!("confirmar actualizar repo {h}")), 1);
+}
+
+/// TASK-292 (D7, D8): sin `personas.yml` en la base, `rechazada
+/// motivo=identidad rol=persona` sin gesto ni token y sin escribir; sin
+/// `--plan` (o con `--desde`), `uso motivo=confirmar-solo-plan`.
+#[test]
+fn t292_actualizar_sin_personas_o_sin_plan_no_pide_el_gesto() {
+    let f = Fixture::nueva("actualizar-292-previo");
+    let (repo, ruta, h) = repo_aplicable(&f);
+    let antes = sin_tocar(&f, &repo);
+    let usuario = f.carpeta_usuario();
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+    let conf = Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let (c, out, _) = actualizar_confirmado(&f, &repo, &["--plan", &h, "--config", &ruta], &conf);
+    assert_eq!(
+        (c, out.as_str()),
+        (3, "actualizar rechazada motivo=identidad rol=persona\n")
+    );
+    let sha = oid(&f, &repo, "HEAD");
+    for args in [
+        vec!["--simular", "--config", ruta.as_str()],
+        vec!["--plan", h.as_str(), "--desde", sha.as_str()],
+    ] {
+        let (c, out, _) = actualizar_confirmado(&f, &repo, &args, &conf);
+        assert_eq!(
+            (c, out.as_str()),
+            (2, "actualizar uso motivo=confirmar-solo-plan\n"),
+            "{args:?}"
+        );
+    }
+    assert!(r.lineas().is_empty(), "{:?}", r.lineas());
+    assert_eq!(sin_tocar(&f, &repo), antes);
+}

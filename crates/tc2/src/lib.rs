@@ -290,15 +290,39 @@ where
                 .map_or(instalacion::Modo::Instalador, |e| e.modo());
             version::compatible(&resto, modo).salida_en(json, idioma)
         }
+        // TASK-292: `actualizar --plan <hash> --confirmar so` (con `--cli`,
+        // `--confirmar` sigue siendo el `uso` de la autoactualizacion).
         actualizar_cli::NOMBRE if migrar::es_de_proyecto(&resto) => {
-            match tablero::carpeta_actual(migrar::NOMBRE) {
-                Ok(dir) => migrar::orden(&resto, &git::Git::nuevo(), &dir, json, idioma),
-                Err(i) => i.salida_en(json, idioma),
+            match presencia::sacar_confirmar(&resto) {
+                Err(motivo) => presencia::uso(orden, motivo).salida_en(json, idioma),
+                Ok((resto, confirmar)) => match tablero::carpeta_actual(migrar::NOMBRE) {
+                    Err(i) => i.salida_en(json, idioma),
+                    Ok(dir) if confirmar => {
+                        let g = git::Git::nuevo();
+                        con_confirmacion_en((&dir, &g, fecha::ahora()), |c| {
+                            migrar::orden_confirmada(&resto, &g, &dir, (json, idioma), c)
+                        })
+                    }
+                    Ok(dir) => migrar::orden(&resto, &git::Git::nuevo(), &dir, json, idioma),
+                },
             }
         }
         actualizar_cli::NOMBRE => actualizar_cli::orden(&resto).salida_en(json, idioma),
         desinstalar::NOMBRE => desinstalar::orden(&resto, json, idioma),
-        init::NOMBRE => init::orden(&resto, json, idioma),
+        // TASK-292: `init --plan <hash> --confirmar so`.
+        init::NOMBRE => match presencia::sacar_confirmar(&resto) {
+            Err(motivo) => presencia::uso(orden, motivo).salida_en(json, idioma),
+            Ok((resto, false)) => init::orden(&resto, json, idioma),
+            Ok((resto, true)) => match tablero::carpeta_actual(init::NOMBRE) {
+                Err(i) => i.salida_en(json, idioma),
+                Ok(dir) => {
+                    let g = git::Git::nuevo();
+                    con_confirmacion_en((&dir, &g, fecha::ahora()), |c| {
+                        init::orden_confirmada(&resto, &dir, &g, c).salida_en(json, idioma)
+                    })
+                }
+            },
+        },
         doctor::NOMBRE => orden_doctor(&resto, json, idioma),
         toma::NOMBRE => {
             let mut solape = None;
@@ -432,11 +456,24 @@ where
         metricas::NOMBRE => orden_metricas(&resto, json, idioma),
         panel::NOMBRE => orden_panel(&resto, json, idioma),
         verificacion::ejecutar::NOMBRE => verificacion::ejecutar::orden(&resto, json, idioma),
+        // TASK-292: tambien `confiar <clave> --confirmar so`.
         confianza::NOMBRE => {
-            let i = confianza::orden(&resto, || {
-                let dir = tablero::carpeta_actual(confianza::NOMBRE)?;
-                resolver_quien(&dir, &git::Git::nuevo(), fecha::ahora())
-            });
+            let i = match presencia::sacar_confirmar(&resto) {
+                Err(motivo) => presencia::uso(orden, motivo),
+                Ok((resto, false)) => confianza::orden(&resto, || {
+                    let dir = tablero::carpeta_actual(confianza::NOMBRE)?;
+                    resolver_quien(&dir, &git::Git::nuevo(), fecha::ahora())
+                }),
+                Ok((resto, true)) => match tablero::carpeta_actual(confianza::NOMBRE) {
+                    Err(i) => i,
+                    Ok(dir) => {
+                        let g = git::Git::nuevo();
+                        con_confirmacion_en((&dir, &g, fecha::ahora()), |c| {
+                            confianza::orden_confirmada(&resto, &dir, c)
+                        })
+                    }
+                },
+            };
             let s = i.salida_en(json, idioma);
             let aviso = confianza::aviso_globs(&i, idioma_de_avisos(json, idioma))
                 .filter(|_| s.codigo == 0);
@@ -874,14 +911,21 @@ fn con_confirmacion<T>(
     e: &toma::Entorno<'_>,
     f: impl FnOnce(&presencia::Confirmacion<'_>) -> T,
 ) -> T {
+    con_confirmacion_en((e.dir, e.git, e.ahora), f)
+}
+
+/// [`con_confirmacion`] en la carpeta `dir` con `g` y la hora `ahora`, sin
+/// entorno de tarea: el de los verbos de repo (`confiar`, `init` y
+/// `actualizar --plan`, TASK-292).
+fn con_confirmacion_en<T>(
+    (dir, g, ahora): (&std::path::Path, &git::Git, u64),
+    f: impl FnOnce(&presencia::Confirmacion<'_>) -> T,
+) -> T {
     let carpeta = entorno_de_variables().raiz_de_datos();
-    let firma = presencia::FirmaSsh::del_sistema(e.git, e.dir);
+    let firma = presencia::FirmaSsh::del_sistema(g, dir);
     let resolver =
-        |c: Box<dyn plataforma::Credenciales>| resolver_quien_con((e.dir, e.git, e.ahora), c, true);
-    let fuente = presencia::GhAuthToken {
-        git: e.git,
-        dir: e.dir,
-    };
+        |c: Box<dyn plataforma::Credenciales>| resolver_quien_con((dir, g, ahora), c, true);
+    let fuente = presencia::GhAuthToken { git: g, dir };
     f(&presencia::Confirmacion {
         confirmador: &firma,
         fuente: &fuente,
@@ -1977,12 +2021,18 @@ mod tests {
             (
                 Idioma::Es,
                 "tc2: falta la orden. Uso: tc2 --version | tc2 ",
-                ["confiar [--json] <clave> |", "seleccion [--json] TASK-NNN"],
+                [
+                    "confiar [--json] <clave> [--confirmar so] |",
+                    "seleccion [--json] TASK-NNN",
+                ],
             ),
             (
                 Idioma::En,
                 "tc2: missing command. Usage: tc2 --version | tc2 ",
-                ["confiar [--json] <key> |", "seleccion [--json] TASK-NNN"],
+                [
+                    "confiar [--json] <key> [--confirmar so] |",
+                    "seleccion [--json] TASK-NNN",
+                ],
             ),
         ] {
             let sin_orden = ejecutar_en(idioma, Vec::<&str>::new()).stderr;

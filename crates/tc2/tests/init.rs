@@ -1918,3 +1918,292 @@ fn rutas_de_init_con_un_solo_separador() {
         "{rutas:?}"
     );
 }
+
+// --- TASK-292: `init --simular` con `plan=` e `init --plan <hash> --confirmar so` ---
+
+use comun::presencia::{
+    Fijo, Registro, TOKEN_AGENTE, TOKEN_PERSONA, Tokens, concedida, no_conceden, resolver,
+};
+use tc2::presencia::Confirmacion;
+
+/// El `plan=` de `init --simular` en `repo`.
+fn plan_simulado(repo: &Path, g: &Git) -> String {
+    let sim = correr(repo, g, true, &sin_token);
+    sim.informe
+        .valor("plan")
+        .unwrap_or_else(|| panic!("sin plan: {}", stdout(&sim)))
+        .to_owned()
+}
+
+/// Repo vacio con `personas.yml` en `origin/develop` (D7) y el hash de su
+/// `init --simular`.
+fn repo_confirmable(f: &Fixture) -> (PathBuf, String) {
+    let repo = repo_vacio(f);
+    f.personas_en_base(&repo);
+    let h = plan_simulado(&repo, &f.git());
+    (repo, h)
+}
+
+/// `init --plan <h> --confirmar so` en `repo` con `conf`, sin token.
+fn init_confirmado(repo: &Path, g: &Git, h: &str, conf: &Confirmacion<'_>) -> Hecho {
+    let c = Contexto {
+        dir: repo,
+        git: g,
+        credenciales: &sin_token,
+        shell: Shell::Sh,
+    };
+    tc2::init::init_confirmado(h, &c, conf)
+}
+
+/// Lo que `init` cambiaria: refs, worktrees, `exclude`, el arbol y los
+/// ficheros.
+fn intacto(f: &Fixture, repo: &Path) -> (String, BTreeMap<String, String>) {
+    (huella_repo(f, repo), comun::instantanea(repo, &[]))
+}
+
+/// TASK-292 (R4, R5): `--simular` acaba en `plan=<hash>` (64 hex, tambien
+/// en JSON), el mismo en dos `--simular` seguidos; `init` real no lo lleva.
+#[test]
+fn t292_simular_lleva_el_hash_del_plan() {
+    let f = Fixture::nueva("init-292-hash");
+    let repo = repo_vacio(&f);
+    let g = f.git();
+    let h = plan_simulado(&repo, &g);
+    assert_eq!(h.len(), 64, "{h}");
+    assert!(h.bytes().all(|b| b.is_ascii_hexdigit()), "{h}");
+    assert_eq!(plan_simulado(&repo, &g), h);
+    let sim = correr(&repo, &g, true, &sin_token);
+    let texto = stdout(&sim);
+    let fin = texto.lines().last().unwrap();
+    assert!(fin.starts_with("init ok simular=si crea="), "{fin}");
+    assert!(fin.ends_with(&format!(" plan={h}")), "{fin}");
+    assert_eq!(tc2::init::hash_del_plan(&sim.acciones), h);
+    let json = sim.salida_en(true, Idioma::Es).stdout;
+    assert!(json.contains(&format!("\"plan\":\"{h}\"")), "{json}");
+    let real = correr(&repo, &g, false, &sin_token);
+    assert_eq!(real.informe.resultado, Resultado::Ok, "{}", stdout(&real));
+    assert_eq!(real.informe.valor("plan"), None);
+}
+
+/// Criterio 1 de TASK-292: con cada veredicto que no concede, `init --plan
+/// --confirmar so` sale `init rechazada motivo=<m>` sin escribir, con un solo
+/// desafio `confirmar init repo <hash>` y sin token ni resolver; con el
+/// token del agente, `motivo=identidad rol=persona` sin escribir.
+#[test]
+fn t292_init_sin_firma_no_escribe() {
+    let f = Fixture::nueva("init-292-sin-firma");
+    let (repo, h) = repo_confirmable(&f);
+    let g = f.git();
+    let usuario = f.carpeta_usuario();
+    let antes = intacto(&f, &repo);
+    for (v, motivo) in no_conceden() {
+        let r = Registro::default();
+        let confirmador = Fijo::nuevo(v.clone(), &r);
+        let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+        let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+        let conf = Confirmacion {
+            confirmador: &confirmador,
+            fuente: &fuente,
+            resolver: &resolver,
+            carpeta_usuario: Some(&usuario),
+        };
+        let hecho = init_confirmado(&repo, &g, &h, &conf);
+        assert_eq!(
+            hecho.informe.linea(),
+            format!("init rechazada motivo={motivo}"),
+            "{v:?}"
+        );
+        assert_eq!(intacto(&f, &repo), antes, "{v:?}");
+        assert_eq!(r.lineas(), [format!("confirmar init repo {h}")], "{v:?}");
+    }
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_AGENTE], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+    let conf = Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let hecho = init_confirmado(&repo, &g, &h, &conf);
+    assert_eq!(
+        hecho.informe.linea(),
+        "init rechazada motivo=identidad rol=persona"
+    );
+    assert_eq!(intacto(&f, &repo), antes);
+}
+
+/// Criterio 3 de TASK-292: si el plan cambia entre `--simular` y la orden
+/// confirmada, `init rechazada motivo=plan-distinto plan=<nuevo>
+/// esperado=<viejo>` antes del gesto (ni desafio ni token) y sin escribir.
+/// Control positivo (criterio 2): con el hash nuevo se firma `confirmar init
+/// repo <nuevo>` y `init ok` aplica el plan.
+#[test]
+fn t292_init_plan_cambiado_tras_simular_no_pide_el_gesto() {
+    let f = Fixture::nueva("init-292-cambiado");
+    let (repo, viejo) = repo_confirmable(&f);
+    let g = f.git();
+    escribir(&repo, ".taskcode/config.yml", "---\nformato: 2\n");
+    let nuevo = plan_simulado(&repo, &g);
+    assert_ne!(nuevo, viejo);
+    let antes = intacto(&f, &repo);
+    let usuario = f.carpeta_usuario();
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+    let conf = Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let hecho = init_confirmado(&repo, &g, &viejo, &conf);
+    assert_eq!(
+        hecho.informe.linea(),
+        format!("init rechazada motivo=plan-distinto plan={nuevo} esperado={viejo}")
+    );
+    assert!(r.lineas().is_empty(), "ni gesto ni token: {:?}", r.lineas());
+    assert_eq!(intacto(&f, &repo), antes);
+
+    let hecho = init_confirmado(&repo, &g, &nuevo, &conf);
+    let s = hecho.salida_en(false, Idioma::Es);
+    assert_eq!(s.codigo, 0, "{}{}", s.stdout, s.stderr);
+    assert!(
+        s.stdout
+            .lines()
+            .last()
+            .unwrap()
+            .starts_with("init ok crea="),
+        "{}",
+        s.stdout
+    );
+    assert!(repo.join("tareas").join("LEEME.md").is_file());
+    assert_eq!(
+        r.lineas(),
+        [
+            format!("confirmar init repo {nuevo}"),
+            "token".to_owned(),
+            "resolver".to_owned()
+        ]
+    );
+}
+
+/// Criterio 3 de TASK-292 (D4): si el plan cambia durante el gesto, `init`
+/// rehace el inventario tras el gesto y sale `plan-distinto` sin escribir
+/// nada de lo suyo.
+#[test]
+fn t292_init_cambiado_durante_el_gesto_no_escribe() {
+    let f = Fixture::nueva("init-292-durante");
+    let (repo, h) = repo_confirmable(&f);
+    let g = f.git();
+    let antes = intacto(&f, &repo);
+    let usuario = f.carpeta_usuario();
+    let r = Registro::default();
+    let en = repo.clone();
+    let confirmador = Fijo {
+        veredicto: concedida(),
+        registro: &r,
+        durante: Box::new(move || escribir(&en, ".taskcode/config.yml", "---\nformato: 2\n")),
+    };
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+    let conf = Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let hecho = init_confirmado(&repo, &g, &h, &conf);
+    let linea = hecho.informe.linea();
+    assert!(
+        linea.starts_with("init rechazada motivo=plan-distinto plan=")
+            && linea.ends_with(&format!(" esperado={h}")),
+        "{linea}"
+    );
+    assert_eq!(
+        r.lineas(),
+        [
+            format!("confirmar init repo {h}"),
+            "token".to_owned(),
+            "resolver".to_owned()
+        ]
+    );
+    // Lo unico distinto es lo que se cambio durante el gesto.
+    std::fs::remove_dir_all(repo.join(".taskcode")).unwrap();
+    assert_eq!(intacto(&f, &repo), antes);
+}
+
+/// TASK-292 (D3, D7): sin `personas.yml` en la base, `rechazada
+/// motivo=identidad rol=persona` sin gesto ni token; un plan sin nada que
+/// crear sale `sin-cambios` y uno que se rechaza sale su rechazo, los dos sin
+/// gesto y sin escribir.
+#[test]
+fn t292_init_sin_personas_sin_cambios_o_rechazado_no_pide_el_gesto() {
+    let f = Fixture::nueva("init-292-previo");
+    let g = f.git();
+    let usuario = f.carpeta_usuario();
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+    let conf = Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+
+    let repo = repo_vacio(&f);
+    let h = plan_simulado(&repo, &g);
+    let antes = intacto(&f, &repo);
+    let hecho = init_confirmado(&repo, &g, &h, &conf);
+    assert_eq!(
+        hecho.informe.linea(),
+        "init rechazada motivo=identidad rol=persona"
+    );
+    assert_eq!(intacto(&f, &repo), antes);
+
+    f.personas_en_base(&repo);
+    assert_eq!(
+        correr(&repo, &g, false, &sin_token).informe.resultado,
+        Resultado::Ok
+    );
+    let h = plan_simulado(&repo, &g);
+    let antes = intacto(&f, &repo);
+    let hecho = init_confirmado(&repo, &g, &h, &conf);
+    assert!(
+        hecho
+            .informe
+            .linea()
+            .starts_with("init sin-cambios crea=0 "),
+        "{}",
+        hecho.informe.linea()
+    );
+    assert_eq!(intacto(&f, &repo), antes);
+
+    let f016 = Fixture::nueva("init-292-016");
+    let repo = repo_vacio(&f016);
+    f016.personas_en_base(&repo);
+    escribir(&repo, ".taskcode/config.yml", "modo: automatico\n");
+    let c = Contexto {
+        dir: &repo,
+        git: &g,
+        credenciales: &sin_token,
+        shell: Shell::Sh,
+    };
+    let h = tc2::init::hash_del_plan(&tc2::init::plan(&c).unwrap());
+    let antes = intacto(&f016, &repo);
+    let hecho = init_confirmado(&repo, &g, &h, &conf);
+    assert!(
+        hecho
+            .informe
+            .linea()
+            .starts_with("init rechazada motivo=proyecto-016 "),
+        "{}",
+        hecho.informe.linea()
+    );
+    assert_eq!(intacto(&f016, &repo), antes);
+    assert!(r.lineas().is_empty(), "{:?}", r.lineas());
+}

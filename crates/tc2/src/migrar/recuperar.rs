@@ -95,7 +95,7 @@ impl Recuperacion {
             format!("estado={}", self.punta),
         ];
         lineas.extend(self.acciones().iter().map(|a| a.escribir(true)));
-        distribucion::sha256::hex(lineas.join("\n").as_bytes())
+        crate::plan_dato::hash_de_lineas(&lineas)
     }
 
     fn cambios(&self) -> Vec<Cambio> {

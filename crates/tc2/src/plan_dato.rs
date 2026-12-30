@@ -182,6 +182,29 @@ pub(crate) fn aplicar_en_orden<P: Paso, E>(
     fallo
 }
 
+/// El hash de un plan como dato: sha256, en hexadecimal, de sus lineas
+/// (las JSON de sus acciones) unidas por `\n`. El de `actualizar` (sin las
+/// lineas del estado real), el de su recuperacion del legado y el de `init`
+/// (TASK-292): lo que pinta
+/// `--simular` y lo que `--plan <hash>` exige.
+pub(crate) fn hash_de_lineas(lineas: &[String]) -> String {
+    distribucion::sha256::hex(lineas.join("\n").as_bytes())
+}
+
+/// `rechazada motivo=plan-distinto plan=<plan> esperado=<esperado>` de `op`:
+/// el plan recalculado (`plan`) ya no es el de `--simular` (`esperado`). El
+/// de `actualizar --plan` y el de `init --plan --confirmar so` (TASK-292).
+pub(crate) fn plan_distinto(op: &str, plan: &str, esperado: &str) -> Informe {
+    Informe::nuevo(op, crate::contrato::Resultado::Rechazada)
+        .con("motivo", "plan-distinto")
+        .con("plan", plan)
+        .con("esperado", esperado)
+        .diagnostico(
+            Mensaje::nuevo(&crate::i18n::catalogo::actualizar::PLAN_DISTINTO)
+                .con("esperado", esperado),
+        )
+}
+
 /// Error de fuera de `tc2` (el sistema de ficheros, git) para el hueco
 /// `{error}` de `FALLO_AL_APLICAR`: se muestra tal cual, sin nada que
 /// traducir alrededor (A7-07).
@@ -267,6 +290,25 @@ mod tests {
         rechazar(&mut v);
         let no = |r| linea(r, D::Luego).motivo("no-aplicada");
         assert_eq!(v, [no("a"), linea("b", D::Nada), no("c"), no("d")]);
+    }
+
+    /// TASK-292 (R10, dorado): el hash de un plan es el sha256 de sus lineas
+    /// unidas por `\n`, el valor de siempre de `actualizar`.
+    #[test]
+    fn hash_de_lineas_dorado() {
+        assert_eq!(
+            hash_de_lineas(&["a".to_owned(), "b".to_owned()]),
+            "7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78"
+        );
+        assert_eq!(
+            hash_de_lineas(&[]),
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        );
+        let i = plan_distinto("init", "p", "e");
+        assert_eq!(
+            i.linea(),
+            "init rechazada motivo=plan-distinto plan=p esperado=e"
+        );
     }
 
     /// `comun` pone `motivo` y `orden` y detras las claves de la orden.

@@ -6,7 +6,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 
 | Orden | Que hace |
 |---|---|
-| [`actualizar`](#actualizar) | Con --cli, actualiza el propio tc2 a la ultima version o a la indicada. Con --simular y --plan <hash> migra el proyecto: de la 0.16 a la 2.0, o la config 2.x a un formato nuevo en un commit de la rama local actualizar/cadena (sin publicar: el PR lo abres tu), y --deshacer la descarta antes del merge. Rechazos propios de la cadena: migracion-pendiente (migracion de la 0.16 sin terminar), rama-cadena-previa, tabla-mal-formada, salto-no-soportado y paso-fallido; de --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso y rama-previa-ausente. Si el cambio de rama falla sale vuelta-atras=hecha o vuelta-atras=parada con lo que hacer a mano. |
+| [`actualizar`](#actualizar) | Con --cli, actualiza el propio tc2 a la ultima version o a la indicada. Con --simular y --plan <hash> migra el proyecto: de la 0.16 a la 2.0, o la config 2.x a un formato nuevo en un commit de la rama local actualizar/cadena (sin publicar: el PR lo abres tu), y --deshacer la descarta antes del merge. Rechazos propios de la cadena: migracion-pendiente (migracion de la 0.16 sin terminar), rama-cadena-previa, tabla-mal-formada, salto-no-soportado y paso-fallido; de --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso y rama-previa-ausente. Si el cambio de rama falla sale vuelta-atras=hecha o vuelta-atras=parada con lo que hacer a mano. Con --plan <hash> --confirmar so la persona confirma con su gesto (sin fetch); antes del gesto sale todo rechazo previsible (plan-distinto, precondicion, sin-remoto...) y sin-cambios, y sin personas.yml en la base no se confirma (rechazada motivo=identidad rol=persona); tras el gesto el plan se recalcula y, si ya no es el confirmado, plan-distinto sin escribir. |
 | [`actualizar-rama`](#actualizar-rama) | Trae a la rama de la tarea lo nuevo de su base. |
 | [`approve`](#approve) | Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger. Antes del gesto se trae origin: si lo publicado cambio desde lo que tenia el clon (o desde --vistas), rechazada motivo=version-cambiada sin pedirlo. Con --pedir-cambios y --confirmar so, la persona confirma los cambios pedidos (verbo pedir-cambios). Con varios IDs y --vistas (la version vista de cada plan), un lote de hasta 5 con un solo desafio y un commit por tarea: se rechaza entero antes del gesto si un plan cambio (motivo=version-cambiada) y se para en el primer fallo (una linea por tarea y la de cierre lote=N hechas=k). |
 | [`auto`](#auto) | Lleva una tarea por su ciclo entero en modo automatico y para en las puertas humanas. |
@@ -15,7 +15,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`board`](#board) | Muestra el tablero de tareas por estado. |
 | [`carril`](#carril) | Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril, desde un llamador en workflow_run de verificacion (docs/ci/carril.md). |
 | [`compatible`](#compatible) | Dice si este tc2 admite un rango de versiones del protocolo. |
-| [`confiar`](#confiar) | Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
+| [`confiar`](#confiar) | Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona, por terminal (TC2_TOKEN_PERSONA) o con --confirmar so (firma de la huella completa del cierre con objeto=<clave> y, tras el gesto, la huella otra vez: si cambio, rechazada motivo=version-cambiada sin guardar); sin personas.yml en la base no se confirma. Un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
 | [`criterios`](#criterios) | Reescribe los criterios de aceptacion de una tarea no empezada (planificada, o en diseno sin plan aprobado ni ronda abierta) en un commit firmado; exige a la persona por su terminal o con --confirmar so (antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
 | [`dependencias`](#dependencias) | Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona, en su terminal (TC2_TOKEN_PERSONA) o con --confirmar so (antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
 | [`descartar`](#descartar) | Descarta una tarea con su motivo, sin borrarla. |
@@ -28,7 +28,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`hallazgos`](#hallazgos) | Herramientas de la revision por pares: valida, agrupa y resume hallazgos. |
 | [`identidad`](#identidad) | Dice con que cuenta de GitHub o GitLab trabajas; la lanzas tu, en tu terminal, fuera del agente, con TC2_TOKEN_PERSONA. |
 | [`import`](#import) | Da de alta varias tareas a partir de un fichero. |
-| [`init`](#init) | Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan; con --aplicar-puertas acepta los checks del PR que integro un merge commit (su segundo padre). |
+| [`init`](#init) | Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan y su hash (plan=, sin --aplicar-puertas); con --aplicar-puertas acepta los checks del PR que integro un merge commit (su segundo padre). Con --plan <hash> --confirmar so la persona confirma con su gesto ese plan (objeto=repo version=<hash>): si el plan de ahora no es el de --simular, plan-distinto sin gesto; sin nada que crear, sin-cambios sin gesto; sin personas.yml en la base no se confirma; tras el gesto el plan se recalcula y, si cambio, plan-distinto sin escribir. |
 | [`liberar`](#liberar) | Suelta una tarea asignada para que otra persona pueda tomarla. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello; antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo. |
 | [`lote`](#lote) | Encadena varias tareas en modo automatico con un presupuesto de tokens o de tiempo. |
 | [`metricas`](#metricas) | Mide tiempo por fase, rondas, hallazgos y tokens por tarea y por version. |
@@ -55,7 +55,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 
 ## actualizar
 
-Con --cli, actualiza el propio tc2 a la ultima version o a la indicada. Con --simular y --plan <hash> migra el proyecto: de la 0.16 a la 2.0, o la config 2.x a un formato nuevo en un commit de la rama local actualizar/cadena (sin publicar: el PR lo abres tu), y --deshacer la descarta antes del merge. Rechazos propios de la cadena: migracion-pendiente (migracion de la 0.16 sin terminar), rama-cadena-previa, tabla-mal-formada, salto-no-soportado y paso-fallido; de --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso y rama-previa-ausente. Si el cambio de rama falla sale vuelta-atras=hecha o vuelta-atras=parada con lo que hacer a mano.
+Con --cli, actualiza el propio tc2 a la ultima version o a la indicada. Con --simular y --plan <hash> migra el proyecto: de la 0.16 a la 2.0, o la config 2.x a un formato nuevo en un commit de la rama local actualizar/cadena (sin publicar: el PR lo abres tu), y --deshacer la descarta antes del merge. Rechazos propios de la cadena: migracion-pendiente (migracion de la 0.16 sin terminar), rama-cadena-previa, tabla-mal-formada, salto-no-soportado y paso-fallido; de --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso y rama-previa-ausente. Si el cambio de rama falla sale vuelta-atras=hecha o vuelta-atras=parada con lo que hacer a mano. Con --plan <hash> --confirmar so la persona confirma con su gesto (sin fetch); antes del gesto sale todo rechazo previsible (plan-distinto, precondicion, sin-remoto...) y sin-cambios, y sin personas.yml en la base no se confirma (rechazada motivo=identidad rol=persona); tras el gesto el plan se recalcula y, si ya no es el confirmado, plan-distinto sin escribir.
 
 ```text
 tc2 actualizar --cli [--comprobar] [--version <X.Y.Z>] [--json]
@@ -127,10 +127,10 @@ tc2 compatible [--json] --protocolo <A-B> (A y B enteros, A <= B)
 
 ## confiar
 
-Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3.
+Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona, por terminal (TC2_TOKEN_PERSONA) o con --confirmar so (firma de la huella completa del cierre con objeto=<clave> y, tras el gesto, la huella otra vez: si cambio, rechazada motivo=version-cambiada sin guardar); sin personas.yml en la base no se confirma. Un agente sale rechazada motivo=identidad rol=persona, codigo 3.
 
 ```text
-tc2 confiar [--json] <clave>
+tc2 confiar [--json] <clave> [--confirmar so]
 ```
 
 ## criterios
@@ -231,10 +231,10 @@ tc2 import [--json] [--simular] [--sprint <N>] <fichero>
 
 ## init
 
-Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan; con --aplicar-puertas acepta los checks del PR que integro un merge commit (su segundo padre).
+Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan y su hash (plan=, sin --aplicar-puertas); con --aplicar-puertas acepta los checks del PR que integro un merge commit (su segundo padre). Con --plan <hash> --confirmar so la persona confirma con su gesto ese plan (objeto=repo version=<hash>): si el plan de ahora no es el de --simular, plan-distinto sin gesto; sin nada que crear, sin-cambios sin gesto; sin personas.yml en la base no se confirma; tras el gesto el plan se recalcula y, si cambio, plan-distinto sin escribir.
 
 ```text
-tc2 init [--simular] [--aplicar-puertas] [--json]
+tc2 init [--simular] [--aplicar-puertas] [--json] | init --plan <hash> --confirmar so [--json]
 ```
 
 ## liberar

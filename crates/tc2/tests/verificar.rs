@@ -1292,3 +1292,222 @@ fn confiar_sin_plataforma_falla_cerrado_y_no_escribe_el_almacen() {
     assert_eq!(clave(&o, "motivo").as_deref(), Some("sin-confianza"));
     assert!(!c.se_ejecuto());
 }
+
+// --- TASK-292: `confiar <clave> --confirmar so` ---
+
+use comun::presencia::{
+    Fijo, FirmaDesechable, Registro, TOKEN_AGENTE, TOKEN_PERSONA, Tokens, concedida, no_conceden,
+    resolver,
+};
+use tc2::presencia::Confirmacion;
+
+/// Ficheros del almacen de confianza de `c` (0 si no existe).
+fn en_el_almacen(c: &Caso) -> usize {
+    std::fs::read_dir(c.almacen()).map_or(0, Iterator::count)
+}
+
+/// La huella completa de la orden de `c` ahora y su estado de confianza.
+fn huella_y_estado(c: &Caso) -> (String, tc2::confianza::Estado) {
+    let g = tc2::git::Git::nuevo();
+    let repo = tc2::confianza::abrir(&g, &c.repo, "verificar").unwrap();
+    let config = tc2::config::del_arbol(&repo.raiz).unwrap();
+    let orden = tc2::confianza::orden_configurada(&config, CLAVE).unwrap();
+    let ev = tc2::confianza::estado(
+        &repo,
+        &c.almacen(),
+        CLAVE,
+        &orden,
+        &config.confianza_incluye,
+        "verificar",
+    )
+    .unwrap();
+    (ev.huella, ev.estado)
+}
+
+/// `confiar verificacion.comando --confirmar so` en `c` con la confirmacion
+/// `conf` (el almacen de `datos`): la linea.
+fn confiar_confirmado(c: &Caso, conf: &Confirmacion<'_>) -> String {
+    tc2::confianza::confiar_confirmado(&c.repo, &c.almacen(), CLAVE, conf).linea()
+}
+
+/// Un proyecto con su orden y `personas.yml` en `origin/develop` (D7).
+fn caso_confirmable(nombre: &str) -> Caso {
+    let c = Caso::nuevo(nombre);
+    c.proyecto(Paso::Verde);
+    c.fx.personas_en_base(&c.repo);
+    c
+}
+
+/// Criterio 1 de TASK-292: con cada veredicto que no concede, `confiar
+/// --confirmar so` sale `confiar rechazada motivo=<m>` sin guardar nada, con
+/// un solo desafio de `confiar` y sin token ni resolver; con el token del
+/// agente tras el gesto, `motivo=identidad rol=persona`, tampoco guarda.
+#[test]
+fn t292_confiar_sin_firma_no_guarda() {
+    let c = caso_confirmable("verificar-292-sin-firma");
+    let usuario = c.fx.carpeta_usuario();
+    for (v, motivo) in no_conceden() {
+        let r = Registro::default();
+        let confirmador = Fijo::nuevo(v.clone(), &r);
+        let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+        let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+        let conf = Confirmacion {
+            confirmador: &confirmador,
+            fuente: &fuente,
+            resolver: &resolver,
+            carpeta_usuario: Some(&usuario),
+        };
+        assert_eq!(
+            confiar_confirmado(&c, &conf),
+            format!("confiar rechazada motivo={motivo}"),
+            "{v:?}"
+        );
+        assert_eq!(en_el_almacen(&c), 0, "{v:?}");
+        assert_eq!(
+            r.cuantas("confirmar confiar verificacion.comando "),
+            1,
+            "{v:?}"
+        );
+        assert_eq!(
+            r.lineas().len(),
+            1,
+            "sin token ni resolver: {:?}",
+            r.lineas()
+        );
+    }
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_AGENTE], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+    let conf = Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    assert_eq!(
+        confiar_confirmado(&c, &conf),
+        "confiar rechazada motivo=identidad rol=persona"
+    );
+    assert_eq!(en_el_almacen(&c), 0);
+    assert_eq!(r.cuantas("token"), 1, "{:?}", r.lineas());
+    assert!(!c.se_ejecuto());
+}
+
+/// Criterio 2 de TASK-292: con la firma real del desafio (clave desechable)
+/// y el token de la persona, el desafio firma `verbo=confiar` y
+/// `objeto=verificacion.comando` con la huella completa del cierre; sale
+/// `confiar ok` y la orden queda `confiado` con esa huella.
+#[test]
+fn t292_confiar_confirmado_firma_y_guarda() {
+    let c = caso_confirmable("verificar-292-firma");
+    let clave = c.fx.clave_ssh();
+    let usuario = c.fx.carpeta_usuario();
+    let r = Registro::default();
+    let confirmador = FirmaDesechable {
+        clave,
+        registro: &r,
+    };
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+    let conf = Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let linea = confiar_confirmado(&c, &conf);
+    assert!(
+        linea.starts_with("confiar ok clave=verificacion.comando huella="),
+        "{linea}"
+    );
+    let (huella, estado) = huella_y_estado(&c);
+    assert_eq!(estado, tc2::confianza::Estado::Confiado);
+    assert_eq!(huella.len(), 64, "{huella}");
+    assert_eq!(
+        r.lineas(),
+        [
+            format!("confirmar confiar verificacion.comando {huella}"),
+            "token".to_owned(),
+            "resolver".to_owned(),
+        ]
+    );
+    let o = c.verificar("rapida");
+    assert_eq!(o.status.code(), Some(0), "{}", volcado(&o));
+    assert!(c.se_ejecuto());
+}
+
+/// Criterio 3 de TASK-292 (D4): si el cierre cambia durante el gesto (el
+/// script que ejecuta la orden), `confiar` recalcula la huella antes de
+/// guardar y sale `rechazada motivo=version-cambiada` sin guardar.
+#[test]
+fn t292_confiar_cierre_cambiado_durante_el_gesto_no_guarda() {
+    let c = caso_confirmable("verificar-292-durante");
+    let usuario = c.fx.carpeta_usuario();
+    let r = Registro::default();
+    let repo = c.repo.clone();
+    let confirmador = Fijo {
+        veredicto: concedida(),
+        registro: &r,
+        durante: Box::new(move || escribir(&repo, ruta_paso(), &cuerpo_paso(Paso::Rojo(4)))),
+    };
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+    let conf = Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    assert_eq!(
+        confiar_confirmado(&c, &conf),
+        "confiar rechazada motivo=version-cambiada"
+    );
+    assert_eq!(en_el_almacen(&c), 0);
+    assert_eq!(
+        r.lineas()
+            .iter()
+            .map(|l| l.split(' ').take(3).collect::<Vec<_>>().join(" "))
+            .collect::<Vec<_>>(),
+        [
+            "confirmar confiar verificacion.comando",
+            "token",
+            "resolver"
+        ]
+    );
+    let o = c.verificar("rapida");
+    assert_eq!(clave(&o, "confianza").as_deref(), Some("nunca"));
+    assert!(!c.se_ejecuto());
+}
+
+/// TASK-292 (D3 y D7): sin orden configurada o sin `personas.yml` en la
+/// base, `confiar --confirmar so` sale antes del gesto (ni desafio ni
+/// token) y sin guardar.
+#[test]
+fn t292_confiar_sin_orden_o_sin_personas_no_pide_el_gesto() {
+    let c = Caso::nuevo("verificar-292-previo");
+    c.proyecto(Paso::Verde);
+    let usuario = c.fx.carpeta_usuario();
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(1001, "ana"));
+    let conf = Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    assert_eq!(
+        confiar_confirmado(&c, &conf),
+        "confiar rechazada motivo=identidad rol=persona"
+    );
+    c.fx.personas_en_base(&c.repo);
+    escribir(&c.repo, ".taskcode/config.yml", "---\nformato: 2\n");
+    assert_eq!(
+        confiar_confirmado(&c, &conf),
+        "confiar rechazada motivo=sin-orden clave=verificacion.comando"
+    );
+    assert!(r.lineas().is_empty(), "{:?}", r.lineas());
+    assert_eq!(en_el_almacen(&c), 0);
+}

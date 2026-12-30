@@ -32,6 +32,7 @@ use crate::i18n::Mensaje;
 use crate::i18n::catalogo::verificacion as t;
 use crate::identidad::{self, Quien};
 use crate::instalacion;
+use crate::presencia::{Confirmacion, Verbo};
 
 pub use cierre::Fichero;
 
@@ -215,38 +216,55 @@ pub fn estado(
 }
 
 /// Confia en `orden` tal como esta ahora en el arbol: rehashea todo el
-/// cierre, sin cache, y lo guarda en el almacen.
+/// cierre, sin cache, y lo guarda en el almacen. Con `confirmada` (la
+/// huella que firmo la persona por `--confirmar so`, TASK-292), la huella
+/// de ahora tiene que ser esa: si no, `rechazada motivo=version-cambiada`
+/// sin guardar nada.
 pub fn confiar(
     repo: &Repo,
     almacen: &Path,
-    clave: &str,
-    orden: &str,
-    incluye: &[String],
+    (clave, orden, incluye): (&str, &str, &[String]),
     op: &str,
+    confirmada: Option<&str>,
 ) -> Result<Evaluacion, Informe> {
-    let mut c = Calculo::nuevo(repo, almacen, clave, orden, incluye, op, false)?;
-    // Falla cerrado (TASK-190, N1 de la auditoria externa): si el cierre no
-    // cubre lo que ejecuta la orden, la huella solo cubre su texto y un
-    // cambio de ese codigo (`python -m x`, `cargo xtask`, `npm test`)
-    // seguiria confiado. No se guarda nada.
-    if let Some(motivo) = insuficiente(repo, orden, incluye, &c.cierre) {
-        let i = Informe::nuevo(op, Resultado::Rechazada)
-            .con("motivo", motivo)
-            .con("clave", clave)
-            .diagnostico(
-                Mensaje::nuevo(&t::CIERRE_VACIO)
-                    .con("clave", clave)
-                    .con("ruta", crate::config::RUTA),
-            );
-        let vacios = &c.cierre.globs_vacios;
-        return Err(if vacios.is_empty() {
-            i
-        } else {
-            i.con_lista("globs-sin-ficheros", vacios.clone())
-        });
+    let mut c = calcular_confiable(repo, almacen, (clave, orden, incluye), op)?;
+    if let Some(v) = confirmada {
+        crate::presencia::exigir_misma(op, clave, v, &c.huella, &t::CONFIANZA_CAMBIADA)?;
     }
     c.guardar(clave, op)?;
     Ok(c.evaluacion(Estado::Confiado))
+}
+
+/// El [`Calculo`] sin cache de `orden` (la de `clave`), si su cierre cubre
+/// lo que ejecuta. Falla cerrado (TASK-190, N1 de la auditoria externa): si
+/// no lo cubre, la huella solo cubre su texto y un cambio de ese codigo
+/// (`python -m x`, `cargo xtask`, `npm test`) seguiria confiado:
+/// `rechazada motivo=sin-ejecutable|cierre-vacio`. Lo usan [`confiar`] y,
+/// antes del gesto, [`confiar_confirmado`].
+fn calcular_confiable(
+    repo: &Repo,
+    almacen: &Path,
+    (clave, orden, incluye): (&str, &str, &[String]),
+    op: &str,
+) -> Result<Calculo, Informe> {
+    let c = Calculo::nuevo(repo, almacen, clave, orden, incluye, op, false)?;
+    let Some(motivo) = insuficiente(repo, orden, incluye, &c.cierre) else {
+        return Ok(c);
+    };
+    let i = Informe::nuevo(op, Resultado::Rechazada)
+        .con("motivo", motivo)
+        .con("clave", clave)
+        .diagnostico(
+            Mensaje::nuevo(&t::CIERRE_VACIO)
+                .con("clave", clave)
+                .con("ruta", crate::config::RUTA),
+        );
+    let vacios = &c.cierre.globs_vacios;
+    Err(if vacios.is_empty() {
+        i
+    } else {
+        i.con_lista("globs-sin-ficheros", vacios.clone())
+    })
 }
 
 /// Por que el cierre de `orden` no cubre lo que ejecuta (TASK-190, N1):
@@ -350,33 +368,44 @@ fn orden_con(
     persona: impl FnOnce() -> Paso<Quien>,
     confiar: impl FnOnce(&str) -> Result<Informe, Informe>,
 ) -> Informe {
+    let hecho = clave_de(args).and_then(|clave| {
+        identidad::exigir_persona(NOMBRE, &t::CONFIAR_SIN_PERSONA, persona())
+            .and_then(|_| confiar(clave))
+    });
+    match hecho {
+        Ok(i) | Err(i) => i,
+    }
+}
+
+/// La unica clave de `args` (sin `--json` ni `--confirmar so`): otra cosa,
+/// `uso motivo=argumentos`; una que no se puede confiar, `uso
+/// motivo=clave-desconocida`. La de los dos caminos de `confiar`.
+fn clave_de(args: &[String]) -> Result<&str, Informe> {
     let uso = || {
-        Informe::nuevo(NOMBRE, Resultado::Uso).diagnostico(
-            Mensaje::nuevo(&t::CLAVES_CONFIABLES)
-                .con_mensaje("uso", &t::USO_CONFIAR)
-                .con("claves", CLAVES.join(", ")),
-        )
+        Informe::nuevo(NOMBRE, Resultado::Uso)
+            .con("motivo", "argumentos")
+            .diagnostico(
+                Mensaje::nuevo(&t::CLAVES_CONFIABLES)
+                    .con_mensaje("uso", &t::USO_CONFIAR)
+                    .con("claves", CLAVES.join(", ")),
+            )
     };
     let [clave] = args else {
-        return uso().con("motivo", "argumentos");
+        return Err(uso());
     };
     if clave.starts_with('-') {
-        return uso().con("motivo", "argumentos");
+        return Err(uso());
     }
     if !CLAVES.contains(&clave.as_str()) {
-        return Informe::nuevo(NOMBRE, Resultado::Uso)
+        return Err(Informe::nuevo(NOMBRE, Resultado::Uso)
             .con("motivo", "clave-desconocida")
             .diagnostico(
                 Mensaje::nuevo(&t::CLAVE_DESCONOCIDA)
                     .con("clave", clave.as_str())
                     .con("claves", CLAVES.join(", ")),
-            );
+            ));
     }
-    let hecho = identidad::exigir_persona(NOMBRE, &t::CONFIAR_SIN_PERSONA, persona())
-        .and_then(|_| confiar(clave));
-    match hecho {
-        Ok(i) | Err(i) => i,
-    }
+    Ok(clave)
 }
 
 fn confiar_en_carpeta_actual(clave: &str) -> Result<Informe, Informe> {
@@ -389,12 +418,66 @@ fn confiar_en_carpeta_actual(clave: &str) -> Result<Informe, Informe> {
     confiar_clave(&dir, &almacen, clave)
 }
 
-/// Confia en la orden de `clave` del repo de `dir` y la guarda en `almacen`,
-/// sin mirar quien lo pide: la puerta de persona esta en [`orden`]. Publica
-/// para el arnes de tests, que confia en el proceso, nunca por una variable
-/// de escape del binario.
-pub fn confiar_clave(dir: &Path, almacen: &Path, clave: &str) -> Result<Informe, Informe> {
-    let repo = abrir(&Git::nuevo(), dir, NOMBRE)?;
+/// `tc2 confiar <clave> --confirmar so` en `dir` (TASK-292; `lib.rs` quita
+/// `--json` y `--confirmar so`): la clave ([`clave_de`]), el almacen del
+/// proceso y [`confiar_confirmado`].
+pub fn orden_confirmada(args: &[String], dir: &Path, c: &Confirmacion<'_>) -> Informe {
+    let hecho = clave_de(args).and_then(|clave| {
+        let almacen = almacen_del_proceso(NOMBRE)?;
+        Ok(confiar_confirmado(dir, &almacen, clave, c))
+    });
+    match hecho {
+        Ok(i) | Err(i) => i,
+    }
+}
+
+/// `confiar` por el camino confirmado (TASK-292). Antes del gesto, todo lo
+/// previsible (D3): la orden configurada (`sin-orden`), el cierre sin cache
+/// y que cubra lo que ejecuta (`sin-ejecutable`, `cierre-vacio`); su huella
+/// completa es la version que se firma con `objeto=<clave>`
+/// ([`crate::presencia::previo_de_repo`], solo la persona, con la lista de
+/// la base). Tras el gesto, [`confiar_clave_con`] vuelve a calcularla y
+/// solo guarda si es la confirmada (D4: `version-cambiada`).
+pub fn confiar_confirmado(
+    dir: &Path,
+    almacen: &Path,
+    clave: &str,
+    c: &Confirmacion<'_>,
+) -> Informe {
+    match confiar_confirmado_paso(dir, almacen, clave, c) {
+        Ok(i) | Err(i) => i,
+    }
+}
+
+fn confiar_confirmado_paso(
+    dir: &Path,
+    almacen: &Path,
+    clave: &str,
+    c: &Confirmacion<'_>,
+) -> Result<Informe, Informe> {
+    let g = Git::nuevo();
+    let (repo, config, orden) = configurada(&g, dir, clave)?;
+    let calculo = calcular_confiable(
+        &repo,
+        almacen,
+        (clave, &orden, &config.confianza_incluye),
+        NOMBRE,
+    )?;
+    // El cerrojo de la confirmacion se tiene hasta guardar.
+    let _previo = crate::presencia::previo_de_repo(
+        c,
+        (NOMBRE, Verbo::Confiar, clave),
+        &t::CONFIAR_SIN_PERSONA,
+        (&g, dir),
+        &calculo.huella,
+    )?;
+    confiar_clave_con(dir, almacen, clave, Some(&calculo.huella))
+}
+
+/// El repo de `dir`, su configuracion del arbol y la orden de `clave` en
+/// ella; sin orden, `rechazada motivo=sin-orden`.
+fn configurada(g: &Git, dir: &Path, clave: &str) -> Result<(Repo, Config, String), Informe> {
+    let repo = abrir(g, dir, NOMBRE)?;
     let config = crate::config::del_arbol(&repo.raiz).map_err(|i| i.renombrado(NOMBRE))?;
     let Some(orden) = orden_configurada(&config, clave) else {
         return Err(Informe::nuevo(NOMBRE, Resultado::Rechazada)
@@ -406,13 +489,32 @@ pub fn confiar_clave(dir: &Path, almacen: &Path, clave: &str) -> Result<Informe,
                     .con("clave", clave),
             ));
     };
+    Ok((repo, config, orden))
+}
+
+/// Confia en la orden de `clave` del repo de `dir` y la guarda en `almacen`,
+/// sin mirar quien lo pide: la puerta de persona esta en [`orden`]. Publica
+/// para el arnes de tests, que confia en el proceso, nunca por una variable
+/// de escape del binario.
+pub fn confiar_clave(dir: &Path, almacen: &Path, clave: &str) -> Result<Informe, Informe> {
+    confiar_clave_con(dir, almacen, clave, None)
+}
+
+/// [`confiar_clave`]; con `confirmada`, solo si la huella de ahora es esa
+/// (la que firmo la persona, TASK-292).
+fn confiar_clave_con(
+    dir: &Path,
+    almacen: &Path,
+    clave: &str,
+    confirmada: Option<&str>,
+) -> Result<Informe, Informe> {
+    let (repo, config, orden) = configurada(&Git::nuevo(), dir, clave)?;
     let ev = confiar(
         &repo,
         almacen,
-        clave,
-        &orden,
-        &config.confianza_incluye,
+        (clave, &orden, &config.confianza_incluye),
         NOMBRE,
+        confirmada,
     )?;
     let i = Informe::nuevo(NOMBRE, Resultado::Ok)
         .con("clave", clave)
@@ -473,7 +575,7 @@ mod tests {
             .unwrap_or_default();
         assert_eq!(
             texto,
-            "uso: confiar [--json] <clave> (se pueden confiar: verificacion.comando)"
+            "uso: confiar [--json] <clave> [--confirmar so] (se pueden confiar: verificacion.comando)"
         );
     }
 

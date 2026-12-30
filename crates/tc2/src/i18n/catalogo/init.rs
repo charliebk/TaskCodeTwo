@@ -2,12 +2,16 @@
 
 crate::i18n::textos! {
     USO_INIT {
-        es: "uso: init [--simular] [--aplicar-puertas] [--json]",
-        en: "usage: init [--simular] [--aplicar-puertas] [--json]",
+        es: "uso: init [--simular] [--aplicar-puertas] [--json] | init --plan <hash> --confirmar so [--json]",
+        en: "usage: init [--simular] [--aplicar-puertas] [--json] | init --plan <hash> --confirmar so [--json]",
     }
     QUE_INIT {
-        es: "Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan; con --aplicar-puertas acepta los checks del PR que integro un merge commit (su segundo padre).",
-        en: "Prepares the project to work with tc2; with --simular it only shows the plan; with --aplicar-puertas it accepts the checks of the PR that a merge commit integrated (its second parent).",
+        es: "Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan y su hash (plan=, sin --aplicar-puertas); con --aplicar-puertas acepta los checks del PR que integro un merge commit (su segundo padre). Con --plan <hash> --confirmar so la persona confirma con su gesto ese plan (objeto=repo version=<hash>): si el plan de ahora no es el de --simular, plan-distinto sin gesto; sin nada que crear, sin-cambios sin gesto; sin personas.yml en la base no se confirma; tras el gesto el plan se recalcula y, si cambio, plan-distinto sin escribir.",
+        en: "Prepares the project to work with tc2; with --simular it only shows the plan and its hash (plan=, without --aplicar-puertas); with --aplicar-puertas it accepts the checks of the PR that a merge commit integrated (its second parent). With --plan <hash> --confirmar so the person confirms that plan with their gesture (objeto=repo version=<hash>): if the current plan is not the one from --simular, plan-distinto without a gesture; with nothing to create, sin-cambios without a gesture; without personas.yml in the base nothing is confirmed; after the gesture the plan is computed again and, if it changed, plan-distinto without writing.",
+    }
+    INIT_SIN_PERSONA {
+        es: "init --plan --confirmar so solo lo confirma una persona de personas.yml en la base: sin esa lista (un repo nuevo o sin tc2) init sigue por terminal; el agente no inicia por el camino confirmado (RR-04)",
+        en: "init --plan --confirmar so is only confirmed by a person in personas.yml in the base: without that list (a new repo or one without tc2) init goes by terminal; the agent does not initialise by the confirmed path (RR-04)",
     }
     PUERTAS_SIN_PLATAFORMA {
         es: "--aplicar-puertas necesita hablar con la plataforma como persona y no puede ({motivo}). No se ha tocado nada: resuelvelo (remoto origin, TC2_TOKEN_PERSONA en un terminal, la clave plataforma) y repite tc2 init --aplicar-puertas",

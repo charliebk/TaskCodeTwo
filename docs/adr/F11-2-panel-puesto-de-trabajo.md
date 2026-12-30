@@ -228,6 +228,31 @@ por decisión estructurada evita la ráfaga de diálogos.
 - Por terminal, nada cambia: el agente sigue liberando la suya y pidiendo
   cambios; `reasignar` y `dependencias` siguen exigiendo a la persona.
 
+### Adenda TASK-292 (2026-12-30): `--confirmar so` en `confiar`, `init` y `actualizar --plan` (N2, parte c)
+
+- Las tres pasan por `presencia::previo_de_repo` (hermano de
+  `previo_de_tarea`): un solo objeto y su versión, sin `fetch` (D5: un
+  `fetch` daría un `plan-distinto` falso frente a `--simular`). `confiar`
+  firma `objeto=<clave> version=<huella completa del cierre>`; `init` y
+  `actualizar` firman `objeto=repo version=<hash del plan>`.
+- La versión que ve la persona es el hash que pinta `--simular`: `init
+  --simular` acaba ahora en `plan=<hash>` (misma fórmula que `actualizar`,
+  `plan_dato::hash_de_lineas`) y el camino confirmado es `tc2 init --plan
+  <hash> --confirmar so` (no `init [--simular] --confirmar so`). En `confiar`
+  la vista es el árbol al lanzar.
+- Antes del gesto, todo lo previsible (`plan-distinto`, `precondicion`,
+  `sin-remoto`, `sin-orden`, `cierre-vacio`, el cerrojo) y `sin-cambios`;
+  tras el gesto, la segunda comprobación antes de escribir: `confiar`
+  recalcula la huella (`version-cambiada`), `init` rehace el inventario y
+  `actualizar` replanifica con el mismo cerrojo (`plan-distinto`).
+- **D7 (por defecto, revisable por Carlos):** sin `personas.yml` en la base
+  ninguna de las tres pide el gesto (`rechazada motivo=identidad
+  rol=persona`). Consecuencia: en los recorridos (a) proyecto nuevo, (b)
+  repo sin tc2 y (c) migración de la 0.16, donde aún no hay lista, `init` y
+  `actualizar` siguen por terminal hasta que exista; cambiarlo es un solo
+  sitio (`identidad::exigir_lista`). Por terminal nada cambia (D6), y el
+  camino confirmado no impide el de terminal (fuera de N2).
+
 ## Pieza 3 — Editor del plan
 
 | Alternativa | Descripción | Veredicto |
@@ -550,8 +575,8 @@ evita que un miembro se ascienda.
 **Decisión.** Lista que este ADR garantiza sin panel: `tc2 approve [--pedir-cambios
 \| --elecciones \| --troceo] --confirmar so`, `tc2 finish --confirmar so`,
 `tc2 plan guardar`, `tc2 import [--simular]`, `tc2 next --personas N`,
-`tc2 reasignar`/`liberar --confirmar so`, `tc2 init [--simular]
---confirmar so`, `tc2 actualizar --simular` / `--plan <hash> --confirmar so`,
+`tc2 reasignar`/`liberar --confirmar so`, `tc2 init --simular` / `--plan
+<hash> --confirmar so`, `tc2 actualizar --simular` / `--plan <hash> --confirmar so`,
 `tc2 proyecto crear` (N15), `tc2 hito abrir --desde <propuesta>` /
 `no-necesario --confirmar so` (N18), `tc2 personas invitar|baja|listar` (N16),
 `tc2 personas invitaciones` y `tc2 unirme` (N17), `tc2 doctor`. La consola tiene equivalente natural: Claude Code en un terminal.
@@ -587,7 +612,7 @@ paso nombra su orden, que es también su equivalente de terminal.
 | 2 | Paso 1: inventario de la carpeta (aviso si hay `.env` o secretos) | `tc2 proyecto crear --simular` (N15) |
 | 3 | Paso 2: lista «local» (`git init`, rama de estado) y «publicado» (repo remoto, primer push) | ídem |
 | 4 | ✋ «Crear repo» (op `crear-repo` con el token de la persona leído en el hijo) | `tc2 proyecto crear --confirmar so` (N15) |
-| 5 | ✋ «Iniciar tc2» (primera persona y responsable fijados por el camino confirmado, nunca por el `gh` que haya cargado) | `tc2 init --confirmar so` |
+| 5 | ✋ «Iniciar tc2» (primera persona y responsable fijados por el camino confirmado, nunca por el `gh` que haya cargado) | `tc2 init --plan <hash> --confirmar so` (con D7 de la adenda TASK-292, por terminal mientras no haya `personas.yml`) |
 | 6 | Instalar la App del agente: el panel abre la URL y sondea | `tc2 doctor` |
 | 7 | Acción > Consola «propón el roadmap» (sin consola: Acción > Nueva tarea en el editor) | Claude Code en terminal |
 | 8 | Borrador de `import` → `--simular` pintado → «Dar de alta» | `tc2 import --simular <f>`; `tc2 import <f>` |
@@ -600,7 +625,7 @@ paso nombra su orden, que es también su equivalente de terminal.
 | 1 | Inicio → «Abrir carpeta» → detección `git sin tc2` | `tc2 panel --trabajo` |
 | 2 | Información enseña `.claude/`, `.mcp.json`, `CLAUDE.md` y workflows como texto | (lectura de ficheros) |
 | 3 | `tc2 init --simular` pintado, local y publicado separados (`--aplicar-puertas` fuera de este paso) | `tc2 init --simular` |
-| 4 | ✋ «Iniciar tc2» | `tc2 init --confirmar so` |
+| 4 | ✋ «Iniciar tc2» | `tc2 init --plan <hash> --confirmar so` (con D7 de la adenda TASK-292, por terminal mientras no haya `personas.yml`) |
 | 5 | Consola «lee el repo y propón backlog» en modo repo ajeno (C2) | Claude Code en terminal |
 | 6 | Borrador → `import --simular` → «Dar de alta» | `tc2 import [--simular] <f>` |
 | 7 | Hito de decisiones (F1-18) como tarjeta en la bandeja: propuesta pintada y ✋ «Abrir hito» o «No hace falta» | `tc2 hito proponer`; `tc2 hito abrir --desde <propuesta> --confirmar so` o `tc2 hito no-necesario --confirmar so` (N18; hoy no existen) |
@@ -611,7 +636,7 @@ paso nombra su orden, que es también su equivalente de terminal.
 |---|---|---|
 | 1 | Inicio → «Abrir carpeta» → detección `Carpetas016`; solo entonces aparece la entrada (convive con la TASK-218) | `tc2 panel --trabajo` |
 | 2 | `tc2 actualizar --simular` pintado con su hash y la lista de lo que se publica sin vuelta atrás | `tc2 actualizar --simular` |
-| 3 | ✋ «Migrar» | `tc2 actualizar --plan <hash> --confirmar so` |
+| 3 | ✋ «Migrar» | `tc2 actualizar --plan <hash> --confirmar so` (con D7 de la adenda TASK-292, por terminal mientras no haya `personas.yml`) |
 | 4 | El hijo abre el PR de la cadena; «migración a medias» como estado propio si el marcador no está `completa` | (lo hace la misma orden; `tc2 doctor` lo informa) |
 | 5 | Hito de decisiones (F1-18) en la bandeja, igual que en (b) paso 7 | `tc2 hito abrir --desde <propuesta> --confirmar so` o `tc2 hito no-necesario --confirmar so` (N18) |
 

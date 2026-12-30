@@ -3,12 +3,12 @@
 
 crate::i18n::textos! {
     USO_CONFIAR {
-        es: "uso: confiar [--json] <clave>",
-        en: "usage: confiar [--json] <key>",
+        es: "uso: confiar [--json] <clave> [--confirmar so]",
+        en: "usage: confiar [--json] <key> [--confirmar so]",
     }
     QUE_CONFIAR {
-        es: "Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3.",
-        en: "Trusts a command from the repo configuration so tc2 can run it; it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3.",
+        es: "Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona, por terminal (TC2_TOKEN_PERSONA) o con --confirmar so (firma de la huella completa del cierre con objeto=<clave> y, tras el gesto, la huella otra vez: si cambio, rechazada motivo=version-cambiada sin guardar); sin personas.yml en la base no se confirma. Un agente sale rechazada motivo=identidad rol=persona, codigo 3.",
+        en: "Trusts a command from the repo configuration so tc2 can run it; it requires the person, by terminal (TC2_TOKEN_PERSONA) or with --confirmar so (signature of the full fingerprint of the closure with objeto=<key> and, after the gesture, the fingerprint again: if it changed, rechazada motivo=version-cambiada without saving); without personas.yml in the base nothing is confirmed. An agent gets rechazada motivo=identidad rol=persona, exit code 3.",
     }
     CLAVES_CONFIABLES {
         es: "{uso} (se pueden confiar: {claves})",
@@ -23,8 +23,12 @@ crate::i18n::textos! {
         en: "{ruta} does not declare {clave}: declare it before trusting it",
     }
     CONFIAR_SIN_PERSONA {
-        es: "confiar solo lo lanza una persona desde su terminal, con TC2_TOKEN_PERSONA: el agente no confia en una orden (RR-04)",
-        en: "confiar is only run by a person from their terminal, with TC2_TOKEN_PERSONA: the agent does not trust a command (RR-04)",
+        es: "confiar solo lo lanza una persona de la lista, por terminal con TC2_TOKEN_PERSONA o con --confirmar so; sin personas.yml en la base no se confirma: el agente no confia en una orden (RR-04)",
+        en: "confiar is only run by a person on the list, by terminal with TC2_TOKEN_PERSONA or with --confirmar so; without personas.yml in the base nothing is confirmed: the agent does not trust a command (RR-04)",
+    }
+    CONFIANZA_CAMBIADA {
+        es: "lo que ejecuta {objeto} cambio durante la confirmacion: se confirmo la huella {confirmada} y ahora es {actual}; no se ha guardado nada, vuelve a lanzar confiar --confirmar so",
+        en: "what {objeto} runs changed during the confirmation: fingerprint {confirmada} was confirmed and it is now {actual}; nothing was saved, run confiar --confirmar so again",
     }
     SIN_ALMACEN {
         es: "no se sabe donde guardar la confianza: define LOCALAPPDATA (Windows) o XDG_CACHE_HOME o HOME (resto)",
