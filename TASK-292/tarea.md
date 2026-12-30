@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-292-n2-parte-c-confirmar-so-en-confiar-init"
@@ -65,6 +65,15 @@ Revision (taskcodetwo:code-quality-reviewer, opus), ronda 1 verde:
 
 - 4D — bccc34dd: helper buscado (previo_confirmado, previo_de_tarea, con_confirmacion, personas_de_base, Plan::hash, plan_distinto), usos buscados (confianza::confiar, sha256::hex(lineas.join 2 sitios unificados, plan_distinto, CONFIRMAR_INVALIDO, USO_INIT, MIGRACION_USO_ACTUALIZAR), criterios citados (1, 2, 3 antes y durante el gesto, D7), 25 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 70 | 79 | 9 | 0.12 | 0.88 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 58 | 9 | 49 | 5.82 | 6.82 |
+| total | 130 | 88 | 42 | 0.48 | 1.48 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -73,3 +82,4 @@ Revision (taskcodetwo:code-quality-reviewer, opus), ronda 1 verde:
 | 2026-12-30T03:06:18Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-30T11:32:06Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T12:55:50Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T13:04:20Z | finish | automatico | persona | 0.1.0-rc.1 |

@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-292 (en revisión)
+- **En marcha:** ninguna
 - **Listas para empezar:** TASK-133, TASK-257, TASK-262, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-288, TASK-289, TASK-290
 - **Hitos sin título:** H0
 
@@ -52,9 +52,7 @@ Ninguna.
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-292 | N2 parte c: --confirmar so en confiar, init y actualizar --plan | @charliebk | H0 | TASK-265 |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -189,7 +187,7 @@ flowchart TD
 
 ## H0
 
-116 de 137 terminadas.
+117 de 137 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -213,7 +211,6 @@ flowchart TD
 | 320 | TASK-288 | PoC N6b: contencion de permisos de la consola del agente | TASK-269 | lista para empezar | — |
 | 321 | TASK-289 | finish confirmado: test del confirmador real por el binario y rechazos en la referencia | TASK-258 | lista para empezar | — |
 | 322 | TASK-290 | Trailers del lote: claves reservadas en el sello y tests del agrupado | TASK-259 | lista para empezar | — |
-| 324 | TASK-292 | N2 parte c: --confirmar so en confiar, init y actualizar --plan | TASK-265 | en revisión | @charliebk |
 
 ```mermaid
 flowchart TD
@@ -237,7 +234,6 @@ flowchart TD
   T288["TASK-288 · PoC N6b: contencion de permisos de la consola del agente"]:::lista
   T289["TASK-289 · finish confirmado: test del confirmador real por el binario y rechazos en la referencia"]:::lista
   T290["TASK-290 · Trailers del lote: claves reservadas en el sello y tests del agrupado"]:::lista
-  T292["TASK-292 · N2 parte c: --confirmar so en confiar, init y actualizar --plan"]:::marcha
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T258["TASK-258"]:::terminada
@@ -286,9 +282,7 @@ flowchart TD
   T269 --> T288
   T258 --> T289
   T259 --> T290
-  T265 --> T292
   classDef lista fill:#d4f7d4,stroke:#2e7d32
-  classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
   classDef borde fill:#ffffff,stroke:#999999,stroke-dasharray:2 2
@@ -296,7 +290,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 290.
+Total: 291.
 
 <details>
 <summary>Ver la lista</summary>
@@ -591,6 +585,7 @@ Total: 290.
 - TASK-285 — finish exige persona siempre (H0)
 - TASK-286 — reasignar solo por persona: el agente nunca asigna (H0)
 - TASK-291 — N2 parte b: --confirmar so en pedir-cambios, reasignar, liberar y dependencias (H0)
+- TASK-292 — N2 parte c: --confirmar so en confiar, init y actualizar --plan (H0)
 
 </details>
 
