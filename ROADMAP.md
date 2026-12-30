@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-289 (en revisión), TASK-290 (en diseño)
+- **En marcha:** TASK-290 (en diseño)
 - **Listas para empezar:** TASK-133, TASK-257, TASK-262, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-288
 - **Hitos sin título:** H0
 
@@ -54,9 +54,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-289 | finish confirmado: test del confirmador real por el binario y rechazos en la referencia | @charliebk | H0 | TASK-258 |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -191,7 +189,7 @@ flowchart TD
 
 ## H0
 
-117 de 137 terminadas.
+118 de 137 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -213,7 +211,6 @@ flowchart TD
 | 318 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | lista para empezar | — |
 | 320 | TASK-288 | PoC N6b: contencion de permisos de la consola del agente | TASK-269 | lista para empezar | — |
-| 321 | TASK-289 | finish confirmado: test del confirmador real por el binario y rechazos en la referencia | TASK-258 | en revisión | @charliebk |
 | 322 | TASK-290 | Trailers del lote: claves reservadas en el sello y tests del agrupado | TASK-259 | en diseño | — |
 
 ```mermaid
@@ -236,11 +233,9 @@ flowchart TD
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T287["TASK-287 · tc2 criterios con tarea.md en CRLF y test de la seccion en singular"]:::lista
   T288["TASK-288 · PoC N6b: contencion de permisos de la consola del agente"]:::lista
-  T289["TASK-289 · finish confirmado: test del confirmador real por el binario y rechazos en la referencia"]:::marcha
   T290["TASK-290 · Trailers del lote: claves reservadas en el sello y tests del agrupado"]:::marcha
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
-  T258["TASK-258"]:::terminada
   T259["TASK-259"]:::terminada
   T261["TASK-261"]:::terminada
   T264["TASK-264"]:::terminada
@@ -284,7 +279,6 @@ flowchart TD
   T092 --> T222
   T261 --> T287
   T269 --> T288
-  T258 --> T289
   T259 --> T290
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
@@ -295,7 +289,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 291.
+Total: 292.
 
 <details>
 <summary>Ver la lista</summary>
@@ -589,6 +583,7 @@ Total: 291.
 - TASK-274 — Campo papel en personas.yml (solo esquema) (H0)
 - TASK-285 — finish exige persona siempre (H0)
 - TASK-286 — reasignar solo por persona: el agente nunca asigna (H0)
+- TASK-289 — finish confirmado: test del confirmador real por el binario y rechazos en la referencia (H0)
 - TASK-291 — N2 parte b: --confirmar so en pedir-cambios, reasignar, liberar y dependencias (H0)
 - TASK-292 — N2 parte c: --confirmar so en confiar, init y actualizar --plan (H0)
 

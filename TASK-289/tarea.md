@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["panel", "seguridad"]
 complejidad: "simple"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-289-finish-confirmado-test-del-confirmador"
@@ -58,6 +58,15 @@ Seguimiento de la TASK-258 (H1 y observaciones de su revision): volver a fijar q
 
 - 4D — bde89835: helper buscado (rechazo_de_rama, HOTFIX_CONFIRMADO reutilizados en carril_confirmado; paso usa el mismo helper), usos buscados (paso y leer(tras) de terminar_confirmado_con_tokens), criterios citados (CA del confirmador real, ayuda con los tres rechazos, hotfix antes del gesto), 8 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 56 | 54 | 2 | 0.03 | 1.03 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 9 | 24 | 15 | 0.62 | 0.38 |
+| total | 65 | 78 | 13 | 0.16 | 0.84 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -66,3 +75,4 @@ Seguimiento de la TASK-258 (H1 y observaciones de su revision): volver a fijar q
 | 2026-12-30T13:12:02Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-30T16:33:27Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T17:36:13Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T17:59:48Z | finish | automatico | persona | 0.1.0-rc.1 |
