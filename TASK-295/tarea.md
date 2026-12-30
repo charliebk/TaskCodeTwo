@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-295-adr-confirmar-approve-y-finish-desde-el"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Peticion de Carlos (2026-12-30): cuando trabaja con Claude Code en remote contro
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-30T22:28:03Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T22:37:34Z | approve | automatico | persona | 0.1.0-rc.1 |
