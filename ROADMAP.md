@@ -189,7 +189,7 @@ flowchart TD
 
 ## H0
 
-120 de 138 terminadas.
+120 de 139 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -211,6 +211,7 @@ flowchart TD
 | 318 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | lista para empezar | — |
 | 325 | TASK-293 | Hello acepto la firma -sk sin gesto en un equipo solo con PIN: reproducir y explicar | — | lista para empezar | — |
+| 326 | TASK-294 | Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19 | TASK-262 | espera a TASK-262 | — |
 
 ```mermaid
 flowchart TD
@@ -232,9 +233,11 @@ flowchart TD
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T287["TASK-287 · tc2 criterios con tarea.md en CRLF y test de la seccion en singular"]:::lista
   T293["TASK-293 · Hello acepto la firma -sk sin gesto en un equipo solo con PIN: reproducir y explicar"]:::lista
+  T294["TASK-294 · Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19"]:::espera
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T261["TASK-261"]:::terminada
+  T262["TASK-262"]:::borde
   T264["TASK-264"]:::terminada
   T265["TASK-265"]:::terminada
   T266["TASK-266"]:::terminada
@@ -275,6 +278,7 @@ flowchart TD
   T286 --> T275
   T092 --> T222
   T261 --> T287
+  T262 --> T294
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
