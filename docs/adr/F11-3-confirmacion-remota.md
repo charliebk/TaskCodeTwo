@@ -1,6 +1,6 @@
 # ADR F11-3 — Confirmar `approve` y `finish` desde el móvil en remote control: review «Approve» de un PR de confirmación en GitHub Mobile, condicionada a que en el PC no queden credenciales de la persona con escritura en PR (D7), y página WebAuthn con la passkey del móvil como plan B
 
-- Estado: **aceptada con condición** (2026-12-30). La alternativa elegida (B1) solo se implementa si Carlos acepta D7; si no, se implementa el plan B (A′, D13). PoC: P0 hecha; P1-P7 pendientes (ver «Pruebas de concepto»).
+- Estado: **aceptada con condición** (2026-12-30). La alternativa elegida (B1) solo se implementa si Carlos acepta D7; si no, se implementa el plan B (A′, D13). PoC: P0 hecha; P2, P3 (sobre el PR #61) y P5 pendientes de Carlos y ejecutables ya; P1 y P4 pendientes de T-C (ver «Pruebas de concepto»).
 - Tarea: TASK-295
 - Plan: `tareas/TASK-295/planificacion/plan-final.md` (rama de estado), aprobado por Carlos el 2026-12-30
 - Requisitos: RR-04 (la persona aprueba y cierra; el agente no), RR-01 (lo hace el CLI), la memoria «sin gasto extra» (2026-11-21: coste cero)
@@ -75,11 +75,12 @@ expuesto del PC a internet.
 | Ataque | Contención | Estado |
 |---|---|---|
 | El agente aprueba con la App | Sale `Bot`: lo rechazan `Usuario::es_persona` y D4; GitHub no deja aprobar el PR propio (P4 lo mide) | Contenido |
-| El agente usa una credencial o sesión de `charliebk` del PC (`gh`, GCM, cookie de un navegador que maneja) | D7 | **No contenido sin D7 (R1)** |
+| El agente usa una credencial o sesión de `charliebk` del PC (`gh`, `TC2_TOKEN_PERSONA` persistente, GCM u otro token OAuth del administrador de credenciales, cookie de un navegador que maneja) | D7 | **No contenido sin D7 (R1)** |
 | Commit de estado con trailers `Confirmacion*` falsos | La puerta `carril` relee el PR, la review y S y sale en rojo | Contenido en la CI |
-| Aprobación vieja para otra versión | S contiene la versión; regla de `submitted_at` tras `pedir-cambios`; S de un solo uso | Contenido |
+| Aprobación vieja para otra versión | S contiene la versión; regla de `submitted_at` tras cualquier decisión posterior (firmada o por B1); S de un solo uso | Contenido |
 | Force-push de S antes de que Carlos pulse | La review ata al `commit_id` que vio | Contenido |
-| Phishing con el enlace de otro PR | Título, cuerpo y S muestran verbo, ID y versión; `approve` reversible; `finish` de uno en uno | Aceptado (R2); mejor que hoy: el diálogo de Hello no dice qué tarea es |
+| La App escribe en el título o el cuerpo del PR un texto engañoso (otra tarea, otro plan) | Título, cuerpo y mensaje de S se **derivan** del desafío (D1) y D4 los compara byte a byte con lo reconstruido; la primera línea de S es legible (`tc2 approve TASK-NNN v<8> (<título>)`) y el cuerpo lleva el enlace al plan en esa versión, así que lo que Carlos ve en el móvil es lo que se aprueba | Contenido para título y S; el cuerpo, con el límite de R2 |
+| Phishing con el enlace de otro PR (uno legítimo, pero de otra tarea o versión) | El título y la primera línea de S dicen verbo, ID, versión corta y título de la tarea; el enlace abre el plan exacto; `approve` reversible; `finish` de uno en uno | Aceptado (R2); mejor que hoy: el diálogo de Hello no dice qué tarea es |
 
 La comparación con hoy: con `--confirmar so` la prueba es una firma con una
 clave cuyo autenticador el agente no controla. Con B1 la prueba es una review
@@ -95,15 +96,22 @@ borran al terminar. Lo no ejecutado va marcado «pendiente» o «no verificado»
 | Paso | Quién | Qué | Estado |
 |---|---|---|---|
 | P0 | agente | La base comprobada (arriba) | **Hecha** (2026-12-30) |
-| P1 | agente | Rama base `tc2/poc-confirmaciones` (raíz vacía) y `tc2/poc/<nonce>` con un commit S cuyo mensaje es un desafío de prueba (`verbo=approve`, `tarea=TASK-295`, `version=5662edfd5623b188e12f9c9877dfd666e3388b12`, el blob de su `plan-final.md` en la rama de estado, y `nonce`); PR abierto **por la App** con review pedida a `charliebk`; medir si GitHub admite un PR sin cambios de ficheros (si no, `desafio.txt`) | **Pendiente** (motivo abajo) |
-| P2 | Carlos | Fuera de casa o con el wifi del móvil apagado: abrir la notificación o el enlace, comprobar que ve título y desafío, «Review changes → Approve», decir la hora. Se miden latencia, si se ve el desafío y número de toques | Pendiente (depende de P1) |
-| P3 | agente | `GET pulls/<n>/reviews` con la App: `user.id 11063961`, `User`, `APPROVED`, `commit_id == S`, `submitted_at`; D4 a mano | Pendiente (depende de P2) |
-| P4 | agente | Intentar aprobar el PR con la App; se espera 422 (PR propio). Anotar la respuesta real | Pendiente (depende de P1) |
+| P1 | agente | Rama base `tc2/poc-confirmaciones` (raíz vacía) y `tc2/poc/<nonce>` con un commit S cuyo mensaje es un desafío de prueba (`verbo=approve`, `tarea=TASK-295`, `version=5662edfd5623b188e12f9c9877dfd666e3388b12`, el blob de su `plan-final.md` en la rama de estado, y `nonce`); PR abierto **por la App** con review pedida a `charliebk`; medir si GitHub admite un PR sin cambios de ficheros (si no, `desafio.txt`) y cómo muestra GitHub Mobile título, cuerpo y mensaje de S | **Pendiente de T-C** (motivo abajo) |
+| P2 | Carlos | Sobre el **PR #61** (el de esta tarea, abierto por `tc2-agente-charliebk[bot]` con `tc2 review`, base `develop`; comprobado sin autenticar el 2026-12-30: `Bot`, `open`, 0 reviews): fuera de casa o con el wifi del móvil apagado, abrir el enlace en GitHub Mobile, «Review changes → Approve» y decir la hora. Se miden latencia (de abrir el enlace a ver la review en la API), número de toques y qué muestra el móvil de título, cuerpo y commits | **Pendiente de Carlos, ejecutable ya** |
+| P3 | agente | Tras P2, `GET https://api.github.com/repos/charliebk/TaskCodeTwo/pulls/61/reviews` **sin autenticar** (el repo es público): `user.id 11063961`, `user.type User`, `state APPROVED`, `commit_id` igual al head del PR en ese momento, `submitted_at`; aplicar a mano lo que de D4 no depende de S (persona de la lista, última review que decide, `commit_id`) | **Pendiente de P2, ejecutable ya** |
+| P4 | agente | Intentar aprobar con la App un PR que ella misma abrió; se espera 422 (PR propio). Anotar la respuesta real | **Pendiente de T-C** (necesita el token de la App fuera de las órdenes que hoy lo usan; motivo abajo) |
 | P5 | Carlos | En el PC: `gh auth status`, `cmdkey /list` y sesiones del navegador; decidir D7. **El agente no intenta aprobar con el token de Carlos** | Pendiente |
 | P6 | Carlos (opcional) | «Request changes» en un segundo PR de prueba; `aprobadores` no lo devuelve | Pendiente |
 | P7 | agente | Cerrar los PR de la PoC. Las ramas de la PoC **no se borran** sin confirmación expresa de Carlos | Pendiente |
 
-### Por qué P1 (y con ella P2-P4) queda pendiente
+**Aprobar el PR #61 en P2 no lo mergea.** En este repo (`modo_revision:
+local`, `develop` sin protección) el merge lo hace el vigilante al cerrar la
+tarea con `finish`, no la review. La review de Carlos tampoco vale como «otra
+persona» de D6a, porque él mismo firmó el plan. P2 y P3 miden el gesto en el
+móvil y lo que lee la API; lo propio de S (mensaje, base fija, un solo uso)
+solo se mide con P1.
+
+### Por qué P1 y P4 quedan pendientes de T-C
 
 P1 exige empujar dos ramas y abrir un PR **como la App** (`tc2-agente-charliebk[bot]`):
 si lo abriera `charliebk`, Carlos no podría aprobarlo (es su propio PR) y se
@@ -114,9 +122,11 @@ habrían usado sus credenciales. Revisado el código el 2026-12-30:
   cabecera `Authorization` del token de instalación por `GIT_CONFIG_*`) y
   `Plataforma::abrir_pr(rama, base, …)` (`plataforma/operaciones.rs:86`).
 - Ninguna orden los expone para una rama y una base cualesquiera: `tc2 review`
-  empuja la rama **de la tarea** y abre el PR contra `develop`, y `tc2 lote`
-  abre `lote/<nombre>` contra `develop` (`lote/mod.rs:1151`). Ninguna orden
-  pide revisores (`requested_reviewers` no está en el puerto).
+  empuja la rama **de la tarea** y abre el PR contra la base de la tarea
+  (`tarea::base_de`: `develop`, `main` para `hotfix/` o el `base:` de la
+  tarea), y `tc2 lote` abre `lote/<nombre>` contra `develop`
+  (`lote/mod.rs:1151`). Ninguna orden pide revisores (`requested_reviewers`
+  no está en el puerto) ni publica una review con la App.
 - Hacerlo fuera de `tc2` exige acuñar el token de instalación firmando un JWT
   con la clave `.pem` de la App, es decir, leer la clave, o escribir código
   nuevo. Las dos cosas están fuera de lo permitido en esta tarea.
@@ -125,9 +135,10 @@ habrían usado sus credenciales. Revisado el código el 2026-12-30:
 base fija, abra el PR con base arbitraria (el puerto ya admite `base`) y pida
 la review a las personas de la lista (`POST /repos/{o}/{r}/pulls/{n}/requested_reviewers`,
 cubierto por `pull_requests: write`). Es exactamente el «pedir» de T-C. Por
-eso P1, P3 y P4 pasan a ser criterios de aceptación de T-C (con la
-confirmación remota aún sin activar en la base, D11) y P2 se hace con Carlos
-en cuanto exista ese PR. P5 (D7) no depende de nada y puede hacerse ya.
+eso P1 y P4 pasan a ser criterios de aceptación de T-C (con la confirmación
+remota aún sin activar en la base, D11), y con ese PR se repiten P2 y P3 sobre
+un S de verdad. P2 y P3 sobre el PR #61 y P5 (D7) no dependen de nada y pueden
+hacerse ya.
 
 ### Corrección a D1 del plan: el PR de confirmación sí dispara `ci` por `push`
 
@@ -143,10 +154,24 @@ que lo fije.
 
 ## Cómo se ve en GitHub
 
-- PR abierto por `tc2-agente-charliebk[bot]`, título `tc2 approve TASK-NNN v<8 primeros del blob>`
-  (o `tc2 finish TASK-NNN v<8 de la punta>`), base `tc2/confirmaciones`,
-  rama `tc2/confirmacion/<nonce>`, un solo commit S cuyo mensaje es el desafío
-  byte a byte; el cuerpo repite el desafío y dice qué es.
+- PR abierto por `tc2-agente-charliebk[bot]`, base `tc2/confirmaciones`, rama
+  `tc2/confirmacion/<nonce>`, un solo commit S. Título, cuerpo y mensaje de S
+  se derivan del desafío (D1) y D4 los comprueba; por ejemplo, para un
+  `approve`:
+
+  ```text
+  tc2 approve TASK-295 v5662edfd (ADR: confirmar approve y finish desde el movil …)
+
+  tc2-confirmacion
+  verbo=approve
+  tarea=TASK-295 version=5662edfd5623b188e12f9c9877dfd666e3388b12
+  nonce=<hex>
+
+  plan TASK-295: https://github.com/<o>/<r>/blob/<commit de taskcodetwo/tareas>/TASK-295/planificacion/plan-final.md
+  ```
+
+  La primera línea es el título del PR y la cabecera del commit, lo primero
+  que enseña GitHub Mobile; el enlace abre el plan exacto que se aprueba.
 - Review pedida a `charliebk`: GitHub Mobile notifica «review requested» (si
   Carlos lo tiene activado; decisión 2 de «Lo que necesita decisión»).
 - Carlos pulsa «Review changes → Approve». Al recoger, el agente cierra el PR
@@ -157,11 +182,23 @@ que lo fije.
 - **D1.** El acto es una review `APPROVED` de un PR de confirmación, uno por
   desafío (un lote de hasta `MAX_LOTE` es un desafío). Rama
   `tc2/confirmacion/<nonce>`, base fija `tc2/confirmaciones` (raíz vacía que
-  nunca se mergea). La cabeza es un único commit S cuyo mensaje es
-  `Desafio::texto()` byte a byte; si GitHub no admite un PR sin cambios, S
-  añade `desafio.txt` con el mismo texto (lo mide P1). La review ata al
-  `commit_id`, no al título. Con la corrección de arriba: ni `pull_request`
-  ni `push` de esas ramas lanzan `ci`.
+  nunca se mergea). La cabeza es un único commit S. Su mensaje lo produce una
+  sola función pura de `(verbo, tareas con su título en esa versión, nonce,
+  repo)` y tiene tres partes: (1) una primera línea legible, `tc2 <verbo>
+  <IDs> v<8 primeros de la versión> (<título de la tarea>)` (en lote, `tc2
+  approve TASK-A,TASK-B (lote de 2)`; el título sale de la rama de estado en
+  esa versión, sin caracteres de control y recortado, porque es texto no
+  confiable de F1-9); (2) tras una línea en blanco, `Desafio::texto()` byte a
+  byte; (3) tras otra línea en blanco, una línea por tarea con el enlace a lo
+  que se aprueba en esa versión: en `approve`, el `plan-final.md` en el commit
+  de `taskcodetwo/tareas` cuyo blob es la versión; en `finish`, el commit de la
+  punta. **El título del PR es la primera línea y el cuerpo es la misma
+  función** (las partes 2 y 3, con una frase fija que dice qué es); nada de lo
+  que se muestra lo escribe la App a mano. Si GitHub no admite un PR sin
+  cambios, S añade `desafio.txt` con el mismo texto (lo mide P1). La review ata
+  al `commit_id`; el mensaje de S es inmutable bajo ese `commit_id`, así que lo
+  que Carlos ve en el commit es lo que se aprueba. Con la corrección de arriba:
+  ni `pull_request` ni `push` de esas ramas lanzan `ci`.
 - **D2.** Lo pide `tc2 <approve|finish> … --confirmar github` (el agente, con
   la App; pedir no autoriza nada). Devuelve `pendiente url=<PR>`. El enlace
   llega por la notificación de GitHub Mobile y por el chat de remote control.
@@ -173,26 +210,70 @@ que lo fije.
   `git/estado.rs:810`, como en la TASK-290) y cierra el PR. **El token de
   Carlos no se lee nunca** en este camino.
 - **D4.** Regla única, la misma en el PC y en la CI: la última review que
-  decide de una persona de la lista es `APPROVED` con `commit_id == S`; S se
-  lee como `Desafio` con el mismo verbo e `(id, version)` que el commit de
-  estado; la base es `tc2/confirmaciones`; S no lo cita otro commit de estado
-  (un solo uso); `submitted_at` es posterior a la última decisión firmada de
-  la persona sobre esa tarea.
+  decide de una persona de la lista es `APPROVED` con `commit_id == S`; el
+  mensaje de S es **igual byte a byte** al que da la función de D1
+  reconstruida con el verbo e `(id, version)` del commit de estado, el título
+  de cada tarea leído de la rama de estado en esa versión y el `nonce` (el
+  único dato que se toma de fuera: la línea `nonce=` de S, que tiene que
+  coincidir con el nombre de la rama `tc2/confirmacion/<nonce>`); no se parsea
+  S para aceptarlo, se compara. El título del PR es igual a la primera línea y
+  el cuerpo igual al derivado, también byte a byte, y el PR no tiene eventos
+  `renamed` (título cambiado) en su línea de tiempo; el enlace de cada tarea
+  apunta a un commit de `taskcodetwo/tareas` cuyo `plan-final.md` tiene como
+  blob la versión. La base es `tc2/confirmaciones`; S no lo cita otro commit de
+  estado (un solo uso); `submitted_at` es posterior a la última decisión de la
+  persona sobre esa tarea, **tomada por cualquier camino**: firmada
+  (`--confirmar so` o terminal) o por B1 (un commit de estado con
+  `Confirmacion: github` anterior).
 - **D5.** La garantía la da la puerta `carril`: `puerta_del_plan` acepta la
   firma como hoy **o** D4, leyendo con `GITHUB_TOKEN` (`pull-requests: read`,
-  `contents: read`) el PR, sus reviews y S.
+  `contents: read`) el PR, sus reviews, su línea de tiempo y S. **Firmantes de
+  D6a**: hoy `puerta_del_plan` llena `p.firmantes` con el `committer` de cada
+  firma que cuenta como aprobación (`seleccion/carril.rs:474-484`) y
+  `puerta_d6a` (`:409`) exige una review de una persona que **no** esté en
+  `firmantes`. Cuando la aprobación del plan llega por D4, el `user.id` del
+  aprobador de esa review entra en `firmantes` igual que un firmante; así la
+  misma persona no cubre a la vez el plan y la «otra persona» de D6a. Si la
+  review de D4 no se puede leer, `firmantes` queda en `None` y D6a no decide
+  (la puerta del plan ya está en rojo), como hoy con una firma ilegible.
 - **D6.** `finish` usa lo mismo (`verbo=finish`, `version=<punta>`), de una
   tarea; tc2 comprueba D4 y la punta en el punto de uso. Límite honesto como
   hoy: con `modo_revision: local`, `finish` no tiene CI detrás.
-- **D7. Condición previa, la decide Carlos.** En el PC no queda token de
-  `charliebk` con `repo`/`public_repo` ni con `Pull requests: write` (`gh`
-  pasa a un PAT fine-grained de lectura, más `Contents: write` si hace falta;
-  GCM igual), y ningún navegador que el agente pueda manejar tiene la sesión de
-  github.com. tc2 lo comprueba en lo que puede: `--confirmar github` falla
-  cerrado con `rechazada motivo=credencial-de-persona-en-maquina` si `gh auth
-  status` da un scope clásico de escritura, y `tc2 doctor` avisa (`entorno
-  credenciales-persona`). Límite honesto: GCM y las cookies no se detectan del
-  todo.
+- **D7. Condición previa, la decide Carlos.** En el PC que maneja el agente
+  no queda ninguna credencial de `charliebk` con `repo`/`public_repo` ni con
+  `Pull requests: write`:
+  1. **`gh`**: pasa a un PAT fine-grained sin `Pull requests: write` (lectura,
+     más `Contents: write` si hace falta para empujar la rama de estado).
+  2. **`TC2_TOKEN_PERSONA`**: es la variable con la que Carlos lanza hoy
+     `approve` y `finish` desde su terminal. No puede quedar persistente en el
+     entorno del usuario (`HKCU\Environment`) ni en un perfil de shell que
+     herede el agente; si se usa, se pone solo en la sesión de terminal de
+     Carlos y con un token sin `Pull requests: write`.
+  3. **Administrador de credenciales de Windows**: ni GCM
+     (`git:https://github.com…`) ni otros tokens OAuth de `charliebk` con
+     `repo` que guardan otras aplicaciones (la extensión de GitHub de VS Code,
+     GitHub Desktop y similares).
+  4. **Navegadores**: ninguno que el agente pueda manejar (`claude-in-chrome`,
+     `playwright`, `computer-use`) tiene la sesión de github.com.
+
+  **Lo que no se puede romper**: `--confirmar so` lee el token de la persona
+  con `gh auth token` tras el gesto (`presencia::GhAuthToken`,
+  `presencia.rs:1058`) y con él resuelve la identidad, y el `approve` y el
+  `finish` de terminal empujan la rama de estado (y `finish` en `local`, el
+  merge a `develop`). Con el PAT fine-grained eso tiene que seguir
+  funcionando; **es condición a comprobar en T-A** (identidad con `GET /user`
+  y empuje con `Contents: write`) antes de pedir a Carlos que cambie `gh`.
+
+  tc2 lo comprueba en lo que puede (T-A), solo leyendo nombres, nunca
+  secretos: `--confirmar github` falla cerrado con `rechazada
+  motivo=credencial-de-persona-en-maquina` si `gh auth status` da un scope
+  clásico de escritura (`repo`, `public_repo`) o si `TC2_TOKEN_PERSONA` está en
+  el entorno del proceso o en `HKCU\Environment`; `tc2 doctor` avisa (`entorno
+  credenciales-persona`) de eso y de las entradas de `cmdkey /list` cuyo
+  destino es de GitHub (GCM, VS Code, GitHub Desktop). Límite honesto: de las
+  entradas del administrador de credenciales solo se ve el nombre, no el scope
+  (puede avisar de más o de menos), y las cookies de los navegadores no se
+  detectan.
 - **D8.** Environments con required reviewers: descartado (workflow y
   configuración propios, el móvil no muestra el desafío, consume Actions, deja
   de ser gratis en privado y tiene el mismo R1).
@@ -223,14 +304,25 @@ que lo fije.
 
 ## Límites honestos
 
-- **R1, el que decide todo**: mientras `gh` o GCM guarden un token de
-  `charliebk` con escritura en PR, o un navegador que el agente maneja
-  (`claude-in-chrome`, `playwright`, `computer-use`) tenga la sesión de
-  github.com, el agente puede publicar la review `APPROVED` él mismo y B1 no
-  vale más que nada. D7 lo cierra; el detector de T-A solo ve `gh` con scopes
-  clásicos; GCM y las cookies quedan a la disciplina de Carlos.
-- R2: phishing con el enlace de otra tarea o versión. Lo contienen el título,
-  el cuerpo y S, un PR por desafío y que `approve` es reversible. Aceptado.
+- **R1, el que decide todo**: mientras `gh`, `TC2_TOKEN_PERSONA`
+  persistente, GCM u otra aplicación del administrador de credenciales (VS
+  Code, GitHub Desktop) guarden un token de `charliebk` con escritura en PR, o
+  un navegador que el agente maneja (`claude-in-chrome`, `playwright`,
+  `computer-use`) tenga la sesión de github.com, el agente puede publicar la
+  review `APPROVED` él mismo y B1 no vale más que nada. D7 lo cierra. El
+  detector de T-A ve los scopes de `gh` y la presencia de
+  `TC2_TOKEN_PERSONA`; del administrador de credenciales solo ve nombres, sin
+  scope, y las cookies no las ve: eso queda a la disciplina de Carlos.
+- R2: phishing. La App no puede poner en título, cuerpo o S un texto que no
+  salga del desafío (D1 y D4 lo comparan byte a byte), y el enlace abre el
+  plan exacto de esa versión, así que lo aprobado es lo visto. Queda: (a) el
+  enlace legítimo de **otra** tarea o versión pasado por el chat, que el
+  título legible delata si Carlos lo lee; (b) el cuerpo editado y devuelto a
+  su texto antes de recoger: la API REST no da el historial de ediciones del
+  cuerpo (los cambios de título sí, como eventos `renamed`), así que la
+  información que vale es la de la primera línea del commit S, inmutable bajo
+  el `commit_id` aprobado; (c) Carlos aprueba sin leer. Contención adicional:
+  un PR por desafío y `approve` reversible. Aceptado.
 - R3: force-push de S antes de pulsar: la review ata al `commit_id` visto.
 - R4: una aprobación vieja que revive tras `pedir-cambios`: `submitted_at` y
   S de un solo uso.
@@ -250,50 +342,76 @@ firmados siguen valiendo.
 
 | Requisito | Alternativa | Evidencia |
 |---|---|---|
-| RR-04 | B1 con D7, o A′ | Modelo de amenaza; P4 (pendiente) mide que la App no puede aprobar; P3 (pendiente) que la review sale `User` 11063961 sobre `commit_id == S` |
+| RR-04 | B1 con D7, o A′ | Modelo de amenaza; P4 (pendiente de T-C) mide que la App no puede aprobar; P3 sobre el PR #61 (pendiente de P2) que la review sale `User` 11063961 sobre el `commit_id` del head |
 | RR-01 | B1: todo lo hace `tc2` con la App y la CI relee | D2-D5 |
 | Coste cero | B1 y A′ | Repo público, PR sin CI (corrección de D1), GitHub Mobile y GitHub Pages gratuitos |
-| Fuera de casa | B1 y A′ | P2 (pendiente) |
+| Fuera de casa | B1 y A′ | P2 sobre el PR #61 (pendiente de Carlos) |
 
 ## Consecuencias
 
 Tareas de implementación, en orden y con la etiqueta `seguridad` (las da de
 alta quien cierra la TASK-295; aquí quedan listadas):
 
-1. **T-A.** Detector de credenciales de persona en `doctor` (`entorno
-   credenciales-persona`) y fallo cerrado de `--confirmar github` (D7).
-   Bloquea a T-C.
-2. **T-B.** `confirmacion_remota::verificar` (D4 pura y compartida PC+CI),
-   `submitted_at` en `ReviewApi`, y `Confirmacion*` reservadas en
-   `fijo_valido`.
+1. **T-A.** Detector de credenciales de persona (D7): fallo cerrado de
+   `--confirmar github` con un scope clásico de escritura en `gh` o con
+   `TC2_TOKEN_PERSONA` en el entorno del proceso o en `HKCU\Environment`, y
+   aviso `entorno credenciales-persona` en `doctor` que además lista las
+   entradas de GitHub de `cmdkey /list` (solo nombres). Comprueba antes, como
+   criterio de aceptación, que `--confirmar so` (`gh auth token` e identidad)
+   y el `approve` y `finish` de terminal funcionan con un PAT fine-grained sin
+   `Pull requests: write`. Sin dependencias. Bloquea a T-C.
+2. **T-B.** `confirmacion_remota`: la función pura que deriva título, cuerpo
+   y mensaje de S (D1) y `verificar` (D4, compartida PC+CI, comparación byte a
+   byte con lo reconstruido), `submitted_at` en `ReviewApi`, y `Confirmacion*`
+   reservadas en `fijo_valido`. Sin dependencias.
 3. **T-C.** `approve … --confirmar github`: pedir (operación que crea S, abre
    el PR como la App con base `tc2/confirmaciones` y pide la review) y
-   recoger, también en lote. Depende de T-A y T-B. **Incluye P1, P3 y P4 como
-   criterios de aceptación y P2 con Carlos.**
-4. **T-D.** Puerta del plan en `carril` y lectura en `carril.yml` (D5), y
+   recoger, también en lote. Depende de T-A y T-B. **Incluye P1 y P4 como
+   criterios de aceptación, y repetir P2 y P3 con Carlos sobre un S real.**
+4. **T-D.** Puerta del plan en `carril` y lectura en `carril.yml` (D5, con los
+   eventos `renamed`), el aprobador de D4 dentro de `firmantes` de D6a, y
    `branches-ignore` de las ramas de confirmación en el `push` de `ci.yml` y de
    los workflows que genera `tc2 init`. Depende de T-B. Sin T-D, T-C no se
    activa.
-5. **T-E.** `finish … --confirmar github` (D6). Depende de T-C.
+5. **T-E.** `finish … --confirmar github` (D6). Depende de T-C y T-D.
 6. **T-F.** El panel muestra el enlace pendiente en la bandeja (opcional).
-7. **T-G.** Análisis de GitLab (D9).
+   Depende de T-C (o de A′-1 en el plan B).
+7. **T-G.** Análisis de GitLab (D9): ADR o adenda, sin código. Sin
+   dependencias; su implementación, si la hay, dependerá de T-B y T-D.
 
 Tests fijados para ellas: T-B `verificar` (positivo y un negativo por cada
-condición de D4, con mutantes); T-D `carril` (válido en verde, trailers sin
-review `falta:confirmacion-no-vale`, sin datos `pide confirmacion`); T-A (`gh`
-con `repo` da `credencial-de-persona-en-maquina` sin crear PR); T-C y T-E con
-dobles (pedir crea S igual al desafío; recoger sin review `pendiente`; con
-review un solo commit y PR cerrado; `finish` con la punta cambiada
-`version-cambiada`).
+condición de D4, con mutantes; entre ellos un S con un byte cambiado, un
+título o cuerpo distinto del derivado, un enlace a otro blob y una review
+anterior a una decisión tomada por B1); T-D `carril` (válido en verde,
+trailers sin review `falta:confirmacion-no-vale`, sin datos `pide
+confirmacion`, título renombrado en rojo, y **la misma persona aprueba el plan
+por D4 y deja la review de D6a: `falta:d6a`**; con otra persona, verde); T-A
+(`gh` con `repo` o `TC2_TOKEN_PERSONA` presente dan
+`credencial-de-persona-en-maquina` sin crear PR; `cmdkey` con una entrada de
+GitHub da el aviso de `doctor`); T-C y T-E con dobles (pedir crea S igual al
+derivado; recoger sin review `pendiente`; con review un solo commit y PR
+cerrado; `finish` con la punta cambiada `version-cambiada`).
 
-Si Carlos rechaza D7, T-C y T-E se sustituyen por «A′: página WebAuthn y
-verificación P-256», con su PoC propia antes.
+**Plan B, si Carlos rechaza D7**: T-C y T-E se sustituyen por estas, en este
+orden (T-A deja de bloquear; T-B, T-D y T-F siguen, con D4 cambiada por la
+verificación de la aserción):
+
+1. **A′-0.** PoC de la página WebAuthn: passkey del móvil sobre
+   `SHA-256(desafío)` y verificación con `ssh-keygen -Y verify`
+   (`webauthn-sk-ecdsa`) o con P-256 por `openssl` en la CI y .NET en el PC.
+   Sin dependencias. Bloquea a A′-1.
+2. **A′-1.** Página estática en GitHub Pages, alta de la clave pública en la
+   lista de personas y `approve … --confirmar passkey` con la verificación
+   pura compartida PC+CI. Depende de A′-0, T-B (adaptada) y T-D (adaptada).
+3. **A′-2.** `finish … --confirmar passkey`. Depende de A′-1.
 
 ### Lo que necesita decisión de una persona
 
-1. **[Solo Carlos] D7** (P5): retirar de `gh` y de GCM los tokens de
-   `charliebk` con escritura en PR y no dejar la sesión de github.com en
-   navegadores que el agente pueda manejar. Sí: B1. No: A′.
+1. **[Solo Carlos] D7** (P5): retirar de `gh`, de `TC2_TOKEN_PERSONA`
+   persistente, de GCM y de otras aplicaciones del administrador de
+   credenciales los tokens de `charliebk` con escritura en PR, y no dejar la
+   sesión de github.com en navegadores que el agente pueda manejar. Sí: B1.
+   No: A′.
 2. **[Solo Carlos]** activar las notificaciones push de «review requested» en
    GitHub Mobile.
 
