@@ -1,0 +1,53 @@
+---
+formato: 2
+id: "TASK-296"
+titulo: "T-A confirmacion remota: detector de credenciales de persona y fallo cerrado de --confirmar github"
+tipo: "feature"
+sprint: 0
+etiquetas: ["seguridad"]
+complejidad: null
+carril: null
+estado: "planificada"
+motivo: null
+plan_aprobado: false
+rama: "feature/task-296-t-a-confirmacion-remota-detector-de"
+asignado_a: null
+roles:
+  diseno: {modelo: null, skills: [], regla: null}
+  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+estimacion:
+  calculada: "2026-12-30T23:02:36Z"
+  nivel: "repo"
+  n: 293
+  por_fase: {implementacion: [45, 75], rondas: [0, 36], cierre: [36, 63]}
+  total: [98, 152]
+  agente: null
+tokens_diseno: null
+tokens_implementacion: null
+tokens_revision: null
+creado: "2026-12-30"
+actualizado: "2026-12-30"
+dependencias: []
+---
+## Objetivo
+
+ADR F11-3 (TASK-295), D7 y T-A: tc2 doctor avisa (entorno credenciales-persona) y --confirmar github falla cerrado con credencial-de-persona-en-maquina si hay credenciales de charliebk con escritura en PR (gh con scope clasico de escritura, TC2_TOKEN_PERSONA en HKCU\Environment o perfiles, GH_TOKEN/GITHUB_TOKEN persistentes; nombres del administrador de credenciales sin leer secretos). Incluye R295-N1: declarar y medir el limite con PAT fine-grained (sin scopes en gh auth status). Comprobar que --confirmar so sigue funcionando con un PAT fine-grained de lectura y que un commit por API con ese PAT no sale como committer persona verificado.
+
+## Criterios de aceptacion
+
+- [ ] doctor avisa y --confirmar github rechaza sin crear PR con cada credencial nombrada en D7 (tests)
+- [ ] Limite del PAT fine-grained declarado en el ADR F11-3 y medida de --confirmar so con PAT de lectura
+
+## Escenarios
+
+<opcional: 1. **Dado** <estado>, **cuando** <accion>, **entonces** <resultado>>
+
+## Resultado
+
+<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+
+## Transiciones
+
+| fecha | fase | modo | decidido_por | version |
+|---|---|---|---|---|
