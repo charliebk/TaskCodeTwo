@@ -48,6 +48,10 @@ Troceo de la TASK-265 (parte c del plan): las ordenes de repo confiar, init y ac
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — bccc34dd: helper buscado (previo_confirmado, previo_de_tarea, con_confirmacion, personas_de_base, Plan::hash, plan_distinto), usos buscados (confianza::confiar, sha256::hex(lineas.join 2 sitios unificados, plan_distinto, CONFIRMAR_INVALIDO, USO_INIT, MIGRACION_USO_ACTUALIZAR), criterios citados (1, 2, 3 antes y durante el gesto, D7), 25 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
