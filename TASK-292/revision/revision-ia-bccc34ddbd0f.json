@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "tarea": "TASK-292",
+  "pr": 56,
+  "sha": "bccc34ddbd0fc04ddd2bd9b36822139568343322",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 1,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 1 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 1 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R1-H1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/migrar.rs",
+        "linea": 213,
+        "descripcion": "El plan (R10) prometia un dorado de Plan::hash tras delegar en hash_de_lineas, pero solo hay dorado de hash_de_lineas: un cambio de valor de Plan::hash coherente entre --simular y --plan sobrevive a todos los tests de actualizar_proyecto (53) y de migrar (89).",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "crate::plan_dato::hash_de_lineas(&lineas)",
+          "mutacion": "crate::plan_dato::hash_de_lineas(&lineas.iter().rev().cloned().collect::<Vec<_>>())",
+          "test": "plan_dato::tests::hash_de_lineas_dorado (no cubre Plan::hash; falta un dorado de Plan::hash en migrar)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
