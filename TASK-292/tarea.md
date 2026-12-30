@@ -46,7 +46,20 @@ Troceo de la TASK-265 (parte c del plan): las ordenes de repo confiar, init y ac
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado en 037b225a y bccc34dd:
+
+- `--confirmar so` en `confiar <clave>`, `init --plan <hash>` y `actualizar --plan <hash>` con el nucleo comun `presencia::previo_de_repo` (hermano de `ciclo::previo_de_tarea`): `identidad::exigir_lista` (D7) antes del cerrojo y del gesto, despues `previo_confirmado` con un objeto (`objeto=<clave|repo>`) y la version ya comprobada, sin `fetch` (D5).
+- Version firmada: huella completa del cierre en `confiar`, `hash_del_plan` del inventario en `init` (nuevo `plan=` en `init --simular`) y `Plan::hash` en `actualizar`. Comprobacion antes del gesto (`plan-distinto`, `precondicion`, `sin-orden`, `cierre-vacio`, `sin-cambios` sin gesto) y otra vez antes de escribir (`exigir_misma` en confiar, inventario rehecho en init, replanificar sin volver a tomar el cerrojo en actualizar).
+- D7 por defecto (decision de Carlos al aprobar): sin `personas.yml` en la base las tres fallan cerrado antes del gesto con `identidad rol=persona`. El camino de terminal no cambia (D6).
+- Extracciones sin cambio de comportamiento: `con_confirmacion_en`, `clave_de`, `init::ejecutar`, `migrar::plan_de` y `comprobar`.
+- Desviaciones del plan por la Regla 4D: no hay `INIT_PLAN_DISTINTO`, se reutiliza `PLAN_DISTINTO` subiendo `plan_distinto` a `plan_dato`; `plan_dato::hash_de_lineas` unifica tambien la copia de `migrar/recuperar.rs` (aviso `desviacion` de review por ese fichero, esperado).
+- Textos en el catalogo es/en, referencia regenerada y adenda TASK-292 en F11-2 (Pieza 9 y recorridos a, b y c con la consecuencia de D7).
+
+Verificacion: `tc2 verificar --perfil rapida` en verde (2905 s). 25 mutantes del implementador, 25 muertos.
+
+Revision (taskcodetwo:code-quality-reviewer, opus), ronda 1 verde:
+- R1-H1 MENOR (fidelidad-evidencia), aceptado sin corregir (ciclo corto): falta un test dorado de `Plan::hash` tras delegar en `hash_de_lineas`; el valor no cambia (misma formula, comprobado leyendo el codigo) pero un cambio coherente entre `--simular` y `--plan` no lo detectaria ningun test.
+- Residuo anotado por el implementador: `init_confirmado` construye el inventario con las credenciales del entorno del proceso, como `init` por terminal; no fija a la persona.
 
 ## Autorrevision
 
