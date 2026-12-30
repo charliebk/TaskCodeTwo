@@ -51,6 +51,7 @@ Peticion de Carlos (2026-12-30): cuando trabaja con Claude Code en remote contro
 ## Autorrevision
 
 - 4D — daf30aa0: helper buscado (Desafio, puerta_d6a, aprobadores y fijo_valido citados para reutilizar; ningun formato nuevo), usos buscados (adendas TASK-245 de F11-1 y F1-6, indice README), criterios citados (ADR con alternativas y amenaza, PoC con motivo de no hacer P1, tareas listadas), 0 tests mutados (solo documentacion)
+- 4D ronda 2 — df1d7c73: helper buscado (mismas piezas citadas: Desafio, puerta_d6a, firmantes de carril.rs, GhAuthToken), usos buscados (modelo de amenaza, D1, D4, D5, D7, PoC, T-A..T-G y plan B), criterios citados (R295-1..7), 0 tests mutados (solo documentacion)
 
 ## Transiciones
 
