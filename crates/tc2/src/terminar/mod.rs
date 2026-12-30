@@ -135,7 +135,9 @@ pub fn orden_confirmada(
 /// nada, lo comun del camino confirmado ([`presencia::previo_confirmado`],
 /// TASK-265: la punta de la rama de la tarea,
 /// [`presencia::version_de_la_rama`], antes y despues de traer el remoto; si
-/// cambio, `version-cambiada` sin gesto), el desafio y quien es tras el gesto
+/// cambio, `version-cambiada` sin gesto; tras traer, sin punta, `sin-punta`,
+/// y un hotfix o una rama que `finish` no integra, `carril-no-soportado`,
+/// los dos sin gesto, TASK-289), el desafio y quien es tras el gesto
 /// ([`presencia::quien_confirmado`]: el agente se rechaza con
 /// `motivo=identidad rol=persona`, igual que en el `finish` de terminal,
 /// TASK-285); despues, el `finish` de siempre, solo con `modo_revision: local`
@@ -157,6 +159,9 @@ fn terminar_confirmado_con_tokens(
     let (g, dir) = (e.base.git, e.base.dir);
     // La punta de la rama de la tarea; tras traer el remoto (`tras`), sin
     // punta no hay nada que confirmar (TASK-258, D6): `sin-punta` sin gesto.
+    // TASK-289 (D3): tambien tras el `fetch`, y despues de `sin-punta`, el
+    // carril: el hotfix (o una rama que `finish` no integra) sale
+    // `carril-no-soportado` sin gesto ni token.
     let leer = |tras: bool| -> Result<Vec<Result<String, Informe>>, Informe> {
         let vista = estado::leer(g, dir)?;
         let version = presencia::version_de_la_rama(g, dir, &vista, id);
@@ -165,6 +170,17 @@ fn terminar_confirmado_con_tokens(
             return Ok(vec![Err(
                 Fallo::de_tarea("sin-punta", m, id).informe(NOMBRE)
             )]);
+        }
+        if tras {
+            let carril = estado::tarea_de(&vista, id)
+                .map_err(|f| f.informe(NOMBRE))
+                .and_then(|(t, _)| {
+                    revision::rama_y_base(&t, NOMBRE, &txt::CARRIL_NO_SOPORTADO, false)
+                })
+                .and_then(|(rama, base)| carril_confirmado(id, (&rama, &base)));
+            if let Err(i) = carril {
+                return Ok(vec![Err(i)]);
+            }
         }
         Ok(vec![Ok(version)])
     };
@@ -348,7 +364,9 @@ fn mergeada_en_ci(
 /// `confirmada`: `None` por terminal; `Some(punta)` por el camino
 /// `--confirmar so` (TASK-245), con la punta de la rama firmada en el
 /// desafio, que solo cierra con `modo_revision: local`, nunca un hotfix
-/// (`carril-no-soportado`) y solo si la rama mergeada es esa punta
+/// (`carril-no-soportado`, [`carril_confirmado`]: ya rechazado antes del
+/// gesto, TASK-289, y otra vez aqui por si la rama cambio durante el gesto)
+/// y solo si la rama mergeada es esa punta
 /// (`version-cambiada`, TASK-258). Por los dos caminos, lo primero es exigir
 /// a la persona (TASK-285): el agente sale `rechazada motivo=identidad
 /// rol=persona` sin traer ni leer nada.
@@ -392,14 +410,11 @@ fn paso(
     if pendiente {
         let (t, _) = estado::tarea_de(&vista, id).map_err(|f| f.informe(NOMBRE))?;
         let (rama, base) = revision::rama_y_base(&t, NOMBRE, &txt::CARRIL_NO_SOPORTADO, false)?;
-        // TASK-258 (D3): el hotfix mergea en `main` el sha del PR, no la
-        // punta firmada; por `--confirmar so` no se integra.
-        if confirmada.is_some() && base == MAIN {
-            return Err(rechazo_de_rama(
-                ("carril-no-soportado", &txt_presencia::HOTFIX_CONFIRMADO),
-                id,
-                (&rama, &base),
-            ));
+        // TASK-258 (D3): el hotfix no se integra por `--confirmar so`. Ya se
+        // rechazo antes del gesto (TASK-289); aqui otra vez por si la rama
+        // cambio a `hotfix/*` durante el gesto (D4).
+        if confirmada.is_some() {
+            carril_confirmado(id, (&rama, &base))?;
         }
         let de_la_rama = if base == MAIN {
             hotfix::integrar(e, &principal, &t, &rama)?
@@ -527,6 +542,21 @@ fn integrar(
 /// abierto y sin la rama mergeada (lo comun de `finish` y su hotfix).
 fn rechazo_sin_pr(id: &str, rama: &str) -> Informe {
     Fallo::de_tarea("sin-pr", Mensaje::nuevo(&txt::SIN_PR).con("rama", rama), id).informe(NOMBRE)
+}
+
+/// El carril de la tarea `id` por `--confirmar so` (TASK-258, D3; TASK-289
+/// lo comparte entre el `leer` de antes del gesto y [`paso`]): el hotfix
+/// (base `main`) mergea en `main` el sha del PR, no la punta firmada, y no
+/// se integra: `rechazada motivo=carril-no-soportado rama=<r>`.
+fn carril_confirmado(id: &str, (rama, base): (&str, &str)) -> Result<(), Informe> {
+    if base == MAIN {
+        return Err(rechazo_de_rama(
+            ("carril-no-soportado", &txt_presencia::HOTFIX_CONFIRMADO),
+            id,
+            (rama, base),
+        ));
+    }
+    Ok(())
 }
 
 /// Un rechazo de `finish` de la tarea `id` con su `motivo`, el diagnostico
