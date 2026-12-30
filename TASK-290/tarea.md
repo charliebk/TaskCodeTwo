@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: "simple"
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-290-trailers-del-lote-claves-reservadas-en"
@@ -56,6 +56,15 @@ Seguimiento de la TASK-259 (H1-H3 de su revision): fijo_valido rechaza claves re
 
 - 4D — e877df4c: helper buscado (fijo_valido ampliado, sin segundo predicado; PLAN_BLOB y ANOTACION reutilizadas, ANOTACION reexportada), usos buscados (unica llamada en construir_commit_sellado y el test existente), criterios citados (claves reservadas, instante mas nuevo, k repetida), 12 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 55 | 50 | 5 | 0.11 | 1.11 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 9 | 10 | 1 | 0.13 | 0.87 |
+| total | 71 | 60 | 11 | 0.18 | 1.18 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -64,3 +73,4 @@ Seguimiento de la TASK-259 (H1-H3 de su revision): fijo_valido rechaza claves re
 | 2026-12-30T18:04:36Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-30T18:15:43Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T19:18:52Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T19:29:15Z | finish | automatico | persona | 0.1.0-rc.1 |
