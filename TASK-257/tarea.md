@@ -48,6 +48,10 @@ Seguimiento de la TASK-245: con Windows Hello Face el dialogo de --confirmar so 
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 67ff3077: helper buscado (ejecutar_con_limite, patron de hallazgo_git y puerto opcional de doctor::Entorno, resolver_quien_con reutilizado en resolver_tras_el_gesto), usos buscados (seis construcciones de Entorno, LANZAN_PROCESOS, guarda de literales), criterios citados (adenda del ADR, aviso de doctor, H3/H4/M-R3-1), 8 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
