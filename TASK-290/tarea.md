@@ -9,7 +9,7 @@ complejidad: "simple"
 carril: "fix"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-290-trailers-del-lote-claves-reservadas-en"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Seguimiento de la TASK-259 (H1-H3 de su revision): fijo_valido rechaza claves re
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-30T17:59:50Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T18:04:36Z | approve | automatico | persona | 0.1.0-rc.1 |
