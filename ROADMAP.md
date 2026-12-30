@@ -42,13 +42,15 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-289 (en revisión)
-- **Listas para empezar:** TASK-133, TASK-257, TASK-262, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-288, TASK-290
+- **En marcha:** TASK-289 (en revisión), TASK-290 (en diseño)
+- **Listas para empezar:** TASK-133, TASK-257, TASK-262, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-288
 - **Hitos sin título:** H0
 
 ## En curso
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-290 | Trailers del lote: claves reservadas en el sello y tests del agrupado | — | H0 | TASK-259 |
 
 ## En revisión
 
@@ -212,7 +214,7 @@ flowchart TD
 | 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | lista para empezar | — |
 | 320 | TASK-288 | PoC N6b: contencion de permisos de la consola del agente | TASK-269 | lista para empezar | — |
 | 321 | TASK-289 | finish confirmado: test del confirmador real por el binario y rechazos en la referencia | TASK-258 | en revisión | @charliebk |
-| 322 | TASK-290 | Trailers del lote: claves reservadas en el sello y tests del agrupado | TASK-259 | lista para empezar | — |
+| 322 | TASK-290 | Trailers del lote: claves reservadas en el sello y tests del agrupado | TASK-259 | en diseño | — |
 
 ```mermaid
 flowchart TD
@@ -235,7 +237,7 @@ flowchart TD
   T287["TASK-287 · tc2 criterios con tarea.md en CRLF y test de la seccion en singular"]:::lista
   T288["TASK-288 · PoC N6b: contencion de permisos de la consola del agente"]:::lista
   T289["TASK-289 · finish confirmado: test del confirmador real por el binario y rechazos en la referencia"]:::marcha
-  T290["TASK-290 · Trailers del lote: claves reservadas en el sello y tests del agrupado"]:::lista
+  T290["TASK-290 · Trailers del lote: claves reservadas en el sello y tests del agrupado"]:::marcha
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T258["TASK-258"]:::terminada
