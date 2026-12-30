@@ -333,25 +333,37 @@ where
                 ciclo::orden_pausa(&resto, reanudar, e, claude.as_deref())
             })
         }
-        ciclo::LIBERAR => de_una_tarea(ciclo::LIBERAR, (json, idioma), |e| {
-            ciclo::orden_liberar(&resto, e)
-        }),
         ciclo::REPLANIFICAR => de_una_tarea(ciclo::REPLANIFICAR, (json, idioma), |e| {
             ciclo::orden_replanificar(&resto, e)
         }),
-        ciclo::dependencias::NOMBRE => {
-            let mut avisos = Vec::new();
-            let s = de_una_tarea(ciclo::dependencias::NOMBRE, (json, idioma), |e| {
-                ciclo::orden_dependencias(&resto, e, &mut avisos)
-            });
-            con_aviso(s, &[], &avisos, json, idioma)
-        }
-        // TASK-261: solo la persona, por terminal o con `--confirmar so`.
-        ciclo::criterios::NOMBRE | ciclo::ronda_extra::NOMBRE => {
-            let f = if orden == ciclo::criterios::NOMBRE {
-                ciclo::orden_criterios
-            } else {
-                ciclo::orden_ronda_extra
+        // TASK-291: tambien por `--confirmar so`.
+        ciclo::dependencias::NOMBRE => match presencia::sacar_confirmar(&resto) {
+            Err(motivo) => presencia::uso(orden, motivo).salida_en(json, idioma),
+            Ok((resto, confirmar)) => {
+                let mut avisos = Vec::new();
+                let s = de_una_tarea(orden, (json, idioma), |e| {
+                    if confirmar {
+                        con_confirmacion(e, |c| {
+                            ciclo::orden_dependencias(&resto, e, &mut avisos, Some(c))
+                        })
+                    } else {
+                        ciclo::orden_dependencias(&resto, e, &mut avisos, None)
+                    }
+                });
+                con_aviso(s, &[], &avisos, json, idioma)
+            }
+        },
+        // TASK-261: solo la persona, por terminal o con `--confirmar so`;
+        // TASK-291: `liberar` y `reasignar` tambien por `--confirmar so`.
+        ciclo::criterios::NOMBRE
+        | ciclo::ronda_extra::NOMBRE
+        | ciclo::LIBERAR
+        | ciclo::REASIGNAR => {
+            let f = match orden.as_str() {
+                ciclo::criterios::NOMBRE => ciclo::orden_criterios,
+                ciclo::ronda_extra::NOMBRE => ciclo::orden_ronda_extra,
+                ciclo::LIBERAR => ciclo::orden_liberar,
+                _ => ciclo::orden_reasignar,
             };
             match presencia::sacar_confirmar(&resto) {
                 Err(motivo) => presencia::uso(orden, motivo).salida_en(json, idioma),
@@ -361,9 +373,6 @@ where
                 }),
             }
         }
-        ciclo::REASIGNAR => de_una_tarea(ciclo::REASIGNAR, (json, idioma), |e| {
-            ciclo::orden_reasignar(&resto, e)
-        }),
         plan::NOMBRE => {
             let mut avisos = Vec::new();
             let s = de_una_tarea(plan::NOMBRE, (json, idioma), |e| {
@@ -854,8 +863,9 @@ fn resolver_quien_con(
     })
 }
 
-/// La confirmacion real de `approve` y `finish` (TASK-245), y de `criterios`
-/// y `ronda-extra` (TASK-261), con `--confirmar so`: la firma del desafio
+/// La confirmacion real de `approve` y `finish` (TASK-245), de `criterios`
+/// y `ronda-extra` (TASK-261) y de `liberar`, `reasignar`, `dependencias` y
+/// `approve --pedir-cambios` (TASK-291), con `--confirmar so`: la firma del desafio
 /// con la clave de `user.signingkey` por el `ssh-keygen` del sistema, el
 /// token de `gh auth token` y quien es por [`resolver_quien_con`] con
 /// terminal. Nada de esto lo elige el entorno. El cerrojo de la

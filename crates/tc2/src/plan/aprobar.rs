@@ -11,7 +11,9 @@
 //! - [`PedirCambios`]: publica `brainstorm/cambios-pedidos-<n>.md` en la
 //!   ronda mayor, que asi queda cerrada: el siguiente `plan` abre la `n+1`
 //!   (D1a). No concede nada: la puede lanzar tambien el agente. No toca
-//!   `tarea.md` (como `plan guardar`, no es una fase).
+//!   `tarea.md` (como `plan guardar`, no es una fase). Por `--confirmar so`
+//!   (TASK-291) solo escribe con la version confirmada: la del `tarea.md`
+//!   con [`pedido_cambios`] (el plan y el contenido de ahora).
 //!
 //! - [`AprobarHito`] (F4-3): `approve --hito <n>`, los planes de todas las
 //!   tareas abiertas del sprint `n` aun sin aprobar, con las mismas
@@ -602,6 +604,21 @@ pub struct PedirCambios {
     contenido: String,
     ronda: RefCell<Option<u32>>,
     pub(crate) dueno: Dueno,
+    /// La version que confirmo la persona (`--confirmar so`, TASK-291); por
+    /// terminal, ninguna.
+    version: Option<String>,
+}
+
+/// Lo que se confirma de `approve --pedir-cambios` junto con la version de
+/// la tarea (TASK-291, D1 del plan): `plan=<version del plan>` (el blob de
+/// su `plan-final.md`, [`crate::presencia::version_de`]) y el contenido
+/// pedido con CRLF pasado a LF, como se escribe.
+pub fn pedido_cambios(plan: Option<&str>, contenido: &str) -> String {
+    format!(
+        "plan={}\n{}",
+        crate::presencia::version_de(plan),
+        contenido.replace("\r\n", "\n")
+    )
 }
 
 impl PedirCambios {
@@ -614,7 +631,16 @@ impl PedirCambios {
             contenido: contenido.replace("\r\n", "\n"),
             ronda: RefCell::new(None),
             dueno: Dueno::default(),
+            version: None,
         }
+    }
+
+    /// Solo se escribe si la version de la tarea con [`pedido_cambios`] del
+    /// plan de ahora es `version`, la que confirmo la persona (TASK-291).
+    #[must_use]
+    pub fn con_version(mut self, version: Option<&str>) -> Self {
+        self.version = version.map(str::to_owned);
+        self
     }
 
     /// La ronda que cerro (o ya estaba cerrada con lo mismo) el ultimo
@@ -663,6 +689,15 @@ impl Operacion for PedirCambios {
                 Mensaje::nuevo(&txt::PLAN_APROBADO),
                 &self.id,
             ));
+        }
+        if self.version.is_some() {
+            let plan = estado.leer(&p::ruta_plan_final(&self.id))?;
+            crate::ciclo::operacion::exigir_version(
+                estado,
+                (&self.id, NOMBRE),
+                self.version.as_deref(),
+                &pedido_cambios(plan.as_deref(), &self.contenido),
+            )?;
         }
         let (ronda, _, cerrada) = ronda_mayor(&estado.rutas(), &self.id);
         if ronda == 0 {
@@ -1065,6 +1100,56 @@ mod tests {
         assert_eq!(motivo(&sin.aplicar(&e)), Some("sin-ronda"));
         let ya = PedirCambios::nueva("TASK-003", &agente, "x\n");
         assert_eq!(motivo(&ya.aplicar(&e)), Some("plan-aprobado"));
+    }
+
+    /// TASK-291, criterio 2 (unitario): con `--confirmar so`, los cambios
+    /// pedidos solo se escriben con la version de la tarea, del plan y del
+    /// contenido de ahora; el contenido con CRLF confirmado vale para el de
+    /// LF; otro plan, otra tarea u otro contenido, `version-cambiada` (antes
+    /// de `sin-ronda`); sin version, como siempre.
+    #[test]
+    fn con_version_solo_escribe_lo_confirmado() {
+        use crate::ciclo::operacion::version_de_tarea;
+        let b = "TASK-001/planificacion/brainstorm/";
+        let pf = "TASK-001/planificacion/plan-final.md";
+        let md1 = md("TASK-001", "en-diseno");
+        let e = EnMemoria(BTreeMap::from([
+            ("TASK-001/tarea.md".to_owned(), md1.clone()),
+            (format!("{b}peticion-plan-1.md"), "p".to_owned()),
+            (pf.to_owned(), "plan v1\n".to_owned()),
+            ("TASK-002/tarea.md".to_owned(), md("TASK-002", "en-diseno")),
+        ]));
+        let op = |id: &str, contenido: &str, v: Option<&str>| {
+            PedirCambios::nueva(id, &persona(), contenido)
+                .con_version(v)
+                .aplicar(&e)
+        };
+        let v = |plan: Option<&str>, contenido: &str| {
+            version_de_tarea(Some(&md1), &pedido_cambios(plan, contenido))
+        };
+        let buena = v(Some("plan v1\n"), "cambia a\r\n");
+        assert_eq!(buena, v(Some("plan v1\n"), "cambia a\n"));
+        assert!(op("TASK-001", "cambia a\n", Some(&buena)).is_ok_and(|c| c.len() == 1));
+        assert!(op("TASK-001", "cambia a\n", None).is_ok_and(|c| c.len() == 1));
+        for mala in [
+            v(Some("plan v2\n"), "cambia a\n"),
+            v(Some("plan v1\n"), "otra cosa\n"),
+            version_de_tarea(
+                Some("otra"),
+                &pedido_cambios(Some("plan v1\n"), "cambia a\n"),
+            ),
+        ] {
+            assert_eq!(
+                motivo(&op("TASK-001", "cambia a\n", Some(&mala))),
+                Some("version-cambiada")
+            );
+        }
+        // Sin ronda: con una version mala sale antes `version-cambiada`.
+        assert_eq!(
+            motivo(&op("TASK-002", "x\n", Some(&buena))),
+            Some("version-cambiada")
+        );
+        assert_eq!(motivo(&op("TASK-002", "x\n", None)), Some("sin-ronda"));
     }
 
     /// `tarea.md` de `id` en `estado` y en el sprint `sprint`.

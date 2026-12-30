@@ -4,12 +4,12 @@
 
 crate::i18n::textos! {
     USO_LIBERAR {
-        es: "uso: liberar [--json] TASK-NNN",
-        en: "usage: liberar [--json] TASK-NNN",
+        es: "uso: liberar [--json] TASK-NNN [--confirmar so]",
+        en: "usage: liberar [--json] TASK-NNN [--confirmar so]",
     }
     QUE_LIBERAR {
-        es: "Suelta una tarea asignada para que otra persona pueda tomarla.",
-        en: "Releases an assigned task so someone else can take it.",
+        es: "Suelta una tarea asignada para que otra persona pueda tomarla. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello; antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo.",
+        en: "Releases an assigned task so someone else can take it. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello; before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it.",
     }
     USO_REPLANIFICAR {
         es: "uso: replanificar [--json] TASK-NNN",
@@ -24,16 +24,16 @@ crate::i18n::textos! {
         en: "the worktree of {id} has unprotected work ({que}): save it and publish the branch (tc2 guardar and tc2 actualizar-rama) before sending the task back to its plan",
     }
     USO_DEPENDENCIAS {
-        es: "uso: dependencias [--json] TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]...",
-        en: "usage: dependencias [--json] TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]...",
+        es: "uso: dependencias [--json] TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]... [--confirmar so]",
+        en: "usage: dependencias [--json] TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]... [--confirmar so]",
     }
     QUE_DEPENDENCIAS {
-        es: "Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3.",
-        en: "Changes the dependencies of an unapproved task (--quitar and --poner, repeatable); it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3.",
+        es: "Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona, en su terminal (TC2_TOKEN_PERSONA) o con --confirmar so (antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo): un agente sale rechazada motivo=identidad rol=persona, codigo 3.",
+        en: "Changes the dependencies of an unapproved task (--quitar and --poner, repeatable); it requires the person, at their terminal (TC2_TOKEN_PERSONA) or with --confirmar so (before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it): an agent gets rechazada motivo=identidad rol=persona, exit code 3.",
     }
     DEPENDENCIAS_SIN_PERSONA {
-        es: "dependencias solo lo lanza una persona desde su terminal, con TC2_TOKEN_PERSONA: cambiar lo que bloquea tc2 start no lo decide el agente (RR-04)",
-        en: "dependencias is only run by a person from their terminal, with TC2_TOKEN_PERSONA: changing what blocks tc2 start is not decided by the agent (RR-04)",
+        es: "dependencias solo lo lanza una persona, desde su terminal con TC2_TOKEN_PERSONA o con --confirmar so: cambiar lo que bloquea tc2 start no lo decide el agente (RR-04)",
+        en: "dependencias is only run by a person, from their terminal with TC2_TOKEN_PERSONA or with --confirmar so: changing what blocks tc2 start is not decided by the agent (RR-04)",
     }
     DEPENDENCIA_INEXISTENTE {
         es: "la dependencia {referencia} no existe en la rama de estado. No se ha cambiado nada",
@@ -44,12 +44,12 @@ crate::i18n::textos! {
         en: "the dependencies would form a cycle: {ciclo}. Nothing was changed",
     }
     USO_REASIGNAR {
-        es: "uso: reasignar [--json] TASK-NNN <login>",
-        en: "usage: reasignar [--json] TASK-NNN <login>",
+        es: "uso: reasignar [--json] TASK-NNN <login> [--confirmar so]",
+        en: "usage: reasignar [--json] TASK-NNN <login> [--confirmar so]",
     }
     QUE_REASIGNAR {
-        es: "Pasa una tarea a otra persona. Solo la lanza una persona en su terminal; el agente se rechaza con requiere-persona.",
-        en: "Hands a task over to another person. Only a person runs it at their terminal; the agent is rejected with requiere-persona.",
+        es: "Pasa una tarea a otra persona. Solo la lanza una persona, en su terminal o con --confirmar so (antes del gesto se trae origin: un login fuera de la lista o la tarea cambiada salen rechazada sin pedirlo); el agente se rechaza con requiere-persona.",
+        en: "Hands a task over to another person. Only a person runs it, at their terminal or with --confirmar so (before the gesture origin is fetched: a login off the list or a changed task are rejected without asking for it); the agent is rejected with requiere-persona.",
     }
     ACTIVA {
         es: "la tarea {id} la lleva {login} y tuvo actividad hace {dias} dias (filas de Transiciones o commits de su rama publicada): solo su dueno puede lanzar tc2 {orden} sobre ella antes de {umbral} dias sin actividad (clave dias_sin_actividad)",
@@ -62,6 +62,14 @@ crate::i18n::textos! {
     REASIGNAR_SIN_PERSONA {
         es: "reasignar {id} lo decide una persona en su terminal (tc2 reasignar con TC2_TOKEN_PERSONA), no el agente: el agente nunca asigna, tampoco su propia tarea (decision 6 del ADR F11-2); para soltar la tuya, tc2 liberar {id}",
         en: "reassigning {id} is decided by a person at their terminal (tc2 reasignar with TC2_TOKEN_PERSONA), not by the agent: the agent never assigns, not even its own task (decision 6 of ADR F11-2); to drop yours, tc2 liberar {id}",
+    }
+    LIBERAR_SIN_PERSONA {
+        es: "liberar --confirmar so solo lo confirma una persona de la lista (token de gh tras la confirmacion); el agente suelta su tarea sin --confirmar so",
+        en: "liberar --confirmar so is only confirmed by a person on the list (gh token after the confirmation); the agent releases its task without --confirmar so",
+    }
+    REASIGNAR_CONFIRMADO_SIN_PERSONA {
+        es: "reasignar solo lo lanza una persona, desde su terminal con TC2_TOKEN_PERSONA o con --confirmar so (token de gh tras la confirmacion): el agente nunca asigna (decision 6 del ADR F11-2)",
+        en: "reasignar is only run by a person, from their terminal with TC2_TOKEN_PERSONA or with --confirmar so (gh token after the confirmation): the agent never assigns (decision 6 of ADR F11-2)",
     }
     FUERA_DE_LISTA {
         es: "{login} no es una persona de {ruta} en {base}: reasigna a un login de la lista (un bot o un login mal escrito no valen)",
@@ -184,8 +192,8 @@ crate::i18n::textos! {
         en: "usage: criterios [--json] TASK-NNN --criterio \"<text>\"... [--confirmar so]",
     }
     QUE_CRITERIOS {
-        es: "Reescribe los criterios de aceptacion de una tarea no empezada (planificada, o en diseno sin plan aprobado ni ronda abierta) en un commit firmado; exige a la persona por su terminal o con --confirmar so: un agente sale rechazada motivo=identidad rol=persona, codigo 3.",
-        en: "Rewrites the acceptance criteria of a task not yet started (planned, or in design without an approved plan or an open round) in a signed commit; it requires the person at their terminal or with --confirmar so: an agent gets rechazada motivo=identidad rol=persona, exit code 3.",
+        es: "Reescribe los criterios de aceptacion de una tarea no empezada (planificada, o en diseno sin plan aprobado ni ronda abierta) en un commit firmado; exige a la persona por su terminal o con --confirmar so (antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo): un agente sale rechazada motivo=identidad rol=persona, codigo 3.",
+        en: "Rewrites the acceptance criteria of a task not yet started (planned, or in design without an approved plan or an open round) in a signed commit; it requires the person at their terminal or with --confirmar so (before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it): an agent gets rechazada motivo=identidad rol=persona, exit code 3.",
     }
     CRITERIOS_SIN_PERSONA {
         es: "criterios solo lo lanza una persona, desde su terminal con TC2_TOKEN_PERSONA o con --confirmar so: cambiar lo que se acepta de una tarea no lo decide el agente (RR-04)",
@@ -204,8 +212,8 @@ crate::i18n::textos! {
         en: "usage: ronda-extra [--json] TASK-NNN \"<reason>\" [--confirmar so]",
     }
     QUE_RONDA_EXTRA {
-        es: "Anota en ## Rondas extra una ronda de revision mas para una tarea en curso o en revision, con quien la autoriza; exige a la persona por su terminal o con --confirmar so: un agente sale rechazada motivo=identidad rol=persona, codigo 3.",
-        en: "Adds to ## Rondas extra one more review round for a task in progress or under review, with who authorizes it; it requires the person at their terminal or with --confirmar so: an agent gets rechazada motivo=identidad rol=persona, exit code 3.",
+        es: "Anota en ## Rondas extra una ronda de revision mas para una tarea en curso o en revision, con quien la autoriza; exige a la persona por su terminal o con --confirmar so (antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo): un agente sale rechazada motivo=identidad rol=persona, codigo 3.",
+        en: "Adds to ## Rondas extra one more review round for a task in progress or under review, with who authorizes it; it requires the person at their terminal or with --confirmar so (before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it): an agent gets rechazada motivo=identidad rol=persona, exit code 3.",
     }
     RONDA_EXTRA_SIN_PERSONA {
         es: "ronda-extra solo lo lanza una persona, desde su terminal con TC2_TOKEN_PERSONA o con --confirmar so: subir el tope de rondas de revision no lo decide el agente (RR-04)",

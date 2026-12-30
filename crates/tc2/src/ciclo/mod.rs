@@ -43,7 +43,9 @@
 //!   salen sin esperar al push) y el worktree de la tarea en este clon: con
 //!   trabajo sin publicar, `rechazada motivo=sin-publicar` sin escribir
 //!   nada (D4). Publicada, el worktree se quita como en `descartar`. La rama
-//!   no se toca nunca: la siguiente persona la retoma con `start`.
+//!   no se toca nunca: la siguiente persona la retoma con `start`. Con
+//!   `--confirmar so` (TASK-291), antes el camino confirmado
+//!   ([`dejar_en_con`]); `dependencias`, igual ([`con_persona`]).
 //!
 //! - `replanificar [--json] TASK-NNN` (TASK-234): devuelve una tarea
 //!   `en-curso` a `en-diseno` con `plan_aprobado: false` ([`liberar`]), con
@@ -305,11 +307,16 @@ pub fn orden_pausa(
     pausa_en(e, id, reanudar, &o)
 }
 
-/// `liberar TASK-NNN` (sin `--json`, que quita `lib.rs`).
-pub fn orden_liberar(args: &[String], e: &Entorno<'_>) -> Informe {
+/// `liberar TASK-NNN` (sin `--json` ni `--confirmar so`, que quita
+/// `lib.rs` y llega como `c`, TASK-291): [`dejar_en_con`].
+pub fn orden_liberar(
+    args: &[String],
+    e: &Entorno<'_>,
+    c: Option<&crate::presencia::Confirmacion<'_>>,
+) -> Informe {
     let u = |motivo: &str| uso(LIBERAR, motivo, &txt::USO_LIBERAR);
     match crate::tarea::id_unico(args) {
-        Ok(id) => dejar_en(e, id, None),
+        Ok(id) => dejar_en_con(e, id, None, c),
         Err(motivo) => u(motivo),
     }
 }
@@ -372,11 +379,17 @@ pub const OPCION_PONER: &str = "--poner";
 /// (TASK-253, sin `--json`, que quita `lib.rs`): los argumentos antes de
 /// nada (sin `--quitar` ni `--poner`, `uso motivo=sin-cambios-pedidos`; una
 /// opcion sin valor, `sin-dependencia`; otra cosa, `argumentos-de-mas`).
-/// Despues el remoto y quien la lanza, que tiene que ser una persona (si no,
-/// `rechazada motivo=identidad rol=persona`, sin escribir) y la operacion en
-/// seco y publicada. Lo que se avisa (una dependencia descartada) va en
-/// `avisos`.
-pub fn orden_dependencias(args: &[String], e: &Entorno<'_>, avisos: &mut Vec<Mensaje>) -> Informe {
+/// Despues la persona, por terminal o confirmada ([`con_persona`]; sin
+/// ella, `rechazada motivo=identidad rol=persona`, sin escribir; con `c`,
+/// `--confirmar so` de TASK-291, que quita `lib.rs`, la version de la tarea
+/// con [`dependencias::pedido`]) y la operacion en seco y publicada. Lo que
+/// se avisa (una dependencia descartada) va en `avisos`.
+pub fn orden_dependencias(
+    args: &[String],
+    e: &Entorno<'_>,
+    avisos: &mut Vec<Mensaje>,
+    c: Option<&crate::presencia::Confirmacion<'_>>,
+) -> Informe {
     let u = |motivo: &str| uso(dependencias::NOMBRE, motivo, &txt::USO_DEPENDENCIAS);
     let (id, resto) = match crate::tarea::id_primero(args) {
         Ok(par) => par,
@@ -398,7 +411,26 @@ pub fn orden_dependencias(args: &[String], e: &Entorno<'_>, avisos: &mut Vec<Men
     if quitar.is_empty() && poner.is_empty() {
         return u("sin-cambios-pedidos");
     }
-    let i = match paso_dependencias(e, id, &quitar, &poner, avisos) {
+    // La puerta de `start` es esta lista: un agente (o `tc2 auto`) no la
+    // abre para si mismo. Sin variable de escape.
+    let r = con_persona(
+        e,
+        (
+            dependencias::NOMBRE,
+            crate::presencia::Verbo::Dependencias,
+            id,
+        ),
+        &txt::DEPENDENCIAS_SIN_PERSONA,
+        (c, &dependencias::pedido(&quitar, &poner)),
+        |quien, version| {
+            let op = dependencias::CambiarDependencias::nueva(id, quien, &quitar, &poner, e.ahora)
+                .con_version(version);
+            let t = en_seco_y_publicada(e, &op)?;
+            avisos.extend(crate::alta::aviso_descartadas(&op.descartadas()));
+            Ok(t.con_lista("dependencias", op.resultantes()))
+        },
+    );
+    let i = match r {
         Ok(i) | Err(i) => i,
     };
     let mut i = como_orden(i, dependencias::NOMBRE, "id", id);
@@ -406,28 +438,6 @@ pub fn orden_dependencias(args: &[String], e: &Entorno<'_>, avisos: &mut Vec<Men
     // `new` e `import`.
     crate::alta::referencia_a_uso(&mut i);
     i
-}
-
-fn paso_dependencias(
-    e: &Entorno<'_>,
-    id: &str,
-    quitar: &[String],
-    poner: &[String],
-    avisos: &mut Vec<Mensaje>,
-) -> Result<Informe, Informe> {
-    let g = e.git;
-    git::traer(g, e.dir, dependencias::NOMBRE)?;
-    // La puerta de `start` es esta lista: un agente (o `tc2 auto`) no la
-    // abre para si mismo. Sin variable de escape.
-    let quien = crate::identidad::exigir_persona(
-        dependencias::NOMBRE,
-        &txt::DEPENDENCIAS_SIN_PERSONA,
-        (e.quien)(),
-    )?;
-    let op = dependencias::CambiarDependencias::nueva(id, &quien, quitar, poner, e.ahora);
-    let t = en_seco_y_publicada(e, &op)?;
-    avisos.extend(crate::alta::aviso_descartadas(&op.descartadas()));
-    Ok(t.con_lista("dependencias", op.resultantes()))
 }
 
 /// La operacion `op` en seco sobre el estado leido (sus rechazos, sin
@@ -454,7 +464,7 @@ fn en_seco_y_publicada(e: &Entorno<'_>, op: &dyn Operacion) -> Result<Informe, I
 ///   ([`crate::identidad::exigir_persona`] con `sin_persona`); `paso` sin
 ///   version.
 /// - Con `c` (`--confirmar so`), lo comun del camino confirmado
-///   ([`crate::presencia::previo_confirmado`], TASK-265): el cerrojo de la
+///   ([`previo_de_tarea`], TASK-265 y TASK-291): el cerrojo de la
 ///   confirmacion del usuario hasta el final, la version de la tarea con el
 ///   texto `nuevo` que se va a escribir ([`operacion::version_de_tarea`])
 ///   antes y despues de traer el remoto (si cambio, `version-cambiada` sin
@@ -468,28 +478,58 @@ fn con_persona(
     (c, nuevo): (Option<&crate::presencia::Confirmacion<'_>>, &str),
     paso: impl FnOnce(&crate::identidad::Quien, Option<&str>) -> Result<Informe, Informe>,
 ) -> Result<Informe, Informe> {
-    use crate::presencia as p;
     let Some(c) = c else {
         git::traer(e.git, e.dir, op)?;
         let quien = crate::identidad::exigir_persona(op, sin_persona, (e.quien)())?;
         return paso(&quien, None);
     };
-    let leer = |_: bool| -> Result<Vec<Result<String, Informe>>, Informe> {
+    let previo = previo_de_tarea(e, (op, verbo, id), sin_persona, c, &|_, _| {
+        Ok(nuevo.to_owned())
+    })?;
+    git::traer(e.git, e.dir, op)?;
+    let version = version_de(&previo, op)?;
+    paso(&previo.quien, Some(&version))
+}
+
+/// Lo comun del camino confirmado sobre la tarea `id`
+/// ([`crate::presencia::previo_confirmado`], TASK-265; generalizado en
+/// TASK-291 para `liberar`, `reasignar`, `dependencias` y `approve
+/// --pedir-cambios`): la version de la tarea es la de su `tarea.md` con lo
+/// que da `nuevo` sobre la vista ([`operacion::version_de_tarea`]), antes y
+/// despues de traer el remoto (si cambio, `version-cambiada` sin gesto); con
+/// `tras` (tras traer), `nuevo` puede ademas rechazar sin gesto lo que solo
+/// se sabe con el remoto al dia (el `fuera-de-lista` de `reasignar`).
+/// Despues, el desafio de `verbo` y quien es tras el gesto (solo la persona,
+/// con `sin_persona`). El [`crate::presencia::Previo`] (con el cerrojo de la
+/// confirmacion) se tiene hasta escribir.
+pub(crate) fn previo_de_tarea(
+    e: &Entorno<'_>,
+    (op, verbo, id): (&str, crate::presencia::Verbo, &str),
+    sin_persona: &'static Texto,
+    c: &crate::presencia::Confirmacion<'_>,
+    nuevo: &dyn Fn(&dyn Estado, bool) -> Result<String, Informe>,
+) -> Result<crate::presencia::Previo, Informe> {
+    let leer = |tras: bool| -> Result<Vec<Result<String, Informe>>, Informe> {
         let vista = estado::leer(e.git, e.dir)?;
         let md = vista
             .leer(&format!("{id}/tarea.md"))
             .map_err(|f| f.informe(op))?;
-        Ok(vec![Ok(operacion::version_de_tarea(md.as_deref(), nuevo))])
+        let texto = nuevo(&vista, tras)?;
+        Ok(vec![Ok(operacion::version_de_tarea(md.as_deref(), &texto))])
     };
     let traer = || git::traer(e.git, e.dir, op).map(|_| ());
-    let previo = p::previo_confirmado(c, (op, verbo, &[id]), sin_persona, &leer, &traer, &[])
-        .map_err(|(_, i)| i)?;
-    git::traer(e.git, e.dir, op)?;
-    // Sin version no se escribe nada (falla cerrado).
-    let Some((_, version)) = previo.versiones.first() else {
-        return Err(Informe::nuevo(op, Resultado::Error));
-    };
-    paso(&previo.quien, Some(version))
+    crate::presencia::previo_confirmado(c, (op, verbo, &[id]), sin_persona, &leer, &traer, &[])
+        .map_err(|(_, i)| i)
+}
+
+/// La version confirmada de la unica tarea de `previo`; sin ella, `error`
+/// de `op` (sin version no se escribe nada: falla cerrado).
+pub(crate) fn version_de(previo: &crate::presencia::Previo, op: &str) -> Result<String, Informe> {
+    previo
+        .versiones
+        .first()
+        .map(|(_, v)| v.clone())
+        .ok_or_else(|| Informe::nuevo(op, Resultado::Error))
 }
 
 /// Opcion de `criterios` con un criterio nuevo (repetible).
@@ -590,33 +630,98 @@ pub fn orden_ronda_extra(
     como_orden(i, ronda_extra::NOMBRE, "id", id)
 }
 
-/// `reasignar TASK-NNN <login>` (sin `--json`, que quita `lib.rs`). Sin
-/// login, `uso motivo=sin-login`. Nada se lee ni se escribe antes. Solo la
-/// lanza una persona en su terminal: la operacion rechaza al agente con
+/// `reasignar TASK-NNN <login>` (sin `--json` ni `--confirmar so`, que
+/// quita `lib.rs` y llega como `c`, TASK-291). Sin login, `uso
+/// motivo=sin-login`. Nada se lee ni se escribe antes. Solo la lanza una
+/// persona, en su terminal o confirmada: la operacion rechaza al agente con
 /// `requiere-persona` (TASK-286, N20 del ADR F11-2).
-pub fn orden_reasignar(args: &[String], e: &Entorno<'_>) -> Informe {
+pub fn orden_reasignar(
+    args: &[String],
+    e: &Entorno<'_>,
+    c: Option<&crate::presencia::Confirmacion<'_>>,
+) -> Informe {
     let u = |motivo: &str| uso(REASIGNAR, motivo, &txt::USO_REASIGNAR);
     match crate::tarea::id_primero(args) {
         Err(motivo) => u(motivo),
         Ok((_, [])) => u("sin-login"),
-        Ok((id, [login])) => dejar_en(e, id, Some(login)),
+        Ok((id, [login])) => dejar_en_con(e, id, Some(login), c),
         Ok(_) => u("argumentos-de-mas"),
     }
 }
 
 /// `liberar` (sin `destino`) o `reasignar` a `destino` de la tarea `id` en
-/// el repo de `e`. `reasignar` solo lo lanza una persona (TASK-286); el
-/// rechazo del agente sale en seco, sin escribir.
+/// el repo de `e`, por terminal ([`dejar_en_con`] sin confirmacion).
+/// `reasignar` solo lo lanza una persona (TASK-286); el rechazo del agente
+/// sale en seco, sin escribir.
 pub fn dejar_en(e: &Entorno<'_>, id: &str, destino: Option<&str>) -> Informe {
+    dejar_en_con(e, id, destino, None)
+}
+
+/// [`dejar_en`]; con `c` (`--confirmar so`, TASK-291), por el camino
+/// confirmado ([`previo_de_tarea`]): la version de la tarea con
+/// [`liberar::PEDIDO_LIBERAR`] o [`liberar::pedido_reasignar`] antes y
+/// despues de traer el remoto, el destino en la lista tras traerlo
+/// (`fuera-de-lista` sin gesto), el gesto y quien es (solo la persona);
+/// despues, lo de siempre ([`paso_dejar`], con su `fetch`) con esa persona y
+/// esa version, que la operacion vuelve a comprobar al escribir. Lo que
+/// necesita saber quien es (`activa`, `requiere-persona`, `sin-publicar`)
+/// sale tras el gesto, sin escribir.
+pub fn dejar_en_con(
+    e: &Entorno<'_>,
+    id: &str,
+    destino: Option<&str>,
+    c: Option<&crate::presencia::Confirmacion<'_>>,
+) -> Informe {
     let nombre = if destino.is_some() {
         REASIGNAR
     } else {
         LIBERAR
     };
-    let i = match paso_dejar(e, id, destino) {
+    let r = match c {
+        None => paso_dejar(e, id, destino, None),
+        Some(c) => dejar_confirmado(e, id, destino, c),
+    };
+    let i = match r {
         Ok(i) | Err(i) => i,
     };
     como_orden(i, nombre, "id", id)
+}
+
+fn dejar_confirmado(
+    e: &Entorno<'_>,
+    id: &str,
+    destino: Option<&str>,
+    c: &crate::presencia::Confirmacion<'_>,
+) -> Result<Informe, Informe> {
+    use crate::presencia::Verbo;
+    let (nombre, verbo, sin_persona, pedido) = match destino {
+        Some(l) => (
+            REASIGNAR,
+            Verbo::Reasignar,
+            &txt::REASIGNAR_CONFIRMADO_SIN_PERSONA,
+            liberar::pedido_reasignar(l),
+        ),
+        None => (
+            LIBERAR,
+            Verbo::Liberar,
+            &txt::LIBERAR_SIN_PERSONA,
+            liberar::PEDIDO_LIBERAR.to_owned(),
+        ),
+    };
+    let previo = previo_de_tarea(e, (nombre, verbo, id), sin_persona, c, &|_, tras| {
+        if tras && let Some(l) = destino {
+            destino_de(e, l)?;
+        }
+        Ok(pedido.clone())
+    })?;
+    let version = version_de(&previo, nombre)?;
+    let quien = previo.quien.clone();
+    let confirmado = move || Ok(quien.clone());
+    let e = Entorno {
+        quien: &confirmado,
+        ..*e
+    };
+    paso_dejar(&e, id, destino, Some(&version))
 }
 
 /// La persona de la lista de la base con ese login (sin distinguir
@@ -669,7 +774,12 @@ impl Dejada {
     }
 }
 
-fn paso_dejar(e: &Entorno<'_>, id: &str, destino: Option<&str>) -> Result<Informe, Informe> {
+fn paso_dejar(
+    e: &Entorno<'_>,
+    id: &str,
+    destino: Option<&str>,
+    version: Option<&str>,
+) -> Result<Informe, Informe> {
     let g = e.git;
     let nombre = if destino.is_some() {
         REASIGNAR
@@ -694,15 +804,12 @@ fn paso_dejar(e: &Entorno<'_>, id: &str, destino: Option<&str>) -> Result<Inform
         .as_ref()
         .is_some_and(|x| x.misma_persona(&quien.asignado()));
     let op = match a {
-        Some(a) => Dejada::Reasignar(Reasignar::nueva(
-            id,
-            &quien,
-            a,
-            e.ahora,
-            actividad_rama,
-            dias,
-        )),
-        None => Dejada::Liberar(Liberar::nueva(id, &quien, e.ahora, actividad_rama, dias)),
+        Some(a) => Dejada::Reasignar(
+            Reasignar::nueva(id, &quien, a, e.ahora, actividad_rama, dias).con_version(version),
+        ),
+        None => Dejada::Liberar(
+            Liberar::nueva(id, &quien, e.ahora, actividad_rama, dias).con_version(version),
+        ),
     };
     // En seco sobre lo leido: los rechazos, sin esperar al push.
     let cambia = match op.op().aplicar(&vista) {

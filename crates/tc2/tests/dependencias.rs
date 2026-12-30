@@ -48,7 +48,7 @@ fn como_ana(f: &Fixture, a: &Path, args: &[&str]) -> (String, Vec<String>) {
     let args: Vec<String> = args.iter().map(|s| (*s).to_owned()).collect();
     let mut avisos: Vec<Mensaje> = Vec::new();
     let linea = como_persona(a, f.entorno_ssh(), cuenta(1001, "ana"), |e| {
-        orden_dependencias(&args, e, &mut avisos)
+        orden_dependencias(&args, e, &mut avisos, None)
     });
     (linea, avisos.iter().map(|m| m.texto(Idioma::Es)).collect())
 }
@@ -188,4 +188,111 @@ fn next_deja_de_listar_la_dependencia_de_una_descartada_tras_repuntar() {
     let (c, out) = tc2(&f, &a, &["next"]);
     assert_eq!(c, Some(0), "{out}");
     assert_eq!(valor(&out, "depende-de-descartada"), None, "{out}");
+}
+
+// --- TASK-291: `dependencias` con `--confirmar so` ---
+
+/// El agente como `quien` del entorno: el camino confirmado no lo usa.
+fn agente() -> Result<tc2::identidad::Quien, tc2::contrato::Informe> {
+    Ok(tc2::identidad::Quien::Agente(cuenta(1001, "ana")))
+}
+
+/// `dependencias TASK-003 --quitar TASK-002 --poner TASK-001` en `a` por el
+/// camino confirmado con `c`.
+fn confirmado(f: &Fixture, a: &Path, c: &tc2::presencia::Confirmacion<'_>) -> String {
+    let args: Vec<String> = ["TASK-003", "--quitar", "TASK-002", "--poner", "TASK-001"]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+    comun::remoto::con_quien(a, f.entorno_ssh(), &agente, tc2::fecha::ahora(), |e| {
+        orden_dependencias(&args, e, &mut Vec::new(), Some(c))
+    })
+}
+
+/// Criterio 1 de TASK-291: con cada veredicto que no concede, `dependencias
+/// --confirmar so` sale con su linea entera y su motivo, sin escribir (huella
+/// intacta tras el `fetch` previo), con un solo desafio de `dependencias` y
+/// sin token ni resolver.
+#[test]
+fn t291_dependencias_sin_firma_no_escribe() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, no_conceden, resolver};
+    let f = Fixture::nueva("dependencias-291-sin-firma");
+    let (bare, a) = con_descartada(&f);
+    f.git_ssh(&a, &["fetch", "-q", "origin"]);
+    let antes = f.huella(&bare, &a);
+    for (v, motivo) in no_conceden() {
+        let r = Registro::default();
+        let confirmador = Fijo::nuevo(v.clone(), &r);
+        let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+        let resolver = resolver(&r, cuenta(1001, "ana"));
+        let usuario = f.carpeta_usuario();
+        let c = tc2::presencia::Confirmacion {
+            confirmador: &confirmador,
+            fuente: &fuente,
+            resolver: &resolver,
+            carpeta_usuario: Some(&usuario),
+        };
+        let out = confirmado(&f, &a, &c);
+        assert_eq!(
+            out,
+            format!("dependencias rechazada id=TASK-003 motivo={motivo}"),
+            "{v:?}"
+        );
+        assert_eq!(f.huella(&bare, &a), antes, "{v:?}");
+        assert_eq!(r.cuantas("confirmar dependencias TASK-003 "), 1, "{v:?}");
+        assert_eq!(
+            r.lineas().len(),
+            1,
+            "sin token ni resolver: {:?}",
+            r.lineas()
+        );
+    }
+}
+
+/// Criterio 2 de TASK-291: si la tarea publicada cambio desde otro clon,
+/// `dependencias --confirmar so` lo ve al traer antes del gesto
+/// (`version-cambiada` sin desafio ni token y sin escribir). Control
+/// positivo: relanzado, escribe la lista pedida con un solo desafio.
+#[test]
+fn t291_dependencias_version_remota_distinta_no_pide_el_gesto() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("dependencias-291-remota");
+    let (bare, a) = con_descartada(&f);
+    let b = f.clon_github(&bare, "b");
+    comun::remoto::editar(&f, &b, "TASK-003", "Tres", "Tres bis");
+    let antes = f.punta(&bare);
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let out = confirmado(&f, &a, &c);
+    assert_eq!(
+        out,
+        "dependencias rechazada id=TASK-003 motivo=version-cambiada"
+    );
+    assert!(r.lineas().is_empty(), "ni gesto ni token: {:?}", r.lineas());
+    assert_eq!(f.punta(&bare), antes);
+
+    let out = confirmado(&f, &a, &c);
+    assert!(
+        out.starts_with("dependencias ok id=TASK-003 commit="),
+        "{out}"
+    );
+    assert_eq!(valor(&out, "dependencias"), Some("TASK-001"), "{out}");
+    assert_eq!(
+        r.cuantas("confirmar dependencias TASK-003 "),
+        1,
+        "{:?}",
+        r.lineas()
+    );
+    let md = f.publicado(&bare, "TASK-003/tarea.md");
+    assert!(md.contains("Tres bis") && md.contains("TASK-001"), "{md}");
+    assert!(!md.contains("TASK-002"), "{md}");
 }

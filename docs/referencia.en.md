@@ -8,7 +8,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 |---|---|
 | [`actualizar`](#actualizar) | With --cli, updates tc2 itself to the latest or to the given version. With --simular and --plan <hash> it migrates the project: from 0.16 to 2.0, or the 2.x config to a new format in a commit on the local branch actualizar/cadena (unpublished: you open the PR), and --deshacer discards it before the merge. Chain rejections: migracion-pendiente (an unfinished 0.16 migration), rama-cadena-previa, tabla-mal-formada, salto-no-soportado and paso-fallido; for --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso and rama-previa-ausente. If the branch switch fails it ends with vuelta-atras=hecha or vuelta-atras=parada with what to do by hand. |
 | [`actualizar-rama`](#actualizar-rama) | Brings the new changes of its base into the task branch. |
-| [`approve`](#approve) | Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger. With several IDs and --vistas (the seen version of each plan), a batch of up to 5 with a single challenge and one commit per task: it is rejected whole before the gesture if a plan changed (motivo=version-cambiada) and it stops at the first failure (one line per task and the closing line lote=N hechas=k). |
+| [`approve`](#approve) | Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger. Before the gesture origin is fetched: if what is published changed from what the clone had (or from --vistas), rechazada motivo=version-cambiada without asking for it. With --pedir-cambios and --confirmar so, the person confirms the requested changes (verb pedir-cambios). With several IDs and --vistas (the seen version of each plan), a batch of up to 5 with a single challenge and one commit per task: it is rejected whole before the gesture if a plan changed (motivo=version-cambiada) and it stops at the first failure (one line per task and the closing line lote=N hechas=k). |
 | [`auto`](#auto) | Takes a task through its whole cycle in automatic mode, stopping at the human gates. |
 | [`autorrevision`](#autorrevision) | Adds a 4D self-review line to ## Autorrevision of a task in progress or under review. |
 | [`ayuda`](#ayuda) | Lists the tc2 commands or explains one; it is the same as docs/referencia.en.md. |
@@ -16,20 +16,20 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`carril`](#carril) | Gives the effective lane of a change (paths and task) with the base policy and, with --base, enforces the lane gates; it is what the carril check publishes, from a caller on workflow_run of verificacion (docs/ci/carril.md). |
 | [`compatible`](#compatible) | Says whether this tc2 supports a range of protocol versions. |
 | [`confiar`](#confiar) | Trusts a command from the repo configuration so tc2 can run it; it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
-| [`criterios`](#criterios) | Rewrites the acceptance criteria of a task not yet started (planned, or in design without an approved plan or an open round) in a signed commit; it requires the person at their terminal or with --confirmar so: an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
-| [`dependencias`](#dependencias) | Changes the dependencies of an unapproved task (--quitar and --poner, repeatable); it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
+| [`criterios`](#criterios) | Rewrites the acceptance criteria of a task not yet started (planned, or in design without an approved plan or an open round) in a signed commit; it requires the person at their terminal or with --confirmar so (before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
+| [`dependencias`](#dependencias) | Changes the dependencies of an unapproved task (--quitar and --poner, repeatable); it requires the person, at their terminal (TC2_TOKEN_PERSONA) or with --confirmar so (before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
 | [`descartar`](#descartar) | Discards a task with its reason, without deleting it. |
 | [`desinstalar`](#desinstalar) | Removes tc2 from the machine or the project; with --simular it only shows the plan. |
 | [`doctor`](#doctor) | Checks that the machine and the project are ready to work. |
 | [`espejo`](#espejo) | Copies the board into a platform issue for people who do not use tc2. |
 | [`estimar`](#estimar) | Estimates the duration of a task or measures the error of its estimate. |
-| [`finish`](#finish) | Merges the task PR if its gates are green and marks the task as finished. Only the person closes it, from their terminal or with --confirmar so; the agent is rejected with motivo=identidad rol=persona. With --confirmar so (Windows, only with modo_revision: local), without a terminal: the person confirms with Windows Hello and the agent is rejected (motivo=identidad); with gates, rechazada motivo=modo-revision. |
+| [`finish`](#finish) | Merges the task PR if its gates are green and marks the task as finished. Only the person closes it, from their terminal or with --confirmar so; the agent is rejected with motivo=identidad rol=persona. With --confirmar so (Windows, only with modo_revision: local), without a terminal: before the gesture origin is fetched and, if the branch tip changed from what the clone had (also if the clone did not have it yet), rechazada motivo=version-cambiada without asking for it; the person confirms with Windows Hello and the agent is rejected (motivo=identidad); with gates, rechazada motivo=modo-revision. |
 | [`guardar`](#guardar) | Commits the given paths with their message. |
 | [`hallazgos`](#hallazgos) | Peer review tools: validates, groups and summarizes findings. |
 | [`identidad`](#identidad) | Says which GitHub or GitLab account you work with; you run it, in your terminal, outside the agent, with TC2_TOKEN_PERSONA. |
 | [`import`](#import) | Creates several tasks from a file. |
 | [`init`](#init) | Prepares the project to work with tc2; with --simular it only shows the plan; with --aplicar-puertas it accepts the checks of the PR that a merge commit integrated (its second parent). |
-| [`liberar`](#liberar) | Releases an assigned task so someone else can take it. |
+| [`liberar`](#liberar) | Releases an assigned task so someone else can take it. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello; before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it. |
 | [`lote`](#lote) | Chains several tasks in automatic mode with a token or time budget. |
 | [`metricas`](#metricas) | Measures time per phase, rounds, findings and tokens per task and per version. |
 | [`modelos`](#modelos) | Records in ## Modelos the model each agent and session of ## Coste used, read from its transcript. |
@@ -39,14 +39,14 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`pausa`](#pausa) | Pauses a task in progress and saves a note to resume it. |
 | [`plan`](#plan) | Opens the design phase of a task and saves its plan; first, tc2 identidad with TC2_TOKEN_PERSONA, in your terminal, outside the agent. |
 | [`reanudar`](#reanudar) | Resumes a paused task. |
-| [`reasignar`](#reasignar) | Hands a task over to another person. Only a person runs it at their terminal; the agent is rejected with requiere-persona. |
+| [`reasignar`](#reasignar) | Hands a task over to another person. Only a person runs it, at their terminal or with --confirmar so (before the gesture origin is fetched: a login off the list or a changed task are rejected without asking for it); the agent is rejected with requiere-persona. |
 | [`release`](#release) | Publishes a version: opens and merges the develop to main PR with its notes. |
 | [`replanificar`](#replanificar) | Sends a task in progress back to its plan (unapproved) to redo it, keeping its branch and worktree. |
 | [`resultado`](#resultado) | Writes the ## Resultado of a task under review with the text of a file. |
 | [`review`](#review) | Pushes the task branch and opens its PR for review. |
 | [`revisoras`](#revisoras) | Picks the reviewers that apply to the changed paths. |
 | [`roadmap`](#roadmap) | Shows the order of the tasks by dependencies, for the whole team. |
-| [`ronda-extra`](#ronda-extra) | Adds to ## Rondas extra one more review round for a task in progress or under review, with who authorizes it; it requires the person at their terminal or with --confirmar so: an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
+| [`ronda-extra`](#ronda-extra) | Adds to ## Rondas extra one more review round for a task in progress or under review, with who authorizes it; it requires the person at their terminal or with --confirmar so (before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it): an agent gets rechazada motivo=identidad rol=persona, exit code 3. |
 | [`seleccion`](#seleccion) | Shows the roles that apply to a task, without writing anything. |
 | [`start`](#start) | Takes a task and opens its branch. |
 | [`status`](#status) | Summarizes the state of the project in a few lines. |
@@ -71,10 +71,10 @@ tc2 actualizar-rama [--json]
 
 ## approve
 
-Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger. With several IDs and --vistas (the seen version of each plan), a batch of up to 5 with a single challenge and one commit per task: it is rejected whole before the gesture if a plan changed (motivo=version-cambiada) and it stops at the first failure (one line per task and the closing line lote=N hechas=k).
+Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger. Before the gesture origin is fetched: if what is published changed from what the clone had (or from --vistas), rechazada motivo=version-cambiada without asking for it. With --pedir-cambios and --confirmar so, the person confirms the requested changes (verb pedir-cambios). With several IDs and --vistas (the seen version of each plan), a batch of up to 5 with a single challenge and one commit per task: it is rejected whole before the gesture if a plan changed (motivo=version-cambiada) and it stops at the first failure (one line per task and the closing line lote=N hechas=k).
 
 ```text
-tc2 approve [--json] TASK-NNN [--pedir-cambios <file> | --confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>
+tc2 approve [--json] TASK-NNN [--pedir-cambios <file>] [--confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>
 ```
 
 ## auto
@@ -135,7 +135,7 @@ tc2 confiar [--json] <key>
 
 ## criterios
 
-Rewrites the acceptance criteria of a task not yet started (planned, or in design without an approved plan or an open round) in a signed commit; it requires the person at their terminal or with --confirmar so: an agent gets rechazada motivo=identidad rol=persona, exit code 3.
+Rewrites the acceptance criteria of a task not yet started (planned, or in design without an approved plan or an open round) in a signed commit; it requires the person at their terminal or with --confirmar so (before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it): an agent gets rechazada motivo=identidad rol=persona, exit code 3.
 
 ```text
 tc2 criterios [--json] TASK-NNN --criterio "<text>"... [--confirmar so]
@@ -143,10 +143,10 @@ tc2 criterios [--json] TASK-NNN --criterio "<text>"... [--confirmar so]
 
 ## dependencias
 
-Changes the dependencies of an unapproved task (--quitar and --poner, repeatable); it requires the person (TC2_TOKEN_PERSONA in their terminal): an agent gets rechazada motivo=identidad rol=persona, exit code 3.
+Changes the dependencies of an unapproved task (--quitar and --poner, repeatable); it requires the person, at their terminal (TC2_TOKEN_PERSONA) or with --confirmar so (before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it): an agent gets rechazada motivo=identidad rol=persona, exit code 3.
 
 ```text
-tc2 dependencias [--json] TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]...
+tc2 dependencias [--json] TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]... [--confirmar so]
 ```
 
 ## descartar
@@ -191,7 +191,7 @@ tc2 estimar [--json] [TASK-NNN | --error TASK-NNN]
 
 ## finish
 
-Merges the task PR if its gates are green and marks the task as finished. Only the person closes it, from their terminal or with --confirmar so; the agent is rejected with motivo=identidad rol=persona. With --confirmar so (Windows, only with modo_revision: local), without a terminal: the person confirms with Windows Hello and the agent is rejected (motivo=identidad); with gates, rechazada motivo=modo-revision.
+Merges the task PR if its gates are green and marks the task as finished. Only the person closes it, from their terminal or with --confirmar so; the agent is rejected with motivo=identidad rol=persona. With --confirmar so (Windows, only with modo_revision: local), without a terminal: before the gesture origin is fetched and, if the branch tip changed from what the clone had (also if the clone did not have it yet), rechazada motivo=version-cambiada without asking for it; the person confirms with Windows Hello and the agent is rejected (motivo=identidad); with gates, rechazada motivo=modo-revision.
 
 ```text
 tc2 finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so] (tokens of each phase's subagents)
@@ -239,10 +239,10 @@ tc2 init [--simular] [--aplicar-puertas] [--json]
 
 ## liberar
 
-Releases an assigned task so someone else can take it.
+Releases an assigned task so someone else can take it. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello; before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it.
 
 ```text
-tc2 liberar [--json] TASK-NNN
+tc2 liberar [--json] TASK-NNN [--confirmar so]
 ```
 
 ## lote
@@ -319,10 +319,10 @@ tc2 reanudar [--json] TASK-NNN
 
 ## reasignar
 
-Hands a task over to another person. Only a person runs it at their terminal; the agent is rejected with requiere-persona.
+Hands a task over to another person. Only a person runs it, at their terminal or with --confirmar so (before the gesture origin is fetched: a login off the list or a changed task are rejected without asking for it); the agent is rejected with requiere-persona.
 
 ```text
-tc2 reasignar [--json] TASK-NNN <login>
+tc2 reasignar [--json] TASK-NNN <login> [--confirmar so]
 ```
 
 ## release
@@ -375,7 +375,7 @@ tc2 roadmap [--comparar | --escribir | --grafo] [--json]
 
 ## ronda-extra
 
-Adds to ## Rondas extra one more review round for a task in progress or under review, with who authorizes it; it requires the person at their terminal or with --confirmar so: an agent gets rechazada motivo=identidad rol=persona, exit code 3.
+Adds to ## Rondas extra one more review round for a task in progress or under review, with who authorizes it; it requires the person at their terminal or with --confirmar so (before the gesture origin is fetched and, if the task changed, rechazada motivo=version-cambiada without asking for it): an agent gets rechazada motivo=identidad rol=persona, exit code 3.
 
 ```text
 tc2 ronda-extra [--json] TASK-NNN "<reason>" [--confirmar so]

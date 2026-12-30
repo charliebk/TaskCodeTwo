@@ -19,6 +19,9 @@
 //!   no se rechaza, como `new` e `import`.
 //! - Quitar lo ausente, poner lo presente y quitar y poner lo mismo a la vez
 //!   no cambian nada: `sin-cambios`.
+//! - Por `--confirmar so` (TASK-291), la version confirmada: la del
+//!   `tarea.md` con [`pedido`] ([`super::operacion::exigir_version`]), tras
+//!   `plan-aprobado` y antes de cualquier `sin-cambios`.
 //!
 //! Reescribe solo `dependencias` y `actualizado` ([`Lanzada::reescribir`]);
 //! sin fila en `## Transiciones` (como `resultado`: la autoria queda en el
@@ -28,7 +31,7 @@
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-use super::operacion::Lanzada;
+use super::operacion::{Lanzada, exigir_version};
 use crate::estado::{AnotacionConDueno, Cambio, Estado, Fallo, Operacion, por_estado, tarea_de};
 use crate::grafo::{Fase, ciclo_por};
 use crate::i18n::Mensaje;
@@ -54,6 +57,15 @@ pub struct CambiarDependencias {
     /// Las dependencias que deja la tarea en el ultimo intento (con
     /// cambios o sin ellos), para la salida de la orden.
     resultantes: RefCell<Vec<String>>,
+    /// La version que confirmo la persona (`--confirmar so`, TASK-291); por
+    /// terminal, ninguna.
+    version: Option<String>,
+}
+
+/// Lo que se confirma de `dependencias` junto con la version de la tarea
+/// (TASK-291, D1 del plan): `quitar=<a,b>;poner=<c>`, en el orden pedido.
+pub fn pedido(quitar: &[String], poner: &[String]) -> String {
+    format!("quitar={};poner={}", quitar.join(","), poner.join(","))
 }
 
 impl CambiarDependencias {
@@ -74,7 +86,16 @@ impl CambiarDependencias {
             poner: poner.to_vec(),
             descartadas: RefCell::new(Vec::new()),
             resultantes: RefCell::new(Vec::new()),
+            version: None,
         }
+    }
+
+    /// Solo se escribe si la version de la tarea con [`pedido`] es
+    /// `version`, la que confirmo la persona (TASK-291).
+    #[must_use]
+    pub fn con_version(mut self, version: Option<&str>) -> Self {
+        self.version = version.map(str::to_owned);
+        self
     }
 
     /// Las dependencias puestas en el ultimo intento que estan descartadas
@@ -145,6 +166,12 @@ impl Operacion for CambiarDependencias {
                 id,
             ));
         }
+        exigir_version(
+            estado,
+            (id, NOMBRE),
+            self.version.as_deref(),
+            &pedido(&self.quitar, &self.poner),
+        )?;
         if let Some(d) = self.quitar.iter().find(|d| !cabe_en_anotacion(d)) {
             return Err(invalida(id, d));
         }
@@ -528,6 +555,45 @@ mod tests {
             Some(NOMBRE.to_owned())
         );
         Ok(())
+    }
+
+    /// TASK-291, criterio 2 (unitario): con `--confirmar so` solo se escribe
+    /// con la version de la tarea de ahora y lo pedido (`quitar` y `poner`);
+    /// sin version, como siempre; con otra tarea, otro `poner` u otro
+    /// `quitar`, `version-cambiada`, tambien donde daria `sin-cambios`.
+    #[test]
+    fn con_version_solo_escribe_lo_confirmado() {
+        use super::super::operacion::version_de_tarea;
+        let e = base();
+        let md = e.0["TASK-010/tarea.md"].clone();
+        let op = |quitar: &[&str], poner: &[&str], v: Option<&str>| {
+            CambiarDependencias::nueva("TASK-010", &ana(), &s(quitar), &s(poner), T0)
+                .con_version(v)
+                .aplicar(&e)
+        };
+        let v = |quitar: &[&str], poner: &[&str]| {
+            version_de_tarea(Some(&md), &pedido(&s(quitar), &s(poner)))
+        };
+        assert_eq!(
+            pedido(&s(&["TASK-001", "TASK-002"]), &s(&["TASK-003"])),
+            "quitar=TASK-001,TASK-002;poner=TASK-003"
+        );
+        let buena = v(&["TASK-001"], &["TASK-003"]);
+        assert!(op(&["TASK-001"], &["TASK-003"], Some(&buena)).is_ok_and(|c| c.len() == 1));
+        assert!(op(&["TASK-001"], &["TASK-003"], None).is_ok_and(|c| c.len() == 1));
+        let otra_tarea =
+            version_de_tarea(Some("otra"), &pedido(&s(&["TASK-001"]), &s(&["TASK-003"])));
+        for mala in [otra_tarea, v(&["TASK-001"], &[]), v(&[], &["TASK-003"])] {
+            assert_eq!(
+                motivo(op(&["TASK-001"], &["TASK-003"], Some(&mala))),
+                "version-cambiada"
+            );
+        }
+        // Lo que daria `sin-cambios` con una version mala tampoco pasa.
+        assert_eq!(
+            motivo(op(&["TASK-003"], &[], Some(&buena))),
+            "version-cambiada"
+        );
     }
 
     /// Los rechazos de esta orden dicen lo que ella no ha hecho (no «No se ha

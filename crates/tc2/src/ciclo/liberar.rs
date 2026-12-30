@@ -29,10 +29,14 @@
 //! - [`Reasignar`]: solo `asignado_a`, a la persona de la lista que llega
 //!   ya validada; conserva el estado. Ya suya, `sin-cambios` (tambien si la
 //!   lanza el agente: no asigna ni escribe).
+//! - Por `--confirmar so` (TASK-291), la version confirmada: la del
+//!   `tarea.md` con [`PEDIDO_LIBERAR`] o [`pedido_reasignar`]
+//!   ([`super::operacion::exigir_version`]), tras el rechazo por estado y
+//!   antes de cualquier `sin-cambios`.
 
 use std::cell::RefCell;
 
-use super::operacion::Lanzada;
+use super::operacion::{Lanzada, exigir_version};
 use crate::estado::{AnotacionConDueno, Cambio, Estado, Fallo, Operacion, por_estado, tarea_de};
 use crate::i18n::Mensaje;
 use crate::i18n::catalogo::ciclo as txt;
@@ -91,6 +95,9 @@ pub struct Dejar {
     dias: u64,
     anterior: RefCell<Option<String>>,
     activa: RefCell<Option<u64>>,
+    /// La version que confirmo la persona (`--confirmar so`, TASK-291); por
+    /// terminal, ninguna.
+    version: Option<String>,
 }
 
 impl Dejar {
@@ -108,6 +115,7 @@ impl Dejar {
             dias,
             anterior: RefCell::new(None),
             activa: RefCell::new(None),
+            version: None,
         }
     }
 
@@ -121,6 +129,17 @@ impl Dejar {
     /// `activa`.
     pub fn activa(&self) -> Option<u64> {
         *self.activa.borrow()
+    }
+
+    /// Con la version confirmada, la de la tarea con `pedido` tiene que ser
+    /// ella ([`exigir_version`] a nombre de `orden`); por terminal, nada.
+    fn exigir(&self, estado: &dyn Estado, orden: &str, pedido: &str) -> Result<(), Fallo> {
+        exigir_version(
+            estado,
+            (&self.base.id, orden),
+            self.version.as_deref(),
+            pedido,
+        )
     }
 
     /// Dias sin actividad a partir de los cuales otra persona puede dejarla.
@@ -229,6 +248,25 @@ impl Liberar {
     pub fn dejar(&self) -> &Dejar {
         &self.d
     }
+
+    /// Solo se escribe si la version de la tarea con [`PEDIDO_LIBERAR`] es
+    /// `version`, la que confirmo la persona (TASK-291).
+    #[must_use]
+    pub fn con_version(mut self, version: Option<&str>) -> Self {
+        self.d.version = version.map(str::to_owned);
+        self
+    }
+}
+
+/// Lo que se confirma de `liberar` junto con la version de la tarea
+/// (TASK-291, D1 del plan): la orden, que no lleva argumentos.
+pub const PEDIDO_LIBERAR: &str = LIBERAR;
+
+/// Lo que se confirma de `reasignar` a `login` junto con la version de la
+/// tarea (TASK-291, D1): `reasignar=<login>` en minusculas, como compara la
+/// lista de personas (`BETO` y `beto` son la misma).
+pub fn pedido_reasignar(login: &str) -> String {
+    format!("{REASIGNAR}={}", login.to_lowercase())
 }
 
 impl Operacion for Liberar {
@@ -251,6 +289,7 @@ impl Operacion for Liberar {
         if !LIBERABLES.contains(&t.estado.as_str()) {
             return Err(por_estado(&self.d.base.id, &t.estado, LIBERAR, &LIBERABLES));
         }
+        self.d.exigir(estado, LIBERAR, PEDIDO_LIBERAR)?;
         if t.asignado_a.is_none() && t.estado != EN_CURSO {
             // Ya libre: nada que escribir.
             return Ok(Vec::new());
@@ -366,6 +405,14 @@ impl Reasignar {
     pub fn destino(&self) -> &Asignado {
         &self.a
     }
+
+    /// Solo se escribe si la version de la tarea con [`pedido_reasignar`]
+    /// del destino es `version`, la que confirmo la persona (TASK-291).
+    #[must_use]
+    pub fn con_version(mut self, version: Option<&str>) -> Self {
+        self.d.version = version.map(str::to_owned);
+        self
+    }
 }
 
 impl Operacion for Reasignar {
@@ -394,6 +441,8 @@ impl Operacion for Reasignar {
         if !ABIERTOS.contains(&t.estado.as_str()) {
             return Err(por_estado(&self.d.base.id, &t.estado, REASIGNAR, &ABIERTOS));
         }
+        let pedido = pedido_reasignar(self.a.login().unwrap_or_default());
+        self.d.exigir(estado, REASIGNAR, &pedido)?;
         if t.asignado_a
             .as_ref()
             .is_some_and(|x| x.misma_persona(&self.a))
@@ -822,6 +871,47 @@ mod tests {
         let op = Reasignar::nueva("TASK-001", &ana(), persona(9, "beto"), AHORA, None, 7);
         assert_eq!(motivo(&op.aplicar(&s)), Some("requiere-persona"));
         assert_eq!(op.dejar().base.dueno.login(), None);
+    }
+
+    /// TASK-291, criterio 2 (unitario): con `--confirmar so` solo se escribe
+    /// con la version de la tarea de ahora y lo pedido. `liberar`: la buena
+    /// escribe, la de otra tarea no, sin version como siempre. `reasignar`:
+    /// la de `beto` no vale para `carla`, `BETO` confirmado vale para `beto`
+    /// de la lista; y una version mala no da `sin-cambios` sobre una ya suya.
+    #[test]
+    fn con_version_solo_escribe_lo_confirmado() {
+        use super::super::operacion::version_de_tarea;
+        let antes = md("TASK-001", "en-curso", Some(ana().asignado()), 0);
+        let s = estado(&[("TASK-001", antes.clone())]);
+        let liberar = |v: Option<&str>| {
+            Liberar::nueva("TASK-001", &ana(), AHORA, None, 7)
+                .con_version(v)
+                .aplicar(&s)
+        };
+        let buena = version_de_tarea(Some(&antes), PEDIDO_LIBERAR);
+        assert!(liberar(Some(&buena)).is_ok_and(|c| c.len() == 1));
+        assert!(liberar(None).is_ok_and(|c| c.len() == 1));
+        let otra = version_de_tarea(Some("otra"), PEDIDO_LIBERAR);
+        assert_eq!(motivo(&liberar(Some(&otra))), Some("version-cambiada"));
+
+        let reasignar = |a: Asignado, v: &str| {
+            Reasignar::nueva("TASK-001", &ana_persona(), a, AHORA, None, 7)
+                .con_version(Some(v))
+                .aplicar(&s)
+        };
+        let de_beto = version_de_tarea(Some(&antes), &pedido_reasignar("BETO"));
+        assert_eq!(pedido_reasignar("BETO"), "reasignar=beto");
+        assert!(reasignar(persona(9, "beto"), &de_beto).is_ok_and(|c| c.len() == 1));
+        assert_eq!(
+            motivo(&reasignar(persona(8, "carla"), &de_beto)),
+            Some("version-cambiada")
+        );
+        // A quien ya la lleva, con una version que no es: rechazada, no
+        // `sin-cambios`.
+        assert_eq!(
+            motivo(&reasignar(persona(7, "ana"), &de_beto)),
+            Some("version-cambiada")
+        );
     }
 
     /// Las anotaciones se reconstruyen igual y las malas no.
