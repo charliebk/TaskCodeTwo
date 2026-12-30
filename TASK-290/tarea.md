@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: "simple"
 carril: "fix"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-290-trailers-del-lote-claves-reservadas-en"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M02", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:firma"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M02"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:firma"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "sonnet", skills: ["taskcodetwo:code-quality-reviewer"], regla: null, reglas: ["M02", "S09", "S11", "S12", "S14", "S16"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:firma"], avisos: ["dominio-sin-revisora:puertas-seguridad", "no-instalado:taskcodetwo:code-quality-reviewer"]}
 estimacion:
   calculada: "2026-12-30T18:15:43Z"
   nivel: "carril+complejidad+tamano"
@@ -59,3 +59,4 @@ Seguimiento de la TASK-259 (H1-H3 de su revision): fijo_valido rechaza claves re
 | 2026-12-30T17:59:50Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T18:04:36Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-30T18:15:43Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T19:18:52Z | review | automatico | agente | 0.1.0-rc.1 |
