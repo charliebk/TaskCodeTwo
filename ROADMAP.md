@@ -191,7 +191,7 @@ flowchart TD
 
 ## H0
 
-120 de 142 terminadas.
+120 de 143 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -217,6 +217,7 @@ flowchart TD
 | 327 | TASK-295 | ADR: confirmar approve y finish desde el movil cuando se trabaja en remote control | — | en revisión | @charliebk |
 | 328 | TASK-296 | T-A confirmacion remota: detector de credenciales de persona y fallo cerrado de --confirmar github | — | lista para empezar | — |
 | 329 | TASK-297 | T-B confirmacion remota: verificacion D4 pura y claves Confirmacion reservadas | — | lista para empezar | — |
+| 330 | TASK-298 | T-D confirmacion remota: puerta del plan en carril con la review D4 | TASK-297 | espera a TASK-297 | — |
 
 ```mermaid
 flowchart TD
@@ -242,6 +243,7 @@ flowchart TD
   T295["TASK-295 · ADR: confirmar approve y finish desde el movil cuando se trabaja en remote control"]:::marcha
   T296["TASK-296 · T-A confirmacion remota: detector de credenciales de persona y fallo cerrado de --confirmar github"]:::lista
   T297["TASK-297 · T-B confirmacion remota: verificacion D4 pura y claves Confirmacion reservadas"]:::lista
+  T298["TASK-298 · T-D confirmacion remota: puerta del plan en carril con la review D4"]:::espera
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T261["TASK-261"]:::terminada
@@ -287,6 +289,7 @@ flowchart TD
   T092 --> T222
   T261 --> T287
   T262 --> T294
+  T297 --> T298
   classDef lista fill:#d4f7d4,stroke:#2e7d32
   classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
