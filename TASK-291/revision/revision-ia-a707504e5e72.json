@@ -1,0 +1,95 @@
+{
+  "version": 3,
+  "tarea": "TASK-291",
+  "pr": 55,
+  "sha": "a707504e5e72a9aee6e9744665459a34ed1d79ad",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 2,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 0,
+  "nuevos": 0,
+  "persisten": 0,
+  "cerrados": 4,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 2 (incremental): 0 nuevos, 0 persisten, 4 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 0 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 0 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "I1",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/ciclo/mod.rs",
+        "linea": 427,
+        "descripcion": "Ningun test comprueba que dependencias --confirmar so no escribe si la tarea cambia durante el gesto (R3/D4): sin pasar la version a CambiarDependencias tras el gesto, todos los t291 siguen en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "                .con_version(version);",
+          "mutacion": "                .con_version(None);",
+          "test": "t291_dependencias_version_remota_distinta_no_pide_el_gesto"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "I2",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/ciclo/mod.rs",
+        "linea": 811,
+        "descripcion": "La re-comprobacion de la version al escribir en liberar --confirmar so no la prueba ningun test de integracion: quitando con_version a Liberar en paso_dejar los t291 siguen en verde (solo reasignar tiene test con durante).",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "            Liberar::nueva(id, &quien, e.ahora, actividad_rama, dias).con_version(version),",
+          "mutacion": "            Liberar::nueva(id, &quien, e.ahora, actividad_rama, dias),",
+          "test": "t291_reasignar_con_la_tarea_cambiada_durante_el_gesto_no_escribe"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "I3",
+        "severidad": "IMPORTANTE",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/plan/mod.rs",
+        "linea": 801,
+        "descripcion": "Ningun test comprueba que approve --pedir-cambios --confirmar so no escribe si el plan o la tarea cambian durante el gesto: pasando None en vez de la version confirmada todos los t291 siguen en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        paso_pedir_cambios(&e, id, &contenido, Some(&version))",
+          "mutacion": "        paso_pedir_cambios(&e, id, &contenido, None)",
+          "test": "t291_pedir_cambios_confirmado_firma_su_verbo"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "M1",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/plan/mod.rs",
+        "linea": 486,
+        "descripcion": "Con un id invalido, approve --pedir-cambios f --confirmar so cae al comodin y da argumentos-de-mas en vez de id-invalido.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "tc2 approve TASK-1 --pedir-cambios cambios.md --confirmar so",
+          "esperado": "approve uso motivo=id-invalido",
+          "obtenido": "approve uso motivo=argumentos-de-mas"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    }
+  ],
+  "origen": "local"
+}
