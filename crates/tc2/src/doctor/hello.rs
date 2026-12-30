@@ -155,7 +155,7 @@ fn salida_de(programa: &str, args: &[&str]) -> Result<Option<String>, String> {
     match s.status.code() {
         Some(0) => Ok(Some(stdout)),
         Some(1) if stdout.trim().is_empty() => Ok(None),
-        c => Err(format!("{programa}: codigo {c:?}")),
+        c => Err(format!("{programa}:codigo={c:?}")),
     }
 }
 
@@ -244,7 +244,7 @@ mod tests {
         // Sin la clave (`reg` sale con 1 y nada): sin cara.
         assert_eq!(linea("", Some(SID)), ok);
         assert_eq!(
-            hallazgo(&Err("reg.exe: sin respuesta".to_owned())).linea(),
+            hallazgo(&Err("reg.exe:sin-respuesta".to_owned())).linea(),
             "entorno hello no-comprobado motivo=hello-ilegible"
         );
         assert_eq!(
