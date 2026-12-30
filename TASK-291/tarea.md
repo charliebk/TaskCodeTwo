@@ -51,6 +51,7 @@ Troceo de la TASK-265 (parte b del plan): las ordenes de tarea approve --pedir-c
 ## Autorrevision
 
 - 4D — 0c44b0b3: helper buscado (previo_confirmado, con_persona, exigir_version, sacar_confirmar, paso_dejar), usos buscados (Desafio::nuevo 4, orden_dependencias 2, dejar_en 9, paso_pedir_cambios 2), criterios citados (1, 2, 3 y remanentes M1/M2 de la 265), 20 tests mutados (19 muertos; el segundo fetch tras el gesto es equivalente)
+- 4D ronda 2 — a707504e: helper buscado (Fijo.durante y el test de reasignar ampliado en bucle, sin duplicar), usos buscados (con_version en paso_dejar, CambiarDependencias y paso_pedir_cambios), criterios citados (I1, I2, I3, M1 de rev1), 4 tests mutados
 
 ## Transiciones
 
