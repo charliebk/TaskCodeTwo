@@ -48,6 +48,10 @@ Peticion de Carlos (2026-12-30): cuando trabaja con Claude Code en remote contro
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — daf30aa0: helper buscado (Desafio, puerta_d6a, aprobadores y fijo_valido citados para reutilizar; ningun formato nuevo), usos buscados (adendas TASK-245 de F11-1 y F1-6, indice README), criterios citados (ADR con alternativas y amenaza, PoC con motivo de no hacer P1, tareas listadas), 0 tests mutados (solo documentacion)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
