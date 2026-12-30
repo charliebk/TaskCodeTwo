@@ -59,11 +59,16 @@ dice la linea. No decide ninguna fase ni ninguna parada; las decide el CLI
    - `accion=continuar` sin `delegar`: repite.
    - `accion=detener` o `accion=preguntar`: para y dile a la persona
      `fase`, `motivo` y, si hay, `pr`. `motivo=merge-pr` es «PR listo»: el
-     merge lo hace la persona (`finish`). Dile tambien los tokens de los
-     subagentes que lanzaste en cada fase (diseno, implementacion,
-     revision), sin contar tu propia sesion (esa la mide `tc2 pausa
-     --sesion`): la persona los pasa al cerrar con `finish TASK-NNN
-     --tokens diseno=N,implementacion=N,revision=N`.
+     merge lo hace la persona (`finish`), que anota solo los tokens de los
+     subagentes de la tarea leyendo las transcripciones de Claude Code
+     (`agentes=<n>` en su linea; tu propia sesion la mide `tc2 pausa
+     --sesion`). Para eso, la descripcion de cada subagente que lances
+     lleva el ID `TASK-NNN` de la tarea y ningun otro (p. ej. «Revisar la
+     TASK-NNN»): sin el ID, o con dos, sus tokens no se cuentan. Si alguno
+     no lo llevo, dile a la persona los tokens por fase de todos tus
+     subagentes para `finish TASK-NNN --tokens
+     diseno=N,implementacion=N,revision=N` (con `--tokens` gana esa cifra y
+     `finish` no lee ninguno).
 3. Nunca lances `approve`, `finish`, `gh pr merge` ni nada que integre: son
    puertas de la persona en cualquier modo.
 

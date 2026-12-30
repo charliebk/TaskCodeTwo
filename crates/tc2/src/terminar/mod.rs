@@ -50,9 +50,13 @@
 //!    `develop` del principal al dia (`develop=`).
 //!
 //! Linea: `finish ok id=TASK-NNN rama=<r> [pr=<n>] [tag=vX.Y.Z
-//! changelog=<escrito|sin-cambios> [vuelta=<n>]]
-//! worktree=<...> develop=<actualizado|al-dia|no-actualizado
-//! develop-motivo=<m>>`. Detras, el resumen de la tarea
+//! changelog=<escrito|sin-cambios> [vuelta=<n>]] [tokens=<...>]
+//! [agentes=<n>|omitido:<motivo>] worktree=<...>
+//! develop=<actualizado|al-dia|no-actualizado develop-motivo=<m>>`. `agentes=` sale
+//! cuando cierra con la carpeta de Claude Code (TASK-262): los subagentes
+//! de la tarea que leyo en sus transcripciones
+//! ([`crate::transcripcion::agentes_de_tarea`]) y anoto en el commit del
+//! cierre. Detras, el resumen de la tarea
 //! ([`Resumen`]: estimado frente a real por fase, tokens, rondas y
 //! hallazgos); con `--json`, en el hermano `resumen`.
 
@@ -397,6 +401,7 @@ fn paso(
             .diagnostico(&txt_presencia::MODO_REVISION_CI));
     }
     let vista = estado::leer(g, dir)?;
+    let con_tokens = !tokens.is_empty();
     let mut op = Terminar::nueva(id, &quien, e.base.ahora)
         .con_modo(modo)
         .con_tokens(tokens);
@@ -407,8 +412,10 @@ fn paso(
     };
     // 2 y 3. Si falta terminarla, el merge (o el que ya hizo la persona).
     let mut claves: Vec<(&str, String)> = Vec::new();
+    let mut cuerpo = None;
     if pendiente {
-        let (t, _) = estado::tarea_de(&vista, id).map_err(|f| f.informe(NOMBRE))?;
+        let (t, c) = estado::tarea_de(&vista, id).map_err(|f| f.informe(NOMBRE))?;
+        cuerpo = Some(c);
         let (rama, base) = revision::rama_y_base(&t, NOMBRE, &txt::CARRIL_NO_SOPORTADO, false)?;
         // TASK-258 (D3): el hotfix no se integra por `--confirmar so`. Ya se
         // rechazo antes del gesto (TASK-289); aqui otra vez por si la rama
@@ -456,6 +463,21 @@ fn paso(
         };
         op.con_commits(commits)
     };
+    // TASK-262: los subagentes de la tarea en las transcripciones de Claude
+    // Code de esta maquina, leidos antes de la transaccion (R10). Con
+    // `--tokens` gana la cifra a mano y no se leen (D5): `Terminar` lo dice.
+    let op = match (e.claude, &cuerpo) {
+        (Some(_), Some(_)) if con_tokens => op.con_agentes(Vec::new()),
+        (Some(claude), Some(c)) => {
+            let hasta_ms = i64::try_from(e.base.ahora)
+                .unwrap_or(i64::MAX)
+                .saturating_mul(1000);
+            op.con_agentes(crate::transcripcion::agentes_de_tarea(
+                claude, &principal, id, c, hasta_ms,
+            ))
+        }
+        _ => op,
+    };
     let con_claves = |mut i: Informe| {
         for (k, v) in &claves {
             i = i.con(k, v.as_str());
@@ -472,6 +494,13 @@ fn paso(
     let mut i = con_claves(tr);
     if let Some(t) = op.tokens_resultado() {
         i = i.con("tokens", t);
+    }
+    if let Some(r) = op.agentes_resultado() {
+        let valor = match r {
+            Ok(n) => n.to_string(),
+            Err(motivo) => format!("omitido:{motivo}"),
+        };
+        i = i.con("agentes", valor);
     }
     let i = ciclo::con_worktree(i, g, &principal, dir, id);
     let d = git::actualizar_principal(g, dir, DEVELOP);

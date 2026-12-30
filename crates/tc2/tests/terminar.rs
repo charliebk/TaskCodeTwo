@@ -50,8 +50,8 @@ use comun::catalogo::{caso, comprobar_catalogo, texto_de};
 use comun::http_mock::{Mock, Simulada};
 use comun::plataforma::{Apuntes, Nada, Parcial};
 use comun::terminar::{
-    catalogo, guardar_informe_de, guardar_informe_verde, lanzar_como, mergear, pr_de,
-    rellenar_resultado, revisar,
+    catalogo, guardar_informe_de, guardar_informe_verde, lanzar_como, lanzar_con_claude, mergear,
+    pr_de, rellenar_resultado, revisar,
 };
 use comun::{CONFIG_REVISOR, Fixture, escribir};
 use tc2::contrato::{Informe, Resultado};
@@ -702,6 +702,59 @@ fn finish_sin_puertas_cierra_la_rama_mergeada_sin_conectar() {
     assert_eq!(i.valor("rama"), Some(RAMA));
     assert_eq!(i.valor("pr"), None);
     assert_eq!(estado_en(&f, &bare), "terminada");
+}
+
+/// Un subagente sintetico de Claude Code en `claude` (TASK-262): su
+/// `meta.json` con `descripcion` y su transcripcion, que arranca ahora en
+/// `cwd` con `uso` en una linea de `claude-opus-5-5`.
+fn subagente(claude: &Path, aid: &str, descripcion: &str, cwd: &Path, uso: [u64; 4]) {
+    let dir = claude.join("projects/p/s/subagents");
+    std::fs::create_dir_all(&dir).unwrap();
+    let meta = serde_json::json!({ "description": descripcion });
+    std::fs::write(dir.join(format!("agent-{aid}.meta.json")), meta.to_string()).unwrap();
+    let ts = tc2::fecha::instante(tc2::fecha::ahora());
+    let [e, cw, cr, s] = uso;
+    let primera =
+        serde_json::json!({"type": "user", "timestamp": ts, "cwd": cwd.to_string_lossy()});
+    let asistente = serde_json::json!({"type": "assistant", "message": {"id": "m1",
+        "model": "claude-opus-5-5", "usage": {"input_tokens": e,
+        "cache_creation_input_tokens": cw, "cache_read_input_tokens": cr, "output_tokens": s}}});
+    std::fs::write(
+        dir.join(format!("agent-{aid}.jsonl")),
+        format!("{primera}\n{asistente}\n"),
+    )
+    .unwrap();
+}
+
+/// T3 de TASK-262: sin puertas y con la carpeta de Claude Code, `finish`
+/// anota en el commit del cierre el subagente de la tarea (arrancado tras
+/// la `review`, fase revision) y no el de otra: `agentes=1`,
+/// `tokens_revision`, su fila `agente:` y su modelo en `## Modelos`.
+#[test]
+fn t262_finish_sin_puertas_registra_los_subagentes_de_la_carpeta_de_claude() {
+    let f = Fixture::nueva("finish-t262");
+    let g = f.git();
+    let (bare, clon, _wt) = en_revision_local(&f, &g);
+    mergear_a_mano(&f, &bare, "persona");
+    let claude = f.raiz.join("claude");
+    subagente(&claude, "t1", "Revisar la TASK-001", &clon, [4, 3, 2, 1]);
+    subagente(&claude, "t2", "Revisar la TASK-002", &clon, [400, 0, 0, 0]);
+
+    let i = lanzar_con_claude(&g, &clon, (&ana_persona, Some(&claude)), &Nada, |e| {
+        terminar::terminar_en(e, FEATURE.id).0
+    });
+
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(i.valor("agentes"), Some("1"), "{}", i.linea());
+    let md = tarea_en(&f, &bare);
+    assert!(md.contains("\ntokens_revision: 10\n"), "{md}");
+    assert!(md.contains("\ntokens_diseno: null\n"), "{md}");
+    assert!(
+        md.contains("| revision | agente:t1 | 4 | 3 | 2 | 1 | - | 10 | - | - |\n"),
+        "{md}"
+    );
+    assert!(!md.contains("agente:t2"), "{md}");
+    assert!(md.contains("| agente:t1 | claude-opus-5-5 |\n"), "{md}");
 }
 
 /// TASK-209c criterio 1: sin puertas y sin mergear, con el PR de la rama

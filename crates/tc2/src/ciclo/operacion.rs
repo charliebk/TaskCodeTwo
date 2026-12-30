@@ -41,7 +41,9 @@
 //!   informes `origen: local` ([`crate::revision::guardar::admitido`]) y,
 //!   con el commit que mergeo la persona ([`Terminar::con_merge`]; en `Ci`
 //!   desde TASK-209d), solo cuenta el informe de ese commit
-//!   ([`md_del_commit`]).
+//!   ([`md_del_commit`]). TASK-262: con los subagentes de la tarea leidos
+//!   por `finish` ([`Terminar::con_agentes`]), sus filas `agente:<id>`,
+//!   `tokens_<fase>` y `## Modelos` entran en el mismo commit del cierre.
 
 use std::cell::{Cell, RefCell};
 
@@ -61,8 +63,10 @@ use crate::revision::Modo;
 use crate::revision::guardar::{informes_de_ultima_ronda, md_del_commit};
 use crate::tarea::{
     ABIERTOS, Aplicado, Asignado, Coste, Cuerpo, DESCARTADA, EN_REVISION, PAUSA, REANUDAR,
-    Retomada, TERMINADA, Tarea, Uso, anotar_operaciones_git, anotar_tokens_de_finish,
+    Retomada, TERMINADA, Tarea, Uso, anotar_agentes, anotar_operaciones_git,
+    anotar_tokens_de_finish,
 };
+use crate::transcripcion::Agente;
 
 /// Nombre de `descartar`, de su operacion y de su fila de transicion.
 pub const DESCARTAR: &str = "descartar";
@@ -310,6 +314,12 @@ pub struct Terminar {
     /// Lo que paso con `tokens` en el ultimo intento: `registrados` u
     /// `omitido:<motivo>`; `None` sin la opcion.
     tokens_resultado: Cell<Option<&'static str>>,
+    /// Los subagentes de la tarea leidos por `finish` en las transcripciones
+    /// de Claude Code (TASK-262); `None` si no se leyeron.
+    agentes: Option<Vec<Agente>>,
+    /// Lo que paso con `agentes` en el ultimo intento: cuantos se anotaron
+    /// o el motivo por el que no; `None` si no se leyeron.
+    agentes_resultado: Cell<Option<Result<usize, &'static str>>>,
 }
 
 impl Terminar {
@@ -337,7 +347,26 @@ impl Terminar {
             mergeado: None,
             tokens: Vec::new(),
             tokens_resultado: Cell::new(None),
+            agentes: None,
+            agentes_resultado: Cell::new(None),
         }
+    }
+
+    /// Los subagentes de la tarea (TASK-262,
+    /// [`crate::transcripcion::agentes_de_tarea`]), que entran en el mismo
+    /// commit del cierre ([`anotar_agentes`]) salvo con `--tokens` (gana la
+    /// cifra a mano, D5).
+    #[must_use]
+    pub fn con_agentes(mut self, agentes: Vec<Agente>) -> Self {
+        self.agentes = Some(agentes);
+        self
+    }
+
+    /// Lo que hicieron los subagentes en el ultimo intento: `Ok(n)` con los
+    /// que se anotaron o `Err(motivo)` (`con-tokens`, `ya-terminada`,
+    /// `fuera-de-rango`, `fase-invalida`); `None` si no se leyeron.
+    pub fn agentes_resultado(&self) -> Option<Result<usize, &'static str>> {
+        self.agentes_resultado.get()
     }
 
     /// Los tokens por fase de `finish --tokens` (TASK-233), que entran en el
@@ -408,13 +437,18 @@ impl Operacion for Terminar {
 
     fn aplicar(&self, estado: &dyn Estado) -> Result<Vec<Cambio>, Fallo> {
         self.tokens_resultado.set(None);
+        self.agentes_resultado.set(None);
         let (mut t, mut cuerpo) = self.base.tarea(estado, TERMINAR)?;
         match t.estado.as_str() {
             // Ya terminada (un `finish` repetido tras el merge): nada, y los
-            // tokens tampoco (TASK-233: solo entran en el `finish` que cierra).
+            // tokens tampoco (TASK-233: solo entran en el `finish` que cierra;
+            // los subagentes, igual, TASK-262).
             TERMINADA => {
                 if !self.tokens.is_empty() {
                     self.tokens_resultado.set(Some("omitido:ya-terminada"));
+                }
+                if self.agentes.is_some() {
+                    self.agentes_resultado.set(Some(Err("ya-terminada")));
                 }
                 return Ok(Vec::new());
             }
@@ -462,6 +496,16 @@ impl Operacion for Terminar {
                 Err("fuera-de-rango") => "omitido:fuera-de-rango",
                 Err(_) => "omitido:fase-invalida",
             }));
+        }
+        // TASK-262: los subagentes leidos, solo sin `--tokens` (D5); un fallo
+        // no tumba el cierre: no se anota ninguno y se dice el motivo.
+        if let Some(agentes) = &self.agentes {
+            let r = if self.tokens.is_empty() {
+                anotar_agentes(&mut t, &mut cuerpo, &instante(self.base.ahora), agentes)
+            } else {
+                Err("con-tokens")
+            };
+            self.agentes_resultado.set(Some(r));
         }
         let cambios = self.base.escribir_con(t, cuerpo, TERMINAR, |t, c| {
             let medida = error_de_tarea(t, c, self.commits.de_tarea(id));
@@ -976,6 +1020,143 @@ mod tests {
             .seccion("Resultado")
             .map(|s| s.texto.clone());
         assert_eq!(seccion.as_deref(), Some(resultado));
+    }
+
+    /// Un subagente leido por `finish` (TASK-262).
+    fn agente(id: &str, fase: &'static str, uso: [u64; 4], modelo: Option<&str>) -> Agente {
+        Agente {
+            id: id.to_owned(),
+            fase,
+            uso: Uso::de_campos(uso),
+            modelo: modelo.map(str::to_owned),
+        }
+    }
+
+    /// El frontmatter y el cuerpo de un `tarea.md` escrito.
+    fn leida(escrito: &str) -> Result<(Tarea, Cuerpo), String> {
+        match crate::tarea::leer(escrito) {
+            Ok(crate::tarea::Documento::Formato2(t, c)) => Ok((t, c)),
+            otro => Err(format!("{otro:?}")),
+        }
+    }
+
+    /// T2 de TASK-262 (unitario): el `finish` que cierra anota los
+    /// subagentes de las tres fases en el mismo `tarea.md`: `tokens_<fase>`
+    /// exactos (implementacion, la suma de dos), una fila `agente:<id>` con
+    /// su desglose cada uno y su modelo en `## Modelos`; el `agente:` ya
+    /// anotado no se repite. Con `--tokens`, los agentes no entran; dos de
+    /// la misma fase que juntos se salen del rango no escriben ninguno sin
+    /// tumbar el cierre; ya terminada, nada.
+    #[test]
+    fn t262_finish_registra_los_tokens_de_todas_las_fases() -> Result<(), String> {
+        let ya = "| 2026-11-10T10:00:00Z | implementacion | agente:ya | 1 | 2 | 3 | 1 | - | 7 | - | - |\n";
+        let base = md("TASK-001", "en-revision", Some(ana().asignado())).replace(
+            "<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>",
+            "Hecho.",
+        ) + "\n## Coste\n\n| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |\n|---|---|---|---|---|---|---|---|---|---|---|\n"
+            + ya;
+        let s = con_informes(base.clone(), &[('a', 1)]);
+        let agentes = vec![
+            agente("d1", "diseno", [1, 2, 3, 4], Some("claude-opus-5-5")),
+            agente("ya", "implementacion", [1000, 0, 0, 0], Some("otro")),
+            agente(
+                "i1",
+                "implementacion",
+                [10, 0, 0, 5],
+                Some("claude-sonnet-5-5"),
+            ),
+            agente("i2", "implementacion", [0, 20, 0, 0], None),
+            agente("r1", "revision", [100, 0, 0, 0], Some("claude-haiku-5-5")),
+        ];
+        let op = Terminar::nueva("TASK-001", &ana(), AHORA).con_agentes(agentes.clone());
+        let (t, c) = leida(&texto(&op.aplicar(&s)))?;
+        assert_eq!(op.agentes_resultado(), Some(Ok(4)));
+        assert_eq!(t.estado, TERMINADA);
+        assert_eq!(
+            (t.tokens_diseno, t.tokens_implementacion, t.tokens_revision),
+            (Some(10), Some(35), Some(100))
+        );
+        let filas: Vec<(&str, &str, Vec<&str>)> = c
+            .costes()
+            .iter()
+            .map(|f| (f.fase, f.fuente, f.numeros.to_vec()))
+            .collect();
+        let fecha = crate::fecha::instante(AHORA);
+        assert_eq!(
+            filas,
+            vec![
+                (
+                    "implementacion",
+                    "agente:ya",
+                    vec!["1", "2", "3", "1", "-", "7"]
+                ),
+                ("diseno", "agente:d1", vec!["1", "2", "3", "4", "-", "10"]),
+                (
+                    "implementacion",
+                    "agente:i1",
+                    vec!["10", "0", "0", "5", "-", "15"]
+                ),
+                (
+                    "implementacion",
+                    "agente:i2",
+                    vec!["0", "20", "0", "0", "-", "20"]
+                ),
+                (
+                    "revision",
+                    "agente:r1",
+                    vec!["100", "0", "0", "0", "-", "100"]
+                ),
+            ]
+        );
+        assert!(
+            c.escribir()
+                .contains(&format!("| {fecha} | diseno | agente:d1 |"))
+        );
+        let modelos: Vec<(String, String)> = c.modelos().into_iter().collect();
+        assert_eq!(
+            modelos,
+            [
+                ("agente:d1", "claude-opus-5-5"),
+                ("agente:i1", "claude-sonnet-5-5"),
+                ("agente:r1", "claude-haiku-5-5"),
+            ]
+            .map(|(f, m)| (f.to_owned(), m.to_owned()))
+        );
+
+        // Con `--tokens` gana la cifra a mano (D5).
+        let op = Terminar::nueva("TASK-001", &ana(), AHORA)
+            .con_tokens(vec![("diseno", 5)])
+            .con_agentes(agentes);
+        let (t, c) = leida(&texto(&op.aplicar(&s)))?;
+        assert_eq!(op.agentes_resultado(), Some(Err("con-tokens")));
+        assert_eq!((t.tokens_diseno, t.tokens_revision), (Some(5), None));
+        assert_eq!(c.costes().len(), 2);
+
+        // Juntos fuera de rango: ninguno, y la tarea se cierra igual.
+        let mitad = 1u64 << 52;
+        let op = Terminar::nueva("TASK-001", &ana(), AHORA).con_agentes(vec![
+            agente("g1", "revision", [mitad, 0, 0, 0], None),
+            agente("g2", "revision", [mitad, 0, 0, 0], None),
+        ]);
+        let (t, c) = leida(&texto(&op.aplicar(&s)))?;
+        assert_eq!(op.agentes_resultado(), Some(Err("fuera-de-rango")));
+        assert_eq!((t.estado.as_str(), t.tokens_revision), (TERMINADA, None));
+        assert_eq!(c.costes().len(), 1);
+
+        // Ya terminada: nada.
+        let cerrada = md("TASK-001", "terminada", Some(ana().asignado()));
+        let op = Terminar::nueva("TASK-001", &ana(), AHORA).con_agentes(vec![agente(
+            "d1",
+            "diseno",
+            [1, 0, 0, 0],
+            None,
+        )]);
+        assert_eq!(
+            op.aplicar(&estado(&[("TASK-001", cerrada)])),
+            Ok(Vec::new())
+        );
+        assert_eq!(op.agentes_resultado(), Some(Err("ya-terminada")));
+        Ok(())
     }
 
     /// TASK-055c criterios 1 y 2 (unitario): con `## Resultado` relleno y

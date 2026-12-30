@@ -75,8 +75,9 @@ fn generaciones(grafo: &HashMap<String, (Vec<String>, i64)>) -> HashMap<String, 
     gen_
 }
 
-/// Si `c` es de palabra (`\w` de Python).
-fn de_palabra(c: char) -> bool {
+/// Si `c` es de palabra (`\w` de Python). Tambien la usa
+/// [`crate::transcripcion`] (TASK-262).
+pub(crate) fn de_palabra(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
 }
 
