@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["consola"]
 complejidad: "simple"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-288-poc-n6b-contencion-de-permisos-de-la"
@@ -60,6 +60,15 @@ Medir si --restricted, --tools o reglas deny de claude impiden que la consola de
 - 4D — d8f53e4c: helper buscado (banderas, JSON de contencion, lista blanca del entorno y formato de informe de la N6 reutilizados; lanzar.ps1 de la N6 ya borrado), usos buscados (adendas TASK-269 y TASK-285 de F11-2 pieza 4), criterios citados (tres variantes, sin herencia con hash, veredicto en adenda), 0 tests mutados (sin codigo Rust; medicion con control positivo V0)
 - 4D ronda 2 — e73e0eae: helper buscado (Get-Paso corregido en su sitio, sin duplicar), usos buscados (pasos 1, 2 y 3 y regla D5), criterios citados (R1, R2, R3 de la ronda 1), 1 test mutado (jsonl sintetico del borde R1 da a=False; la evidencia real reclasificada da resumen identico)
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 70 | 10 | 60 | 6.24 | 7.24 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 47 | 8 | 39 | 5.05 | 6.05 |
+| total | 124 | 17 | 107 | 6.11 | 7.11 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -68,3 +77,4 @@ Medir si --restricted, --tools o reglas deny de claude impiden que la consola de
 | 2026-12-30T19:35:29Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-30T19:36:59Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T19:46:39Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T19:54:25Z | finish | automatico | persona | 0.1.0-rc.1 |
