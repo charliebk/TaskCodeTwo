@@ -900,12 +900,29 @@ fn resolver_quien_con(
     })
 }
 
+/// Quien es tras el gesto del camino confirmado (TASK-245): siempre
+/// [`resolver_quien_con`] con `tty=true`, aunque el proceso no tenga
+/// terminal (la accion del panel lanza el hijo sin ella). Con terminal,
+/// [`identidad::resolver`] trae antes la rama base y la lista de personas es
+/// la de ahora; con `false` valdria una lista vieja del clon (H3 de la
+/// revision de TASK-245, corregido en TASK-257).
+fn resolver_tras_el_gesto(
+    (dir, g, ahora): (&std::path::Path, &git::Git, u64),
+    credenciales: Box<dyn plataforma::Credenciales>,
+) -> git::Paso<identidad::Quien> {
+    resolver_quien_con((dir, g, ahora), credenciales, true)
+}
+
 /// La confirmacion real de `approve` y `finish` (TASK-245), de `criterios`
 /// y `ronda-extra` (TASK-261) y de `liberar`, `reasignar`, `dependencias` y
 /// `approve --pedir-cambios` (TASK-291), con `--confirmar so`: la firma del desafio
-/// con la clave de `user.signingkey` por el `ssh-keygen` del sistema, el
-/// token de `gh auth token` y quien es por [`resolver_quien_con`] con
-/// terminal. Nada de esto lo elige el entorno. El cerrojo de la
+/// con la clave de `user.signingkey` por el `ssh-keygen` del sistema (ruta
+/// absoluta), el token de `gh auth token` y quien es por
+/// [`resolver_tras_el_gesto`]. Ni el confirmador ni la fuente del token los
+/// elige una variable de entorno; `gh` si sale del `PATH` (H4 de TASK-245,
+/// descartado en TASK-257: el token se lee solo tras el gesto y pasa por
+/// [`identidad::exigir_persona`], y un `gh` del `PATH` solo puede dar un
+/// token que el propio usuario ya tiene, A5 del ADR F11-1). El cerrojo de la
 /// confirmacion vive en la raiz de datos del usuario (TASK-266).
 fn con_confirmacion<T>(
     e: &toma::Entorno<'_>,
@@ -924,7 +941,7 @@ fn con_confirmacion_en<T>(
     let carpeta = entorno_de_variables().raiz_de_datos();
     let firma = presencia::FirmaSsh::del_sistema(g, dir);
     let resolver =
-        |c: Box<dyn plataforma::Credenciales>| resolver_quien_con((dir, g, ahora), c, true);
+        |c: Box<dyn plataforma::Credenciales>| resolver_tras_el_gesto((dir, g, ahora), c);
     let fuente = presencia::GhAuthToken { git: g, dir };
     f(&presencia::Confirmacion {
         confirmador: &firma,
@@ -1193,8 +1210,16 @@ fn orden_doctor(args: &[String], json: bool, idioma: Idioma) -> Salida {
         git: &g,
         conectar: &conectar,
         claude: claude.as_deref(),
+        hello: lector_hello(presencia::disponible(cfg!(windows))),
     };
     doctor::orden(args, json, idioma, &e)
+}
+
+/// El lector de Windows Hello de `doctor` (TASK-257): solo donde hay
+/// confirmacion del SO ([`presencia::disponible`]); fuera, `None` y ningun
+/// hallazgo `entorno hello` (D5).
+fn lector_hello(es_windows: bool) -> Option<&'static dyn doctor::hello::Biometria> {
+    es_windows.then_some(&doctor::hello::BiometriaDelSistema as &dyn doctor::hello::Biometria)
 }
 
 /// Catalogo de produccion: reconstruye las operaciones de la rama de estado
@@ -1260,6 +1285,47 @@ fn orden_new(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// T2.3 (TASK-257): `doctor` lleva lector de Windows Hello solo donde
+    /// hay confirmacion del SO.
+    #[test]
+    fn t257_doctor_mira_hello_solo_en_windows() {
+        assert!(lector_hello(false).is_none());
+        assert!(lector_hello(true).is_some());
+    }
+
+    /// T3.1 (TASK-257, H3 de TASK-245): tras el gesto se resuelve con
+    /// terminal, que trae antes la rama base de `origin` (un `git fetch` en
+    /// el registro del puerto), aunque el proceso no tenga terminal.
+    #[test]
+    fn t257_resolver_tras_el_gesto_va_con_terminal() -> git::prueba::R<()> {
+        let raiz = git::prueba::carpeta("t257-tras-el-gesto")?;
+        git::prueba::aislar(&raiz)?;
+        git::prueba::sh(&raiz, &raiz, &["init", "-q", "--bare", "origen.git"])?;
+        git::prueba::sh(&raiz, &raiz, &["init", "-q", "-b", "develop", "clon"])?;
+        let clon = raiz.join("clon");
+        let origen = raiz.join("origen.git");
+        let url = origen.to_str().ok_or("ruta no UTF-8")?;
+        git::prueba::sh(&raiz, &clon, &["remote", "add", "origin", url])?;
+        git::prueba::sh(
+            &raiz,
+            &clon,
+            &["commit", "-q", "--allow-empty", "-m", "uno"],
+        )?;
+        git::prueba::sh(&raiz, &clon, &["push", "-q", "origin", "develop"])?;
+        let g = git::Git::nuevo().con_entorno(git::prueba::entorno(&raiz));
+        // Sin plataforma reconocible acaba en error; importa lo que lanzo.
+        let _ = resolver_tras_el_gesto(
+            (&clon, &g, 0),
+            Box::new(plataforma::CredencialesFijas::nuevas()),
+        );
+        let registro = g.registro();
+        assert!(
+            registro.iter().any(|l| l.starts_with("git fetch")),
+            "{registro:?}"
+        );
+        Ok(())
+    }
 
     /// TASK-286 (D4): `descartar`, `liberar` y `reasignar` borran el progreso
     /// de la tarea; el resto de ordenes de una tarea lo refrescan.

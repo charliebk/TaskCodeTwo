@@ -27,6 +27,7 @@
 pub mod capacidades;
 mod entorno;
 mod estado;
+pub mod hello;
 pub mod legado;
 pub mod personas;
 pub mod plataforma;
@@ -350,6 +351,9 @@ pub struct Entorno<'a> {
     /// inventario. `None`: no se sabe; el `doctor` normal no agrega los
     /// recursos y `--recursos` lo dice como `no-comprobado`.
     pub claude: Option<&'a Path>,
+    /// Lector de la biometria de Windows Hello (TASK-257). `None`: no se
+    /// mira (fuera de Windows, D5) y no hay hallazgo `entorno hello`.
+    pub hello: Option<&'a dyn hello::Biometria>,
 }
 
 /// Todas las comprobaciones. `Err` solo si no se puede ni empezar (fuera de
@@ -390,6 +394,10 @@ pub fn comprobar(e: &Entorno<'_>) -> Result<(Vec<Hallazgo>, Resumen), Informe> {
     hs.extend(estado::instalacion(e.git, e.dir));
     let (h, plataforma, capacidades) = plataforma::comprobar(e);
     hs.extend(h);
+    // Con la cara, el gesto de `--confirmar so` es presencia (TASK-257).
+    if let Some(b) = e.hello {
+        hs.push(hello::hallazgo(&b.factores()));
+    }
     if e.claude.is_some() {
         hs.push(recursos::agregado(e));
     }
