@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: []
 complejidad: null
 carril: "fix"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-262-diagnosticar-el-hueco-de-tokens-de-las"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M02", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:palabra:token"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M02"], senales: ["puertas-seguridad:palabra:token"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "sonnet", skills: ["taskcodetwo:code-quality-reviewer"], regla: null, reglas: ["M02", "S09", "S11", "S12", "S14", "S16"], senales: ["puertas-seguridad:palabra:token"], avisos: ["dominio-sin-revisora:puertas-seguridad", "no-instalado:taskcodetwo:code-quality-reviewer", "desviacion:crates/tc2/src/i18n/catalogo/terminar.rs", "desviacion:crates/tc2/src/tarea/mod.rs"]}
 estimacion:
   calculada: "2026-12-30T22:15:32Z"
   nivel: "carril"
@@ -58,3 +58,4 @@ La TASK-213 midio 38 de 276 tareas terminadas de TaskCodeTwo con tokens null des
 | 2026-12-30T21:27:30Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T21:39:47Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-30T22:15:32Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T23:24:19Z | review | automatico | agente | 0.1.0-rc.1 |
