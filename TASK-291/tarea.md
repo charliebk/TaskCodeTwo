@@ -48,6 +48,10 @@ Troceo de la TASK-265 (parte b del plan): las ordenes de tarea approve --pedir-c
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 0c44b0b3: helper buscado (previo_confirmado, con_persona, exigir_version, sacar_confirmar, paso_dejar), usos buscados (Desafio::nuevo 4, orden_dependencias 2, dejar_en 9, paso_pedir_cambios 2), criterios citados (1, 2, 3 y remanentes M1/M2 de la 265), 20 tests mutados (19 muertos; el segundo fetch tras el gesto es equivalente)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
