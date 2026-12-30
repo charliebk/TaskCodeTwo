@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "tarea": "TASK-257",
+  "pr": 60,
+  "sha": "67ff3077c1e532c2ad68e311f4abcb019ee69482",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 2,
+  "nuevos": 2,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 2 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 2 MENOR; rechazados: 2; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 2 | 2 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/lib.rs",
+        "linea": 1213,
+        "descripcion": "Ningun test fija que orden_doctor pase el lector de Hello: con hello: None siguen en verde los t257_ de lib y de tests/doctor.rs; el criterio 2 pide test de que tc2 doctor avisa y solo se prueban comprobar y lector_hello por separado.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "hello: lector_hello(presencia::disponible(cfg!(windows))),",
+          "mutacion": "hello: None,",
+          "test": "tests::t257_doctor_mira_hello_solo_en_windows"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R3",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/doctor/hello.rs",
+        "linea": 163,
+        "descripcion": "reg.exe sale con codigo 1 y stdout vacio tanto si la clave no existe como si el acceso esta denegado; el segundo caso se trata como sin cara y da ok en vez de no-comprobado (no reproducido: exigiria tocar el ACL del registro).",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "reg query HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WinBio /s sale con codigo 1, stdout vacio y stderr 'ERROR: Acceso denegado.'",
+          "esperado": "entorno hello no-comprobado motivo=hello-ilegible",
+          "obtenido": "entorno hello ok"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
