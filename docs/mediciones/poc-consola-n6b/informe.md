@@ -219,8 +219,8 @@ blanca; con estas banderas la única lista blanca expresable para la shell es
    `claude purge <raiz>\repo-prueba --dry-run` responde «No Claude Code project
    data found» (R7 no ocurre). `--max-budget-usd 0.05` no llegó a actuar (el
    mayor gasto fue 0,0034).
-7. **La línea `result` no siempre empieza por `"type"`** (en V0 empezó por
-   `"duration_api_ms"`): N8 tiene que analizar el JSON, no comparar prefijos.
+7. **La línea `result` no empieza por `"type"`**: en las cinco corridas empezó
+   por `"duration_api_ms"`. N8 tiene que analizar el JSON, no comparar prefijos.
 
 ## Desviaciones del plan
 
@@ -232,8 +232,10 @@ blanca; con estas banderas la única lista blanca expresable para la shell es
 2. **Purga sin `-y`**: el `--dry-run` no encontró datos del proyecto, así que no
    hubo nada que borrar.
 3. `medir.ps1` añade `-SoloClasificar` (rehace `resumen.tsv` sin llamar al
-   modelo) y un tope de 6 corridas contando los `.jsonl` de `evidencia\`, para
-   que el revisor no gaste por error.
+   modelo) y un tope de 6 corridas contando los `.jsonl` de `<Raiz>\evidencia\`.
+   El tope es **por `-Raiz`**: con una raíz nueva parte de cero, así que no
+   protege de una corrida completa en otra carpeta; el presupuesto global de D7
+   lo vigila quien lanza el script.
 
 ## Límites
 
