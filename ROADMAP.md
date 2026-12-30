@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-262 (en curso)
-- **Listas para empezar:** TASK-133, TASK-260, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-293
+- **Listas para empezar:** TASK-133, TASK-260, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-293, TASK-295
 - **Hitos sin título:** H0
 
 ## En curso
@@ -189,7 +189,7 @@ flowchart TD
 
 ## H0
 
-120 de 139 terminadas.
+120 de 140 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -212,6 +212,7 @@ flowchart TD
 | 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | lista para empezar | — |
 | 325 | TASK-293 | Hello acepto la firma -sk sin gesto en un equipo solo con PIN: reproducir y explicar | — | lista para empezar | — |
 | 326 | TASK-294 | Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19 | TASK-262 | espera a TASK-262 | — |
+| 327 | TASK-295 | ADR: confirmar approve y finish desde el movil cuando se trabaja en remote control | — | lista para empezar | — |
 
 ```mermaid
 flowchart TD
@@ -234,6 +235,7 @@ flowchart TD
   T287["TASK-287 · tc2 criterios con tarea.md en CRLF y test de la seccion en singular"]:::lista
   T293["TASK-293 · Hello acepto la firma -sk sin gesto en un equipo solo con PIN: reproducir y explicar"]:::lista
   T294["TASK-294 · Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19"]:::espera
+  T295["TASK-295 · ADR: confirmar approve y finish desde el movil cuando se trabaja en remote control"]:::lista
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T261["TASK-261"]:::terminada
