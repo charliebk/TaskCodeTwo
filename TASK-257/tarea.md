@@ -6,15 +6,15 @@ tipo: "fix"
 sprint: 11
 etiquetas: ["seguridad"]
 complejidad: null
-carril: null
-estado: "planificada"
+carril: "fix"
+estado: "en-diseno"
 motivo: null
 plan_aprobado: false
 rama: "fix/task-257-windows-hello-con-la-cara-presencia-sin"
 asignado_a: null
 roles:
-  diseno: {modelo: null, skills: [], regla: null}
-  implementacion: {modelo: "sonnet", skills: [], regla: null}
+  diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M02", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:etiqueta:seguridad"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
+  implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M02"], senales: ["puertas-seguridad:etiqueta:seguridad"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
   calculada: "2026-12-25T19:49:17Z"
@@ -27,7 +27,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-25"
-actualizado: "2026-12-25"
+actualizado: "2026-12-30"
 dependencias: []
 ---
 ## Objetivo
@@ -52,3 +52,4 @@ Seguimiento de la TASK-245: con Windows Hello Face el dialogo de --confirmar so 
 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
+| 2026-12-30T19:54:07Z | plan | automatico | agente | 0.1.0-rc.1 |
