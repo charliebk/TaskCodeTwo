@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "tarea": "TASK-289",
+  "pr": 57,
+  "sha": "bde89835d6dd2fcd777073563d5bfd290684c4ce",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 1,
+  "nuevos": 1,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 1 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 1 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "H1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/terminar/mod.rs",
+        "linea": 178,
+        "descripcion": "La ayuda nueva promete que una rama que finish no integra (lote/*) sale carril-no-soportado sin pedir el gesto, pero ningun test lo fija: admitir lote en el leer(tras) deja terminar (44) y lote (20) en verde, y el rechazo pasaria a llegar tras el gesto.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "revision::rama_y_base(&t, NOMBRE, &txt::CARRIL_NO_SOPORTADO, false)",
+          "mutacion": "revision::rama_y_base(&t, NOMBRE, &txt::CARRIL_NO_SOPORTADO, true)",
+          "test": "ninguno: falta un test de finish --confirmar so con base lote/* que exija carril-no-soportado con el registro vacio (sin gesto ni token)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
