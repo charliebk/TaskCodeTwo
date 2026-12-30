@@ -792,7 +792,8 @@ pub enum Sello {
         trailers: Vec<(&'static str, String)>,
         /// `(clave, valor)` literales tras los de blob (TASK-259: `Origen`
         /// y `Lote` del lote de `approve`). Se validan antes de firmar
-        /// ([`fijo_valido`]).
+        /// ([`fijo_valido`]): ninguno puede usar una clave reservada
+        /// (`Plan-Blob`, `Operacion` ni la de un trailer de `trailers`).
         fijos: Vec<(&'static str, String)>,
     },
 }
@@ -800,12 +801,22 @@ pub enum Sello {
 /// Si un trailer literal `clave: valor` puede ir en un commit firmado: la
 /// clave solo con letras ASCII y `-`, y el valor no vacio, ASCII imprimible
 /// y sin saltos de linea (TASK-259, R1: un `\n` colaria otro trailer, p.
-/// ej. un `Plan-Blob` falso, dentro de lo firmado).
-fn fijo_valido(clave: &str, valor: &str) -> bool {
+/// ej. un `Plan-Blob` falso, dentro de lo firmado). Ademas la clave no
+/// puede ser reservada, sin distinguir mayusculas como git (TASK-290): ni
+/// [`PLAN_BLOB`](crate::plan::aprobar::PLAN_BLOB), ni la de
+/// [`ANOTACION`](crate::estado::ANOTACION) (`Operacion`), ni la de ningun
+/// trailer de blob del mismo sello (`trailers`); si no, suplantaria la
+/// aprobacion o la anotacion que leen `aprobacion_vigente` y `anotacion_de`.
+fn fijo_valido(clave: &str, valor: &str, trailers: &[(&str, String)]) -> bool {
+    let operacion = crate::estado::ANOTACION.trim_end_matches(": ");
     !clave.is_empty()
         && clave.chars().all(|c| c.is_ascii_alphabetic() || c == '-')
         && !valor.trim().is_empty()
         && valor.chars().all(|c| c.is_ascii_graphic() || c == ' ')
+        && ![crate::plan::aprobar::PLAN_BLOB, operacion]
+            .into_iter()
+            .chain(trailers.iter().map(|(c, _)| *c))
+            .any(|r| r.eq_ignore_ascii_case(clave))
 }
 
 /// El valor del trailer `clave` de `mensaje` (la primera linea `clave:`),
@@ -851,8 +862,8 @@ pub(crate) fn construir_commit_sellado(
                 Mensaje::nuevo(&txt::RUTA_INVALIDA_EN_ESTADO).con("ruta", malo.ruta.as_str()),
             ));
     }
-    if let Sello::Firmado { fijos, .. } = sello
-        && let Some((clave, _)) = fijos.iter().find(|(c, v)| !fijo_valido(c, v))
+    if let Sello::Firmado { trailers, fijos } = sello
+        && let Some((clave, _)) = fijos.iter().find(|(c, v)| !fijo_valido(c, v, trailers))
     {
         return Err(Informe::nuevo(op, Resultado::Error)
             .con("motivo", "trailer-invalido")
@@ -1379,8 +1390,71 @@ mod tests_stdin {
             "{:?}",
             git.registro()
         );
-        assert!(fijo_valido("Lote", "0123456789abcdef0123456789abcdef 1/2"));
-        assert!(fijo_valido("Origen", "panel"));
+        assert!(fijo_valido(
+            "Lote",
+            "0123456789abcdef0123456789abcdef 1/2",
+            &[]
+        ));
+        assert!(fijo_valido("Origen", "panel", &[]));
+    }
+
+    /// TASK-290, T1 (H3): un fijo con clave reservada (`Plan-Blob`,
+    /// `Operacion` o la de un trailer de blob del mismo sello), con
+    /// cualquier mezcla de mayusculas, da `error motivo=trailer-invalido`
+    /// con su clave y no se llega a `commit-tree`; `Origen` y `Lote` junto
+    /// a un `Plan-Blob` de blob siguen valiendo.
+    #[test]
+    fn t290_fijo_con_clave_reservada_no_se_firma() {
+        use crate::plan::aprobar::PLAN_BLOB;
+        let d = repo("t290-reservada");
+        let git = Git::nuevo().con_entorno(entorno(&d));
+        let blob_ajeno: (&'static str, String) = ("Otro-Blob", "a.md".to_owned());
+        let casos: [(&'static str, Vec<(&'static str, String)>); 5] = [
+            (PLAN_BLOB, vec![]),
+            ("Operacion", vec![]),
+            ("plan-blob", vec![]),
+            ("OPERACION", vec![]),
+            (blob_ajeno.0, vec![blob_ajeno.clone()]),
+        ];
+        for (clave, trailers) in casos {
+            let sello = Sello::Firmado {
+                trailers,
+                fijos: vec![(clave, "approve|TASK-999|1|ana".to_owned())],
+            };
+            let i = construir_commit_sellado(
+                &git,
+                &d,
+                "prueba",
+                None,
+                &[Cambio::nuevo("a.md", "a\n")],
+                "estado: approve\n\nOperacion: approve|x\n",
+                &sello,
+            )
+            .expect_err("clave reservada");
+            assert_eq!(i.resultado, Resultado::Error, "{clave:?}");
+            assert_eq!(i.valor("motivo"), Some("trailer-invalido"), "{clave:?}");
+            let esperado = Informe::nuevo("prueba", Resultado::Error)
+                .diagnostico(Mensaje::nuevo(&txt::TRAILER_INVALIDO).con("clave", clave));
+            assert_eq!(
+                i.diagnostico_en(Idioma::Es),
+                esperado.diagnostico_en(Idioma::Es),
+                "{clave:?}"
+            );
+        }
+        assert!(
+            !git.registro()
+                .iter()
+                .any(|l| l.starts_with("git commit-tree")),
+            "{:?}",
+            git.registro()
+        );
+        let plan = [(PLAN_BLOB, "p".to_owned())];
+        assert!(fijo_valido("Origen", "panel", &plan));
+        assert!(fijo_valido(
+            "Lote",
+            "0123456789abcdef0123456789abcdef 1/2",
+            &plan
+        ));
     }
 
     /// Un commit de lote de `n` en la posicion `k` hace `hace` segundos de
@@ -1429,6 +1503,40 @@ mod tests_stdin {
         // Uno del futuro (reloj adelantado) cuenta como reciente (R9).
         let futuro = lotes_a_avisar(&[de_lote("e", 1, 2, 0, "TASK-006")], AHORA_LOTES - 60);
         assert_eq!(futuro.len(), 1);
+    }
+
+    /// TASK-290, T2 (H1): el instante de un lote es el de su commit mas
+    /// nuevo, venga este antes (lote `f`) o despues (lote `g`) que el mas
+    /// viejo; las tareas salen en orden de `k`.
+    #[test]
+    fn t290_lotes_a_avisar_toma_el_instante_mas_nuevo() {
+        let commits = [
+            de_lote("f", 2, 2, 10, "TASK-021"),
+            de_lote("f", 1, 2, 20, "TASK-020"),
+            de_lote("g", 1, 2, 30, "TASK-030"),
+            de_lote("g", 2, 2, 10, "TASK-031"),
+        ];
+        let v = lotes_a_avisar(&commits, AHORA_LOTES);
+        assert_eq!(v.len(), 2, "{v:?}");
+        assert_eq!(v[0].instante, AHORA_LOTES - 10);
+        assert_eq!(v[0].tareas, ["TASK-020", "TASK-021"]);
+        assert_eq!(v[1].instante, AHORA_LOTES - 10);
+        assert_eq!(v[1].tareas, ["TASK-030", "TASK-031"]);
+    }
+
+    /// TASK-290, T3 (H2): dos commits con la misma `k` en un lote cuentan
+    /// una vez (el primero); el lote de 3 con `k` 1, 1 y 2 avisa `2/3`.
+    #[test]
+    fn t290_lotes_a_avisar_no_cuenta_dos_veces_una_k_repetida() {
+        let commits = [
+            de_lote("h", 1, 3, 10, "TASK-010"),
+            de_lote("h", 1, 3, 20, "TASK-011"),
+            de_lote("h", 2, 3, 30, "TASK-012"),
+        ];
+        let v = lotes_a_avisar(&commits, AHORA_LOTES);
+        let claves: Vec<String> = v.iter().map(LoteReciente::clave).collect();
+        assert_eq!(claves, [format!("{}:2/3", "h".repeat(12))]);
+        assert_eq!(v[0].tareas, ["TASK-010", "TASK-012"]);
     }
 
     /// TASK-127: si git falla con la entrada por stdin, `con_entrada` da
