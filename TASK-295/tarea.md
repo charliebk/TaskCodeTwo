@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-295-adr-confirmar-approve-y-finish-desde-el"
@@ -58,6 +58,15 @@ Peticion de Carlos (2026-12-30): cuando trabaja con Claude Code en remote contro
 - 4D — daf30aa0: helper buscado (Desafio, puerta_d6a, aprobadores y fijo_valido citados para reutilizar; ningun formato nuevo), usos buscados (adendas TASK-245 de F11-1 y F1-6, indice README), criterios citados (ADR con alternativas y amenaza, PoC con motivo de no hacer P1, tareas listadas), 0 tests mutados (solo documentacion)
 - 4D ronda 2 — df1d7c73: helper buscado (mismas piezas citadas: Desafio, puerta_d6a, firmantes de carril.rs, GhAuthToken), usos buscados (modelo de amenaza, D1, D4, D5, D7, PoC, T-A..T-G y plan B), criterios citados (R295-1..7), 0 tests mutados (solo documentacion)
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 69 | 7 | 62 | 9.38 | 10.38 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 14 | 19 | 5 | 0.28 | 0.72 |
+| total | 86 | 26 | 60 | 2.29 | 3.29 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -66,3 +75,4 @@ Peticion de Carlos (2026-12-30): cuando trabaja con Claude Code en remote contro
 | 2026-12-30T22:37:34Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-30T22:39:12Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T22:45:51Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T23:05:20Z | finish | automatico | persona | 0.1.0-rc.1 |
