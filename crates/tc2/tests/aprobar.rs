@@ -848,10 +848,13 @@ fn t2_el_agente_confirmado_no_aprueba_y_quien_se_resuelve_cada_vez() {
 /// rechaza antes de escribir nada (solo ha traido el remoto, TASK-265): en
 /// Windows,
 /// `clave-sin-proteger` (o `confirmacion` sin el OpenSSH del sistema); fuera
-/// de Windows, `confirmacion-no-disponible`. En `finish`, la tarea aun sin
-/// rama no tiene punta que confirmar: `sin-punta` antes del gesto
-/// (TASK-258, D6), que solo da el camino confirmado. El camino de terminal
-/// daria otra linea (`identidad`, o el cierre de `finish`).
+/// de Windows, `confirmacion-no-disponible`. En `finish`, la rama de la tarea
+/// aun sin refs no tiene punta que confirmar: `sin-punta` antes del gesto
+/// (TASK-258, D6), que solo da el camino confirmado y fija el despacho; que
+/// llega al confirmador real lo fija
+/// [`t289_finish_confirmar_so_por_el_binario_llega_al_confirmador_real`]. El
+/// camino de terminal daria otra linea (`identidad`, o el cierre de
+/// `finish`).
 #[test]
 fn confirmar_so_por_el_binario_va_al_camino_confirmado() {
     let f = Fixture::nueva("approve-245-binario");
@@ -1745,6 +1748,45 @@ fn t291_pedir_cambios_confirmado_firma_su_verbo() {
         ),
         "Falta el plan de pruebas\n"
     );
+}
+
+/// Criterio 1 de TASK-289 (H1 de la revision de TASK-258): `finish
+/// --confirmar so` por el binario llega al confirmador real. Con la rama de
+/// TASK-001 (la de su `tarea.md` publicado) creada local en el clon, hay
+/// punta antes y despues del `fetch`, y el confirmador real rechaza la clave
+/// desechable sin frase con el motivo del canario: codigo 3, sin escribir
+/// (huella intacta) y no `sin-punta`.
+#[test]
+fn t289_finish_confirmar_so_por_el_binario_llega_al_confirmador_real() {
+    let f = Fixture::nueva("finish-289-binario");
+    let (bare, a) = planificada(&f);
+    let clave = f.clave_ssh();
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    let rama = md
+        .lines()
+        .find_map(|l| l.strip_prefix("rama:"))
+        .map(|v| v.trim().trim_matches('"').to_owned())
+        .unwrap_or_else(|| panic!("sin rama: {md}"));
+    f.crudo(&a, &["branch", "-q", &rama]);
+    f.git_ssh(&a, &["fetch", "-q", "origin"]);
+    let antes = f.huella(&bare, &a);
+
+    let (c, out, _) = tc2_con(
+        &a,
+        firmado_aislado(&f, &clave),
+        &["finish", "TASK-001", "--confirmar", "so"],
+    );
+
+    assert_eq!(c, Some(3), "{out}");
+    assert_eq!(
+        out,
+        format!(
+            "finish rechazada id=TASK-001 motivo={}",
+            motivo_del_canario()
+        )
+    );
+    assert_ne!(out, "finish rechazada id=TASK-001 motivo=sin-punta");
+    assert_eq!(f.huella(&bare, &a), antes);
 }
 
 /// Criterio 1 de TASK-291 (R2): `--confirmar so` por el binario llega al

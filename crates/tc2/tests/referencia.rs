@@ -165,6 +165,24 @@ fn ayuda_de_identidad_y_plan_dice_token_y_terminal_fuera_del_agente() {
         }
     }
 }
+
+/// TASK-289, criterio 2: la ayuda de `finish` nombra, en los dos idiomas,
+/// los rechazos del camino confirmado (`sin-punta`, `version-cambiada` y
+/// `carril-no-soportado`). Contra el texto de `de_orden`, el de la ayuda.
+#[test]
+fn t289_ayuda_de_finish_nombra_los_rechazos_confirmados() {
+    for idioma in [Idioma::Es, Idioma::En] {
+        let ayuda = referencia::de_orden("finish", idioma).unwrap();
+        for motivo in ["sin-punta", "version-cambiada", "carril-no-soportado"] {
+            let buscado = format!("motivo={motivo}");
+            assert!(
+                ayuda.contains(&buscado),
+                "finish {idioma:?}: falta {buscado}: {ayuda}"
+            );
+        }
+    }
+}
+
 // --- TASK-062b: la guia de una pagina ---
 
 /// Lineas como mucho de cada guia (decision 1 del plan de TASK-062b).

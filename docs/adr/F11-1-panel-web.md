@@ -600,6 +600,10 @@ La sección «Dirección: el panel como gestor de tareas» y el modo trabajo aco
 
 La N2 (TASK-265, adenda TASK-265 de F11-2, pieza 2) cambia D2 y D6 en lo que dicen de la red: `finish --confirmar so` ya trae `origin` **antes** del gesto (`presencia::previo_confirmado`) y compara la punta que tenía el clon con la de ahora; si difieren, `rechazada motivo=version-cambiada` sin desafío ni gesto. Con eso el «rechazo por una ref local vieja» de arriba llega antes del gesto, sin pedirlo (la ref queda al día y relanzar firma la punta de ahora), y `sin-punta` se decide tras el `fetch` (una rama que solo esté en `origin` ya tiene punta; si el clon aún no la tenía, la primera vez sale `version-cambiada` sin gesto, vista `-` frente a la punta, y al relanzar se pide el gesto; TASK-291). La comparación en el punto de uso (`integrar`, D2) no cambia: lo que se empuje durante el gesto sigue saliendo `version-cambiada rama=<r>`. `t258_finish_confirmado_sin_punta_no_pide_el_gesto` borra ahora la rama también en el remoto.
 
+### Nota TASK-289 (2026-12-30): el carril antes del gesto
+
+D3 pasa a decidirse **antes** del gesto, tras el `fetch` y después de `sin-punta` (el `leer(true)` de `terminar_confirmado`): un hotfix, o una rama que `finish` no integra (`rama_y_base`), sale `rechazada motivo=carril-no-soportado` sin desafío, gesto ni token. `paso` lo sigue comprobando tras el gesto con el mismo helper (`carril_confirmado`), por si la rama cambia a `hotfix/*` durante el gesto. Pruebas: `t258_finish_confirmado_de_un_hotfix_no_integra` (ampliado) y `t289_finish_confirmado_con_la_rama_cambiada_a_hotfix_durante_el_gesto_no_integra`.
+
 ## Adenda TASK-259: trailers `Origen` y `Lote` en los commits del lote de `approve`
 
 - Estado: **aceptada** con las decisiones por defecto del plan (D1-D9, lo recomendado y más seguro).
