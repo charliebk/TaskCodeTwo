@@ -9,7 +9,7 @@ complejidad: "media"
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-292-n2-parte-c-confirmar-so-en-confiar-init"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Troceo de la TASK-265 (parte c del plan): las ordenes de repo confiar, init y ac
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-30T02:55:24Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T03:06:18Z | approve | automatico | persona | 0.1.0-rc.1 |
