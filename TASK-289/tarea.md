@@ -9,7 +9,7 @@ complejidad: "simple"
 carril: "fix"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-289-finish-confirmado-test-del-confirmador"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Seguimiento de la TASK-258 (H1 y observaciones de su revision): volver a fijar q
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-30T13:05:03Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T13:12:02Z | approve | automatico | persona | 0.1.0-rc.1 |
