@@ -3263,9 +3263,10 @@ fn t292_actualizar_confirmado_publica() {
     assert_eq!(r.cuantas(&format!("confirmar actualizar repo {h}")), 1);
 }
 
-/// TASK-292 (D7, D8): sin `personas.yml` en la base, `rechazada
+/// TASK-292 (D3, D7, D8): sin `personas.yml` en la base, `rechazada
 /// motivo=identidad rol=persona` sin gesto ni token y sin escribir; sin
-/// `--plan` (o con `--desde`), `uso motivo=confirmar-solo-plan`.
+/// `--plan` (o con `--desde`), `uso motivo=confirmar-solo-plan`; ya
+/// migrado, `sin-cambios` sin gesto.
 #[test]
 fn t292_actualizar_sin_personas_o_sin_plan_no_pide_el_gesto() {
     let f = Fixture::nueva("actualizar-292-previo");
@@ -3299,6 +3300,20 @@ fn t292_actualizar_sin_personas_o_sin_plan_no_pide_el_gesto() {
             "{args:?}"
         );
     }
+    // Ya migrado (D3): `sin-cambios` sin gesto, aun con la lista en la base.
+    let migrado = Fixture::nueva("actualizar-292-migrado");
+    let dos = migrado.repo_sin_remoto("repo-2");
+    escribir(&dos, ".taskcode/config.yml", "---\nformato: 2\n");
+    migrado.crudo(&dos, &["add", "-A"]);
+    migrado.crudo(&dos, &["commit", "-q", "-m", "formato 2"]);
+    migrado.personas_en_base(&dos);
+    let h2 = hash_simulado(&migrado, &dos, &[]);
+    let (c, out, _) = actualizar_confirmado(&migrado, &dos, &["--plan", &h2], &conf);
+    assert_eq!(c, 0, "{out}");
+    assert!(
+        out.starts_with("actualizar sin-cambios formato=2 plan="),
+        "{out}"
+    );
     assert!(r.lineas().is_empty(), "{:?}", r.lineas());
     assert_eq!(sin_tocar(&f, &repo), antes);
 }
