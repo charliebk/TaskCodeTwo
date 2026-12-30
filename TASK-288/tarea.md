@@ -9,7 +9,7 @@ complejidad: "simple"
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-288-poc-n6b-contencion-de-permisos-de-la"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Medir si --restricted, --tools o reglas deny de claude impiden que la consola de
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-30T19:28:59Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T19:35:29Z | approve | automatico | persona | 0.1.0-rc.1 |
