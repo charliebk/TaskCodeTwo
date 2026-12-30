@@ -674,3 +674,206 @@ fn replanificar_rechaza_lo_que_se_perderia_y_devuelve_al_plan() {
         "{out}"
     );
 }
+
+// --- TASK-291: `liberar` y `reasignar` con `--confirmar so` ---
+
+/// El agente como `quien` del entorno: el camino confirmado no lo usa.
+fn agente() -> Result<tc2::identidad::Quien, tc2::contrato::Informe> {
+    Ok(tc2::identidad::Quien::Agente(cuenta(1001, "ana")))
+}
+
+/// `liberar` (sin `destino`) o `reasignar` a `destino` de TASK-001 en `a`
+/// por el camino confirmado con `c`.
+fn dejar_confirmado(
+    f: &Fixture,
+    a: &Path,
+    destino: Option<&str>,
+    c: &tc2::presencia::Confirmacion<'_>,
+) -> String {
+    comun::remoto::con_quien(a, f.entorno_ssh(), &agente, tc2::fecha::ahora(), |e| {
+        tc2::ciclo::dejar_en_con(e, "TASK-001", destino, Some(c))
+    })
+}
+
+/// Criterio 1 de TASK-291: con cada veredicto que no concede, `liberar` y
+/// `reasignar --confirmar so` salen con su linea entera y su motivo, sin
+/// escribir (huella intacta tras el `fetch` previo), con un solo desafio de
+/// su verbo y sin token ni resolver.
+#[test]
+fn t291_liberar_y_reasignar_sin_firma_no_escriben() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, no_conceden, resolver};
+    let f = Fixture::nueva("liberar-291-sin-firma");
+    let (bare, a) = f.preparar(&Preparar {
+        altas: &[&["Uno"]],
+        ..Default::default()
+    });
+    let (c, out) = tc2(&f, &a, &["start", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    f.git_ssh(&a, &["fetch", "-q", "origin"]);
+    let antes = f.huella(&bare, &a);
+    for (orden, destino) in [("liberar", None), ("reasignar", Some("beto"))] {
+        for (v, motivo) in no_conceden() {
+            let r = Registro::default();
+            let confirmador = Fijo::nuevo(v.clone(), &r);
+            let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+            let resolver = resolver(&r, cuenta(1001, "ana"));
+            let usuario = f.carpeta_usuario();
+            let c = tc2::presencia::Confirmacion {
+                confirmador: &confirmador,
+                fuente: &fuente,
+                resolver: &resolver,
+                carpeta_usuario: Some(&usuario),
+            };
+            let out = dejar_confirmado(&f, &a, destino, &c);
+            assert_eq!(
+                out,
+                format!("{orden} rechazada id=TASK-001 motivo={motivo}"),
+                "{v:?}"
+            );
+            assert_eq!(f.huella(&bare, &a), antes, "{orden} {v:?}");
+            assert_eq!(
+                r.cuantas(&format!("confirmar {orden} TASK-001 ")),
+                1,
+                "{v:?}"
+            );
+            assert_eq!(
+                r.lineas().len(),
+                1,
+                "sin token ni resolver: {:?}",
+                r.lineas()
+            );
+        }
+    }
+}
+
+/// Criterio 2 de TASK-291: si la tarea publicada cambio desde otro clon,
+/// `reasignar --confirmar so` lo ve al traer antes del gesto
+/// (`version-cambiada` sin desafio ni token y sin escribir); un login fuera
+/// de la lista sale `fuera-de-lista` tambien sin gesto. Control positivo:
+/// relanzado, escribe con un solo desafio de `reasignar`, confirmado como
+/// `BETO` y asignado a `beto` de la lista.
+#[test]
+fn t291_reasignar_version_remota_distinta_no_pide_el_gesto() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("liberar-291-remota");
+    let (bare, a) = f.preparar(&Preparar {
+        altas: &[&["Uno"]],
+        ..Default::default()
+    });
+    let b = f.clon_github(&bare, "b");
+    editar(&f, &b, "TASK-001", "Uno", "Uno bis");
+    let antes = f.punta(&bare);
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let out = dejar_confirmado(&f, &a, Some("BETO"), &c);
+    assert_eq!(
+        out,
+        "reasignar rechazada id=TASK-001 motivo=version-cambiada"
+    );
+    assert!(r.lineas().is_empty(), "ni gesto ni token: {:?}", r.lineas());
+    assert_eq!(f.punta(&bare), antes);
+
+    let out = dejar_confirmado(&f, &a, Some("nadie"), &c);
+    assert_eq!(out, "reasignar rechazada id=TASK-001 motivo=fuera-de-lista");
+    assert!(r.lineas().is_empty(), "ni gesto ni token: {:?}", r.lineas());
+    assert_eq!(f.punta(&bare), antes);
+
+    let out = dejar_confirmado(&f, &a, Some("BETO"), &c);
+    assert!(out.starts_with("reasignar ok id=TASK-001 commit="), "{out}");
+    assert_eq!(valor(&out, "asignado"), Some("beto"), "{out}");
+    assert_eq!(
+        r.cuantas("confirmar reasignar TASK-001 "),
+        1,
+        "{:?}",
+        r.lineas()
+    );
+    assert_eq!(r.lineas().len(), 3, "{:?}", r.lineas());
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(
+        md.contains("Uno bis") && md.contains("\nasignado_a: {id: 1002, login: \"beto\"}\n"),
+        "{md}"
+    );
+    let fila = md.lines().last().unwrap_or_default();
+    assert!(
+        fila.contains(" | reasignar | manual | persona | "),
+        "{fila}"
+    );
+}
+
+/// Criterio 2 de TASK-291 (R3): si la tarea cambia mientras la persona
+/// confirma, `reasignar` y `liberar` salen `version-cambiada` al escribir y
+/// nada se escribe (la tarea sigue de ana, con el cambio de quien la edito);
+/// `liberar` de la tarea en curso, confirmado sin cambios, la suelta con la
+/// fila de la persona.
+#[test]
+fn t291_liberar_y_reasignar_con_la_tarea_cambiada_durante_el_gesto_no_escriben() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("liberar-291-durante");
+    let (bare, a) = f.preparar(&Preparar {
+        altas: &[&["Uno"]],
+        ..Default::default()
+    });
+    let (c, out) = tc2(&f, &a, &["start", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    trabajar(&f, &a, "TASK-001", "feature/task-001-uno", None);
+    let del_resolver = Registro::default();
+    let resolver = resolver(&del_resolver, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
+    for (orden, destino, de, a_) in [
+        ("reasignar", Some("beto"), "Uno", "Uno bis"),
+        ("liberar", None, "Uno bis", "Uno tris"),
+    ] {
+        let r = Registro::default();
+        let mut confirmador = Fijo::nuevo(concedida(), &r);
+        confirmador.durante = Box::new(|| editar(&f, &a, "TASK-001", de, a_));
+        let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+        let c = tc2::presencia::Confirmacion {
+            confirmador: &confirmador,
+            fuente: &fuente,
+            resolver: &resolver,
+            carpeta_usuario: Some(&usuario),
+        };
+        let out = dejar_confirmado(&f, &a, destino, &c);
+        assert_eq!(
+            out,
+            format!("{orden} rechazada id=TASK-001 motivo=version-cambiada")
+        );
+        assert_eq!(r.cuantas(&format!("confirmar {orden} TASK-001 ")), 1);
+        let md = f.publicado(&bare, "TASK-001/tarea.md");
+        assert!(
+            md.contains(a_) && md.contains("login: \"ana\"}"),
+            "{orden}: {md}"
+        );
+    }
+
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let out = dejar_confirmado(&f, &a, None, &c);
+    assert!(out.starts_with("liberar ok id=TASK-001 commit="), "{out}");
+    assert_eq!(
+        r.cuantas("confirmar liberar TASK-001 "),
+        1,
+        "{:?}",
+        r.lineas()
+    );
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(md.contains("\nasignado_a: null\n"), "{md}");
+    let fila = md.lines().last().unwrap_or_default();
+    assert!(fila.contains(" | liberar | manual | persona | "), "{fila}");
+}

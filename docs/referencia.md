@@ -8,7 +8,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 |---|---|
 | [`actualizar`](#actualizar) | Con --cli, actualiza el propio tc2 a la ultima version o a la indicada. Con --simular y --plan <hash> migra el proyecto: de la 0.16 a la 2.0, o la config 2.x a un formato nuevo en un commit de la rama local actualizar/cadena (sin publicar: el PR lo abres tu), y --deshacer la descarta antes del merge. Rechazos propios de la cadena: migracion-pendiente (migracion de la 0.16 sin terminar), rama-cadena-previa, tabla-mal-formada, salto-no-soportado y paso-fallido; de --deshacer: arbol-sucio, cadena-con-cambios, cadena-mergeada, rama-en-uso y rama-previa-ausente. Si el cambio de rama falla sale vuelta-atras=hecha o vuelta-atras=parada con lo que hacer a mano. |
 | [`actualizar-rama`](#actualizar-rama) | Trae a la rama de la tarea lo nuevo de su base. |
-| [`approve`](#approve) | Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger. Con varios IDs y --vistas (la version vista de cada plan), un lote de hasta 5 con un solo desafio y un commit por tarea: se rechaza entero antes del gesto si un plan cambio (motivo=version-cambiada) y se para en el primer fallo (una linea por tarea y la de cierre lote=N hechas=k). |
+| [`approve`](#approve) | Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger. Antes del gesto se trae origin: si lo publicado cambio desde lo que tenia el clon (o desde --vistas), rechazada motivo=version-cambiada sin pedirlo. Con --pedir-cambios y --confirmar so, la persona confirma los cambios pedidos (verbo pedir-cambios). Con varios IDs y --vistas (la version vista de cada plan), un lote de hasta 5 con un solo desafio y un commit por tarea: se rechaza entero antes del gesto si un plan cambio (motivo=version-cambiada) y se para en el primer fallo (una linea por tarea y la de cierre lote=N hechas=k). |
 | [`auto`](#auto) | Lleva una tarea por su ciclo entero en modo automatico y para en las puertas humanas. |
 | [`autorrevision`](#autorrevision) | Anota una linea de la autorrevision 4D en ## Autorrevision de una tarea en curso o en revision. |
 | [`ayuda`](#ayuda) | Lista las ordenes de tc2 o explica una; es lo mismo que docs/referencia.md. |
@@ -16,20 +16,20 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`carril`](#carril) | Da el carril efectivo de un cambio (rutas y tarea) con la politica de la base y, con --base, impone las puertas del carril; es lo que publica el check carril, desde un llamador en workflow_run de verificacion (docs/ci/carril.md). |
 | [`compatible`](#compatible) | Dice si este tc2 admite un rango de versiones del protocolo. |
 | [`confiar`](#confiar) | Confia en una orden de la configuracion del repo para que tc2 pueda ejecutarla; exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
-| [`criterios`](#criterios) | Reescribe los criterios de aceptacion de una tarea no empezada (planificada, o en diseno sin plan aprobado ni ronda abierta) en un commit firmado; exige a la persona por su terminal o con --confirmar so: un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
-| [`dependencias`](#dependencias) | Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
+| [`criterios`](#criterios) | Reescribe los criterios de aceptacion de una tarea no empezada (planificada, o en diseno sin plan aprobado ni ronda abierta) en un commit firmado; exige a la persona por su terminal o con --confirmar so (antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
+| [`dependencias`](#dependencias) | Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona, en su terminal (TC2_TOKEN_PERSONA) o con --confirmar so (antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
 | [`descartar`](#descartar) | Descarta una tarea con su motivo, sin borrarla. |
 | [`desinstalar`](#desinstalar) | Quita tc2 de la maquina o del proyecto; con --simular solo muestra el plan. |
 | [`doctor`](#doctor) | Comprueba que la maquina y el proyecto estan listos para trabajar. |
 | [`espejo`](#espejo) | Copia el tablero en un issue de la plataforma para quien no usa tc2. |
 | [`estimar`](#estimar) | Estima la duracion de una tarea o mide el error de su estimacion. |
-| [`finish`](#finish) | Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Solo la cierra la persona, en su terminal o con --confirmar so; el agente se rechaza con motivo=identidad rol=persona. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision. |
+| [`finish`](#finish) | Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Solo la cierra la persona, en su terminal o con --confirmar so; el agente se rechaza con motivo=identidad rol=persona. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: antes del gesto se trae origin y, si la punta de la rama cambio desde lo que tenia el clon (tambien si el clon aun no la tenia), rechazada motivo=version-cambiada sin pedirlo; la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision. |
 | [`guardar`](#guardar) | Commitea las rutas indicadas con su mensaje. |
 | [`hallazgos`](#hallazgos) | Herramientas de la revision por pares: valida, agrupa y resume hallazgos. |
 | [`identidad`](#identidad) | Dice con que cuenta de GitHub o GitLab trabajas; la lanzas tu, en tu terminal, fuera del agente, con TC2_TOKEN_PERSONA. |
 | [`import`](#import) | Da de alta varias tareas a partir de un fichero. |
 | [`init`](#init) | Prepara el proyecto para trabajar con tc2; con --simular solo muestra el plan; con --aplicar-puertas acepta los checks del PR que integro un merge commit (su segundo padre). |
-| [`liberar`](#liberar) | Suelta una tarea asignada para que otra persona pueda tomarla. |
+| [`liberar`](#liberar) | Suelta una tarea asignada para que otra persona pueda tomarla. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello; antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo. |
 | [`lote`](#lote) | Encadena varias tareas en modo automatico con un presupuesto de tokens o de tiempo. |
 | [`metricas`](#metricas) | Mide tiempo por fase, rondas, hallazgos y tokens por tarea y por version. |
 | [`modelos`](#modelos) | Anota en ## Modelos el modelo que uso cada agente y sesion de ## Coste, leido de su transcripcion. |
@@ -39,14 +39,14 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`pausa`](#pausa) | Pausa una tarea en curso y guarda una nota para retomarla. |
 | [`plan`](#plan) | Abre la fase de diseno de una tarea y guarda su plan; antes, tc2 identidad con TC2_TOKEN_PERSONA, en tu terminal, fuera del agente. |
 | [`reanudar`](#reanudar) | Retoma una tarea pausada. |
-| [`reasignar`](#reasignar) | Pasa una tarea a otra persona. Solo la lanza una persona en su terminal; el agente se rechaza con requiere-persona. |
+| [`reasignar`](#reasignar) | Pasa una tarea a otra persona. Solo la lanza una persona, en su terminal o con --confirmar so (antes del gesto se trae origin: un login fuera de la lista o la tarea cambiada salen rechazada sin pedirlo); el agente se rechaza con requiere-persona. |
 | [`release`](#release) | Publica una version: abre y mergea el PR de develop a main con sus notas. |
 | [`replanificar`](#replanificar) | Devuelve una tarea en curso al plan (sin aprobar) para rehacerlo, conservando su rama y su worktree. |
 | [`resultado`](#resultado) | Escribe el ## Resultado de una tarea en revision con el texto de un fichero. |
 | [`review`](#review) | Empuja la rama de la tarea y abre su PR para la revision. |
 | [`revisoras`](#revisoras) | Elige las revisoras que tocan segun las rutas cambiadas. |
 | [`roadmap`](#roadmap) | Muestra el orden de las tareas por dependencias, para todo el equipo. |
-| [`ronda-extra`](#ronda-extra) | Anota en ## Rondas extra una ronda de revision mas para una tarea en curso o en revision, con quien la autoriza; exige a la persona por su terminal o con --confirmar so: un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
+| [`ronda-extra`](#ronda-extra) | Anota en ## Rondas extra una ronda de revision mas para una tarea en curso o en revision, con quien la autoriza; exige a la persona por su terminal o con --confirmar so (antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo): un agente sale rechazada motivo=identidad rol=persona, codigo 3. |
 | [`seleccion`](#seleccion) | Muestra los roles que corresponden a una tarea, sin escribir nada. |
 | [`start`](#start) | Toma una tarea y abre su rama. |
 | [`status`](#status) | Resume el estado del proyecto en pocas lineas. |
@@ -71,10 +71,10 @@ tc2 actualizar-rama [--json]
 
 ## approve
 
-Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger. Con varios IDs y --vistas (la version vista de cada plan), un lote de hasta 5 con un solo desafio y un commit por tarea: se rechaza entero antes del gesto si un plan cambio (motivo=version-cambiada) y se para en el primer fallo (una linea por tarea y la de cierre lote=N hechas=k).
+Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger. Antes del gesto se trae origin: si lo publicado cambio desde lo que tenia el clon (o desde --vistas), rechazada motivo=version-cambiada sin pedirlo. Con --pedir-cambios y --confirmar so, la persona confirma los cambios pedidos (verbo pedir-cambios). Con varios IDs y --vistas (la version vista de cada plan), un lote de hasta 5 con un solo desafio y un commit por tarea: se rechaza entero antes del gesto si un plan cambio (motivo=version-cambiada) y se para en el primer fallo (una linea por tarea y la de cierre lote=N hechas=k).
 
 ```text
-tc2 approve [--json] TASK-NNN [--pedir-cambios <fichero> | --confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>
+tc2 approve [--json] TASK-NNN [--pedir-cambios <fichero>] [--confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>
 ```
 
 ## auto
@@ -135,7 +135,7 @@ tc2 confiar [--json] <clave>
 
 ## criterios
 
-Reescribe los criterios de aceptacion de una tarea no empezada (planificada, o en diseno sin plan aprobado ni ronda abierta) en un commit firmado; exige a la persona por su terminal o con --confirmar so: un agente sale rechazada motivo=identidad rol=persona, codigo 3.
+Reescribe los criterios de aceptacion de una tarea no empezada (planificada, o en diseno sin plan aprobado ni ronda abierta) en un commit firmado; exige a la persona por su terminal o con --confirmar so (antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo): un agente sale rechazada motivo=identidad rol=persona, codigo 3.
 
 ```text
 tc2 criterios [--json] TASK-NNN --criterio "<texto>"... [--confirmar so]
@@ -143,10 +143,10 @@ tc2 criterios [--json] TASK-NNN --criterio "<texto>"... [--confirmar so]
 
 ## dependencias
 
-Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona (TC2_TOKEN_PERSONA en su terminal): un agente sale rechazada motivo=identidad rol=persona, codigo 3.
+Cambia las dependencias de una tarea sin aprobar (--quitar y --poner, repetibles); exige a la persona, en su terminal (TC2_TOKEN_PERSONA) o con --confirmar so (antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo): un agente sale rechazada motivo=identidad rol=persona, codigo 3.
 
 ```text
-tc2 dependencias [--json] TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]...
+tc2 dependencias [--json] TASK-NNN [--quitar TASK-AAA]... [--poner TASK-BBB]... [--confirmar so]
 ```
 
 ## descartar
@@ -191,7 +191,7 @@ tc2 estimar [--json] [TASK-NNN | --error TASK-NNN]
 
 ## finish
 
-Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Solo la cierra la persona, en su terminal o con --confirmar so; el agente se rechaza con motivo=identidad rol=persona. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision.
+Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Solo la cierra la persona, en su terminal o con --confirmar so; el agente se rechaza con motivo=identidad rol=persona. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: antes del gesto se trae origin y, si la punta de la rama cambio desde lo que tenia el clon (tambien si el clon aun no la tenia), rechazada motivo=version-cambiada sin pedirlo; la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision.
 
 ```text
 tc2 finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so] (tokens de los subagentes de cada fase)
@@ -239,10 +239,10 @@ tc2 init [--simular] [--aplicar-puertas] [--json]
 
 ## liberar
 
-Suelta una tarea asignada para que otra persona pueda tomarla.
+Suelta una tarea asignada para que otra persona pueda tomarla. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello; antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo.
 
 ```text
-tc2 liberar [--json] TASK-NNN
+tc2 liberar [--json] TASK-NNN [--confirmar so]
 ```
 
 ## lote
@@ -319,10 +319,10 @@ tc2 reanudar [--json] TASK-NNN
 
 ## reasignar
 
-Pasa una tarea a otra persona. Solo la lanza una persona en su terminal; el agente se rechaza con requiere-persona.
+Pasa una tarea a otra persona. Solo la lanza una persona, en su terminal o con --confirmar so (antes del gesto se trae origin: un login fuera de la lista o la tarea cambiada salen rechazada sin pedirlo); el agente se rechaza con requiere-persona.
 
 ```text
-tc2 reasignar [--json] TASK-NNN <login>
+tc2 reasignar [--json] TASK-NNN <login> [--confirmar so]
 ```
 
 ## release
@@ -375,7 +375,7 @@ tc2 roadmap [--comparar | --escribir | --grafo] [--json]
 
 ## ronda-extra
 
-Anota en ## Rondas extra una ronda de revision mas para una tarea en curso o en revision, con quien la autoriza; exige a la persona por su terminal o con --confirmar so: un agente sale rechazada motivo=identidad rol=persona, codigo 3.
+Anota en ## Rondas extra una ronda de revision mas para una tarea en curso o en revision, con quien la autoriza; exige a la persona por su terminal o con --confirmar so (antes del gesto se trae origin y, si la tarea cambio, rechazada motivo=version-cambiada sin pedirlo): un agente sale rechazada motivo=identidad rol=persona, codigo 3.
 
 ```text
 tc2 ronda-extra [--json] TASK-NNN "<motivo>" [--confirmar so]

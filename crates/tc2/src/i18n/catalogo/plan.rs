@@ -67,12 +67,12 @@ crate::i18n::textos! {
         en: "{ruta} is larger than {max} bytes: it is not published",
     }
     USO_APPROVE {
-        es: "uso: approve [--json] TASK-NNN [--pedir-cambios <fichero> | --confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>",
-        en: "usage: approve [--json] TASK-NNN [--pedir-cambios <file> | --confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>",
+        es: "uso: approve [--json] TASK-NNN [--pedir-cambios <fichero>] [--confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>",
+        en: "usage: approve [--json] TASK-NNN [--pedir-cambios <file>] [--confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>",
     }
     QUE_APPROVE {
-        es: "Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger. Con varios IDs y --vistas (la version vista de cada plan), un lote de hasta 5 con un solo desafio y un commit por tarea: se rechaza entero antes del gesto si un plan cambio (motivo=version-cambiada) y se para en el primer fallo (una linea por tarea y la de cierre lote=N hechas=k).",
-        en: "Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger. With several IDs and --vistas (the seen version of each plan), a batch of up to 5 with a single challenge and one commit per task: it is rejected whole before the gesture if a plan changed (motivo=version-cambiada) and it stops at the first failure (one line per task and the closing line lote=N hechas=k).",
+        es: "Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger. Antes del gesto se trae origin: si lo publicado cambio desde lo que tenia el clon (o desde --vistas), rechazada motivo=version-cambiada sin pedirlo. Con --pedir-cambios y --confirmar so, la persona confirma los cambios pedidos (verbo pedir-cambios). Con varios IDs y --vistas (la version vista de cada plan), un lote de hasta 5 con un solo desafio y un commit por tarea: se rechaza entero antes del gesto si un plan cambio (motivo=version-cambiada) y se para en el primer fallo (una linea por tarea y la de cierre lote=N hechas=k).",
+        en: "Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger. Before the gesture origin is fetched: if what is published changed from what the clone had (or from --vistas), rechazada motivo=version-cambiada without asking for it. With --pedir-cambios and --confirmar so, the person confirms the requested changes (verb pedir-cambios). With several IDs and --vistas (the seen version of each plan), a batch of up to 5 with a single challenge and one commit per task: it is rejected whole before the gesture if a plan changed (motivo=version-cambiada) and it stops at the first failure (one line per task and the closing line lote=N hechas=k).",
     }
     HITO_VACIO {
         es: "el hito {hito} no tiene ninguna tarea abierta: comprueba el numero con tc2 roadmap",
@@ -93,6 +93,10 @@ crate::i18n::textos! {
     APROBAR_SIN_PERSONA {
         es: "approve solo lo lanza una persona desde su terminal, con TC2_TOKEN_PERSONA y su clave de firma: el agente no aprueba (RR-04)",
         en: "approve is only run by a person from their terminal, with TC2_TOKEN_PERSONA and their signing key: the agent does not approve (RR-04)",
+    }
+    PEDIR_CAMBIOS_SIN_PERSONA {
+        es: "approve --pedir-cambios --confirmar so solo lo confirma una persona de la lista (token de gh tras la confirmacion); el agente pide cambios sin --confirmar so",
+        en: "approve --pedir-cambios --confirmar so is only confirmed by a person on the list (gh token after the confirmation); the agent asks for changes without --confirmar so",
     }
     APROBAR_DE_OTRA_PERSONA {
         es: "la tarea {id} la lleva {login}: solo ella aprueba su plan (o pide que te la reasigne)",

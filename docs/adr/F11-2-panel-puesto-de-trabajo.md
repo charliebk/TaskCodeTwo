@@ -204,7 +204,29 @@ por decisión estructurada evita la ráfaga de diálogos.
   versión confirmada (lo que cambie durante el gesto sigue saliendo
   `version-cambiada`).
 - En `finish`, `sin-punta` se decide tras el `fetch`: una rama que solo
-  está en `origin` ya tiene punta.
+  está en `origin` ya tiene punta. Si este clon aún no la tenía, la versión
+  vista es `-` y la de ahora es la punta: la primera vez sale
+  `version-cambiada` sin gesto (el `fetch` ya la trajo) y al relanzar se
+  pide el gesto de esa punta
+  (`t291_rama_solo_en_origin_da_version_cambiada_y_luego_el_gesto`).
+
+### Adenda TASK-291 (2026-12-29): `--confirmar so` en `approve --pedir-cambios`, `reasignar`, `liberar` y `dependencias` (N2, parte b)
+
+- Las cuatro pasan por `ciclo::previo_de_tarea` (el núcleo de
+  `con_persona`, generalizado): `previo_confirmado` con la versión del
+  `tarea.md` de ahora más lo pedido (`version_de_tarea`), su verbo propio
+  firmado y su `*_SIN_PERSONA`. La línea de `--pedir-cambios` es de
+  `approve`; su verbo, `pedir-cambios`.
+- Lo atado a la versión: `liberar`; `reasignar=<login en minúsculas>`;
+  `quitar=<a,b>;poner=<c>`; y `plan=<blob del plan-final>` más el contenido
+  pedido con CRLF pasado a LF.
+- Antes del gesto, además de `version-cambiada` y el cerrojo, el
+  `fuera-de-lista` de `reasignar` (tras el `fetch`). Lo que necesita saber
+  quién es (`activa`, `requiere-persona`, `sin-publicar`) sale tras el
+  gesto, sin escribir. Tras el gesto, otro `fetch` y `exigir_version` en el
+  `aplicar` de cada operación, antes de cualquier `sin-cambios`.
+- Por terminal, nada cambia: el agente sigue liberando la suya y pidiendo
+  cambios; `reasignar` y `dependencias` siguen exigiendo a la persona.
 
 ## Pieza 3 — Editor del plan
 

@@ -194,7 +194,7 @@ pub fn orden_approve(args: &[String], e: &Entorno<'_>) -> Informe {
             x if es_decidido_por(x) => return decidido_por(),
             // Un hito o una tarea, no las dos cosas.
             x if x == HITO || x.starts_with("--hito=") => return uso_approve("hito-con-id"),
-            "--pedir-cambios" if fichero.is_none() => match it.next() {
+            PEDIR_CAMBIOS if fichero.is_none() => match it.next() {
                 Some(f) => fichero = Some(f),
                 None => return uso_approve("sin-fichero"),
             },
@@ -203,15 +203,25 @@ pub fn orden_approve(args: &[String], e: &Entorno<'_>) -> Informe {
     }
     match fichero {
         None => aprobar_en(e, id),
-        Some(f) => match fichero_o_uso(NOMBRE, &e.dir.join(f), MAX_BYTES, &TEXTOS, grande) {
+        Some(f) => match leer_cambios(e, f) {
             Ok(c) => pedir_cambios_en(e, id, &c),
-            Err(i) => i.renombrado(aprobar::NOMBRE),
+            Err(i) => i,
         },
     }
 }
 
+/// El fichero de `--pedir-cambios` (`fichero` relativo al repo de `e`), con
+/// los textos y el tope de `plan guardar`; su `uso` a nombre de `approve`.
+fn leer_cambios(e: &Entorno<'_>, fichero: &str) -> Result<String, Informe> {
+    fichero_o_uso(NOMBRE, &e.dir.join(fichero), MAX_BYTES, &TEXTOS, grande)
+        .map_err(|i| i.renombrado(aprobar::NOMBRE))
+}
+
 /// Opcion de `approve` que aprueba un hito entero (F4-3).
 const HITO: &str = "--hito";
+
+/// Opcion de `approve` que pide cambios del plan con un fichero (D1a).
+pub const PEDIR_CAMBIOS: &str = "--pedir-cambios";
 
 fn es_decidido_por(a: &str) -> bool {
     a == "--decidido-por" || a.starts_with("--decidido-por=")
@@ -245,7 +255,7 @@ fn orden_approve_hito(args: &[String], e: &Entorno<'_>) -> Informe {
         None => aprobar_hito_en(e, hito),
         Some(x) if es_decidido_por(x) => decidido_por(),
         Some(x) if crate::tarea::id_valido(x) => uso_approve("hito-con-id"),
-        Some("--pedir-cambios") => uso_approve("hito-con-pedir-cambios"),
+        Some(PEDIR_CAMBIOS) => uso_approve("hito-con-pedir-cambios"),
         Some(_) => uso_approve("argumentos-de-mas"),
     }
 }
@@ -296,7 +306,7 @@ pub fn aprobar_en(e: &Entorno<'_>, id: &str) -> Informe {
 /// `approve --pedir-cambios` de `contenido` en la tarea `id` del repo de
 /// `e`.
 pub fn pedir_cambios_en(e: &Entorno<'_>, id: &str, contenido: &str) -> Informe {
-    let i = match paso_pedir_cambios(e, id, contenido) {
+    let i = match paso_pedir_cambios(e, id, contenido, None) {
         Ok(i) | Err(i) => i,
     };
     como_orden(i, aprobar::NOMBRE, "id", id)
@@ -444,10 +454,12 @@ fn con_vistas(ids: &[String], vistas: Option<Vistas>) -> Result<Vec<TareaVista>,
 }
 
 /// `approve TASK-NNN... --confirmar so [--vistas ...]` (TASK-245; lote de
-/// TASK-246): uno o varios IDs y nada mas (`--hito` y `--pedir-cambios` no
-/// van por aqui: `uso motivo=confirmar-solo-tarea`); el resto,
-/// [`aprobar_lote_confirmado`]. Una linea de contrato por tarea y, con mas
-/// de una, la de cierre del lote.
+/// TASK-246): uno o varios IDs y nada mas (`--hito` no va por aqui: `uso
+/// motivo=confirmar-solo-tarea`); el resto, [`aprobar_lote_confirmado`].
+/// Una linea de contrato por tarea y, con mas de una, la de cierre del lote.
+/// `approve TASK-NNN --pedir-cambios <fichero> --confirmar so` (TASK-291),
+/// sin `--vistas` ni `--origen` (`uso motivo=argumentos-de-mas`):
+/// [`pedir_cambios_confirmado`], con su unica linea.
 pub fn orden_approve_confirmado(
     args: &[String],
     e: &Entorno<'_>,
@@ -471,11 +483,19 @@ pub fn orden_approve_confirmado(
             Ok(t) => aprobar_lote_confirmado(e, &t, origen, c),
             Err(i) => vec![i],
         },
+        [id, x, f] if x == PEDIR_CAMBIOS && id != HITO => {
+            if !crate::tarea::id_valido(id) {
+                vec![uso_approve("id-invalido")]
+            } else if vistas.is_some() || origen != aprobar::OrigenLote::Cli {
+                vec![uso_approve("argumentos-de-mas")]
+            } else {
+                vec![pedir_cambios_confirmado(e, id, f, c)]
+            }
+        }
         [id] if id == HITO => solo_tarea(),
         [_] => vec![uso_approve("id-invalido")],
-        [_, x, ..] if x == HITO || x == "--pedir-cambios" || x.starts_with("--hito=") => {
-            solo_tarea()
-        }
+        [_, x, ..] if x == HITO || x.starts_with("--hito=") => solo_tarea(),
+        [_, x] if x == PEDIR_CAMBIOS => vec![uso_approve("sin-fichero")],
         [_, x, ..] if es_decidido_por(x) => vec![decidido_por()],
         [h, ..] if h == HITO => solo_tarea(),
         _ => vec![uso_approve("argumentos-de-mas")],
@@ -744,10 +764,59 @@ fn con_seleccion(i: Informe, roles: Option<crate::tarea::Roles>) -> Informe {
         )
 }
 
-fn paso_pedir_cambios(e: &Entorno<'_>, id: &str, contenido: &str) -> Result<Informe, Informe> {
+/// `approve TASK-NNN --pedir-cambios <fichero> --confirmar so` (TASK-291):
+/// el fichero antes de nada (`uso`); despues, lo comun del camino
+/// confirmado sobre la tarea ([`crate::ciclo::previo_de_tarea`]) con el
+/// verbo `pedir-cambios` y la version de la tarea con
+/// [`aprobar::pedido_cambios`] (el plan de ahora y el contenido), antes y
+/// despues de traer el remoto (si cambio, `version-cambiada` sin gesto); el
+/// gesto y quien es (solo la persona). Despues, el `--pedir-cambios` de
+/// siempre con esa persona y esa version, que la operacion vuelve a
+/// comprobar al escribir. La linea es de `approve`.
+pub fn pedir_cambios_confirmado(
+    e: &Entorno<'_>,
+    id: &str,
+    fichero: &str,
+    c: &crate::presencia::Confirmacion<'_>,
+) -> Informe {
+    let r = leer_cambios(e, fichero).and_then(|contenido| {
+        let op = aprobar::NOMBRE;
+        let previo = crate::ciclo::previo_de_tarea(
+            e,
+            (op, crate::presencia::Verbo::PedirCambios, id),
+            &txt::PEDIR_CAMBIOS_SIN_PERSONA,
+            c,
+            &|vista, _| {
+                let plan = vista
+                    .leer(&plantillas::ruta_plan_final(id))
+                    .map_err(|f| f.informe(op))?;
+                Ok(aprobar::pedido_cambios(plan.as_deref(), &contenido))
+            },
+        )?;
+        let version = crate::ciclo::version_de(&previo, op)?;
+        let quien = previo.quien.clone();
+        let confirmado = move || Ok(quien.clone());
+        let e = Entorno {
+            quien: &confirmado,
+            ..*e
+        };
+        paso_pedir_cambios(&e, id, &contenido, Some(&version))
+    });
+    let i = match r {
+        Ok(i) | Err(i) => i,
+    };
+    como_orden(i, aprobar::NOMBRE, "id", id)
+}
+
+fn paso_pedir_cambios(
+    e: &Entorno<'_>,
+    id: &str,
+    contenido: &str,
+    version: Option<&str>,
+) -> Result<Informe, Informe> {
     let quien = (e.quien)()?;
     git::traer(e.git, e.dir, NOMBRE)?;
-    let op = PedirCambios::nueva(id, &quien, contenido);
+    let op = PedirCambios::nueva(id, &quien, contenido).con_version(version);
     let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
     match t.resultado {
         Resultado::Ok | Resultado::SinCambios => {

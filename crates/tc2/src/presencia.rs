@@ -1,6 +1,8 @@
 //! Confirmacion personal (TASK-245, F11-9b; adenda TASK-245 del ADR F11-1):
 //! el camino `--confirmar so` de `approve`, `finish`, `criterios` y
-//! `ronda-extra` (y, con TASK-291 y TASK-292, del resto de [`Verbo`]).
+//! `ronda-extra`; desde TASK-291, tambien de `approve --pedir-cambios`,
+//! `liberar`, `reasignar` y `dependencias` (y, con TASK-292, del resto de
+//! [`Verbo`]).
 //!
 //! La confirmacion no es un «si» delante de la operacion: es una **firma**
 //! de un [`Desafio`] (el [`Verbo`] cerrado, id, version y un `nonce`; un
@@ -182,16 +184,28 @@ pub struct Desafio {
 }
 
 impl Desafio {
-    /// Desafio de `verbo` sobre `tareas` (`(id, version)`), con un `nonce`
-    /// nuevo. Sin azar del sistema, `error` (no se firma nada predecible).
-    pub fn nuevo(verbo: Verbo, tareas: &[(&str, &str)]) -> Paso<Self> {
+    /// Desafio de `verbo` sobre `tareas` (`(id, version)`) de la orden `op`,
+    /// con un `nonce` nuevo ([`Self::con_nonce`]).
+    pub fn nuevo(op: &str, verbo: Verbo, tareas: &[(&str, &str)]) -> Paso<Self> {
+        Self::con_nonce(op, verbo, tareas, crate::panel::aleatorio_hex(16))
+    }
+
+    /// [`Self::nuevo`] con el `nonce` dado. Sin el (sin azar del sistema),
+    /// `error` de la orden `op` (la de `approve --pedir-cambios` es `approve`
+    /// aunque su verbo sea otro, TASK-291): no se firma nada predecible.
+    pub fn con_nonce(
+        op: &str,
+        verbo: Verbo,
+        tareas: &[(&str, &str)],
+        nonce: Option<String>,
+    ) -> Paso<Self> {
         let tareas: Vec<(String, String)> = tareas
             .iter()
             .map(|(id, v)| ((*id).to_owned(), (*v).to_owned()))
             .collect();
-        let Some(nonce) = crate::panel::aleatorio_hex(16) else {
+        let Some(nonce) = nonce else {
             return Err(rechazo_de(
-                verbo.nombre(),
+                op,
                 &ids_de(&tareas),
                 &Veredicto::Error("sin-azar".to_owned()),
             ));
@@ -494,7 +508,7 @@ pub fn previo_confirmado(
         .iter()
         .map(|(id, v)| (id.as_str(), v.as_str()))
         .collect();
-    let d = Desafio::nuevo(verbo, &pares).map_err(sin)?;
+    let d = Desafio::nuevo(op, verbo, &pares).map_err(sin)?;
     let quien = quien_confirmado(op, sin_persona, &d, c).map_err(sin)?;
     Ok(Previo {
         cerrojo,
@@ -1053,9 +1067,10 @@ mod tests {
             privada: None,
             es_windows: false,
         };
-        let d = Desafio::nuevo(Verbo::Approve, &[("TASK-001", "-")]).unwrap_or_else(|i| {
-            unreachable!("{}", i.linea());
-        });
+        let d =
+            Desafio::nuevo("approve", Verbo::Approve, &[("TASK-001", "-")]).unwrap_or_else(|i| {
+                unreachable!("{}", i.linea());
+            });
         assert_eq!(f.confirmar(&d), Veredicto::NoDisponible);
         let i = rechazo_de("approve", "TASK-001", &Veredicto::NoDisponible);
         assert_eq!(
@@ -1197,7 +1212,7 @@ mod tests {
     fn cada_verbo_firma_su_nombre() {
         let mut nombres = std::collections::BTreeSet::new();
         for v in Verbo::TODOS {
-            let d = Desafio::nuevo(v, &[("TASK-001", "abc")]).unwrap_or_else(|i| {
+            let d = Desafio::nuevo(v.nombre(), v, &[("TASK-001", "abc")]).unwrap_or_else(|i| {
                 unreachable!("{}", i.linea());
             });
             assert_eq!(d.verbo, v);
@@ -1270,6 +1285,27 @@ mod tests {
                 "tc2-confirmacion\nverbo=finish\ntarea=TASK-007 version={}\nnonce=ff\n",
                 "a".repeat(40)
             )
+        );
+    }
+
+    /// TASK-291 (detalle del azar de la 265): sin azar, el `error` es de la
+    /// orden que se lanzo (`approve`), no del nombre del verbo
+    /// (`pedir-cambios`); con `nonce`, el desafio lo lleva tal cual.
+    #[test]
+    fn sin_azar_la_linea_es_de_la_orden() {
+        let sin = Desafio::con_nonce("approve", Verbo::PedirCambios, &[("TASK-001", "v")], None);
+        let i = sin.err().unwrap_or_else(|| unreachable!());
+        assert_eq!(i.comando, "approve");
+        assert_eq!(i.linea(), "approve rechazada motivo=confirmacion");
+        let d = Desafio::con_nonce(
+            "approve",
+            Verbo::PedirCambios,
+            &[("TASK-001", "v")],
+            Some("ab".to_owned()),
+        );
+        assert_eq!(
+            d.map(|d| (d.verbo, d.nonce)),
+            Ok((Verbo::PedirCambios, "ab".to_owned()))
         );
     }
 

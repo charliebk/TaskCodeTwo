@@ -2194,6 +2194,63 @@ fn t265_version_remota_distinta_no_pide_el_gesto() {
     assert_eq!(rama_estado(&f, &bare), antes);
 }
 
+/// M2 de la revision de TASK-265 (respalda la nota M1 de F11-2): si la rama
+/// de la tarea solo esta en `origin` y este clon no la tenia (ni local, ni
+/// `origin/<rama>`, ni worktree), la primera vez `finish --confirmar so`
+/// trae, ve la punta frente a la vista `-` y sale `version-cambiada` sin
+/// gesto ni token y sin escribir (no `sin-punta`, que daria mirarla antes
+/// de traer). Relanzado, ya la tiene: pide un solo gesto, el de esa punta,
+/// y cierra.
+#[test]
+fn t291_rama_solo_en_origin_da_version_cambiada_y_luego_el_gesto() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("finish-291-solo-origin");
+    let g = f.git();
+    let (bare, clon, wt) = en_revision_local(&f, &g);
+    mergear_a_mano(&f, &bare, "persona");
+    f.crudo(
+        &clon,
+        &["worktree", "remove", "--force", wt.to_str().unwrap()],
+    );
+    f.crudo(&clon, &["branch", "-q", "-D", RAMA]);
+    let remota = format!("refs/remotes/origin/{RAMA}");
+    f.crudo(&clon, &["update-ref", "-d", &remota]);
+    let punta = rev(&f, &bare, RAMA);
+    let antes = rama_estado(&f, &bare);
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, comun::remoto::cuenta(7, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+
+    let i = finish_confirmado(&g, &clon, &c);
+    assert_eq!(
+        i.linea(),
+        "finish rechazada id=TASK-001 motivo=version-cambiada"
+    );
+    assert!(r.lineas().is_empty(), "ni gesto ni token: {:?}", r.lineas());
+    assert_eq!(rama_estado(&f, &bare), antes);
+    assert_eq!(rev(&f, &clon, &format!("origin/{RAMA}")), punta, "trajo");
+
+    let i = finish_confirmado(&g, &clon, &c);
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(estado_en(&f, &bare), "terminada");
+    assert_eq!(
+        r.lineas(),
+        [
+            format!("confirmar finish TASK-001 {punta}"),
+            "token".to_owned(),
+            "resolver".to_owned(),
+        ]
+    );
+}
+
 /// T2.3 (criterio 2, D3): un hotfix sin puertas con la confirmacion
 /// concedida sale `rechazada motivo=carril-no-soportado rama=<hotfix>` antes
 /// de integrar: sin conectar (`Nada` hace `panic!`) ni escribir en el remoto.

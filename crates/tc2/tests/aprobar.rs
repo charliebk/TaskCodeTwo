@@ -1583,3 +1583,386 @@ fn el_cerrojo_se_libera_al_terminar_o_morir_el_hijo() {
         assert!(usuario.join(tc2::presencia::FICHERO_CONFIRMACION).is_file());
     }
 }
+
+// --- TASK-291: `approve --pedir-cambios --confirmar so` y el despacho ---
+
+/// Sin identidad como `quien` del entorno: `--pedir-cambios` lo admite al
+/// agente por terminal, asi que solo un `quien` que falla muestra que el
+/// camino confirmado no lo usa.
+fn sin_identidad() -> Result<tc2::identidad::Quien, tc2::contrato::Informe> {
+    Err(
+        tc2::contrato::Informe::nuevo("identidad", tc2::contrato::Resultado::Rechazada)
+            .con("motivo", "identidad"),
+    )
+}
+
+/// `approve TASK-001 --pedir-cambios <cambios> --confirmar so` en `a` con
+/// `c`, sin identidad como `quien` del entorno.
+fn pedir_confirmado(
+    a: &Path,
+    e: Vec<(OsString, OsString)>,
+    cambios: &Path,
+    c: &tc2::presencia::Confirmacion<'_>,
+) -> String {
+    let f = cambios.to_str().unwrap().to_owned();
+    comun::remoto::con_quien(a, e, &sin_identidad, tc2::fecha::ahora(), |e| {
+        tc2::plan::pedir_cambios_confirmado(e, "TASK-001", &f, c)
+    })
+}
+
+/// El fichero de cambios pedidos en la raiz de la fixture.
+fn cambios_en(f: &Fixture, texto: &str) -> std::path::PathBuf {
+    let p = f.raiz.join("cambios.md");
+    std::fs::write(&p, texto).unwrap();
+    p
+}
+
+/// Criterio 1 de TASK-291: con cada veredicto que no concede, `approve
+/// --pedir-cambios --confirmar so` sale con la linea de `approve` y su
+/// motivo, sin escribir (huella intacta tras el `fetch` previo), con un solo
+/// desafio de `pedir-cambios` y sin token ni resolver.
+#[test]
+fn t291_pedir_cambios_sin_firma_no_escribe() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, no_conceden, resolver};
+    let f = Fixture::nueva("approve-291-sin-firma");
+    let (bare, a) = planificada(&f);
+    let cambios = cambios_en(&f, "Falta el plan de pruebas\n");
+    f.git_ssh(&a, &["fetch", "-q", "origin"]);
+    let antes = f.huella(&bare, &a);
+    for (v, motivo) in no_conceden() {
+        let r = Registro::default();
+        let confirmador = Fijo::nuevo(v.clone(), &r);
+        let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+        let resolver = resolver(&r, cuenta(1001, "ana"));
+        let usuario = f.carpeta_usuario();
+        let c = tc2::presencia::Confirmacion {
+            confirmador: &confirmador,
+            fuente: &fuente,
+            resolver: &resolver,
+            carpeta_usuario: Some(&usuario),
+        };
+        let out = pedir_confirmado(&a, f.entorno_ssh(), &cambios, &c);
+        assert_eq!(
+            out,
+            format!("approve rechazada id=TASK-001 motivo={motivo}"),
+            "{v:?}"
+        );
+        assert_eq!(f.huella(&bare, &a), antes, "{v:?}");
+        assert_eq!(r.cuantas("confirmar pedir-cambios TASK-001 "), 1, "{v:?}");
+        assert_eq!(
+            r.lineas().len(),
+            1,
+            "sin token ni resolver: {:?}",
+            r.lineas()
+        );
+    }
+}
+
+/// Criterio 2 de TASK-291: si el plan publicado cambio desde otro clon,
+/// `approve --pedir-cambios --confirmar so` lo ve al traer antes del gesto
+/// (`version-cambiada` sin desafio ni token y sin escribir). Control
+/// positivo: relanzado, pide los cambios con un solo desafio.
+#[test]
+fn t291_pedir_cambios_plan_remoto_distinto_no_pide_el_gesto() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("approve-291-remota");
+    let (bare, a) = planificada(&f);
+    let cambios = cambios_en(&f, "Falta el plan de pruebas\n");
+    let b = f.clon_de(&bare, "b", 1001, "ana");
+    guardar_plan(&f, &b, f.entorno_ssh(), &plan_redactado());
+    let v2 = f.punta(&bare);
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let out = pedir_confirmado(&a, f.entorno_ssh(), &cambios, &c);
+    assert_eq!(out, "approve rechazada id=TASK-001 motivo=version-cambiada");
+    assert!(r.lineas().is_empty(), "ni gesto ni token: {:?}", r.lineas());
+    assert_eq!(f.punta(&bare), v2);
+
+    let out = pedir_confirmado(&a, f.entorno_ssh(), &cambios, &c);
+    assert!(out.starts_with("approve ok id=TASK-001 commit="), "{out}");
+    assert_eq!(valor(&out, "ronda"), Some("1"), "{out}");
+    assert_eq!(
+        r.cuantas("confirmar pedir-cambios TASK-001 "),
+        1,
+        "{:?}",
+        r.lineas()
+    );
+}
+
+/// Criterio 3 de TASK-291: con la firma real del desafio (clave desechable)
+/// y el token de la persona, `approve --pedir-cambios --confirmar so` firma
+/// el verbo `pedir-cambios` (ningun desafio de `approve`), publica
+/// `cambios-pedidos-1.md` y sale `approve ok ... ronda=1`.
+#[test]
+fn t291_pedir_cambios_confirmado_firma_su_verbo() {
+    use comun::presencia::{FirmaDesechable, Registro, TOKEN_PERSONA, Tokens, resolver};
+    let f = Fixture::nueva("approve-291-verbo");
+    let (bare, a) = planificada(&f);
+    let clave = f.clave_ssh();
+    let cambios = cambios_en(&f, "Falta el plan de pruebas\r\n");
+    let r = Registro::default();
+    let confirmador = FirmaDesechable {
+        clave: clave.clone(),
+        registro: &r,
+    };
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let out = pedir_confirmado(&a, con_firma(f.entorno_ssh(), &clave), &cambios, &c);
+    assert!(out.starts_with("approve ok id=TASK-001 commit="), "{out}");
+    assert_eq!(valor(&out, "ronda"), Some("1"), "{out}");
+    assert_eq!(
+        valor(&out, "cambios-pedidos"),
+        Some("cambios-pedidos-1.md"),
+        "{out}"
+    );
+    assert_eq!(
+        r.cuantas("confirmar pedir-cambios TASK-001 "),
+        1,
+        "{:?}",
+        r.lineas()
+    );
+    assert_eq!(r.cuantas("confirmar approve "), 0, "{:?}", r.lineas());
+    assert_eq!(
+        f.publicado(
+            &bare,
+            "TASK-001/planificacion/brainstorm/cambios-pedidos-1.md"
+        ),
+        "Falta el plan de pruebas\n"
+    );
+}
+
+/// Criterio 1 de TASK-291 (R2): `--confirmar so` por el binario llega al
+/// camino confirmado de las cuatro ordenes (`approve --pedir-cambios`,
+/// `liberar`, `reasignar` y `dependencias`): con la clave desechable sin
+/// frase el confirmador real las rechaza con el motivo del canario, codigo
+/// 3 y sin escribir (por terminal saldria otra linea: el agente pide
+/// cambios, libera y se rechaza por identidad o `requiere-persona`). Y los
+/// `uso` del despacho.
+#[test]
+fn t291_confirmar_so_por_el_binario_en_las_cuatro() {
+    let f = Fixture::nueva("approve-291-binario");
+    let (bare, a) = planificada(&f);
+    let clave = f.clave_ssh();
+    let cambios = cambios_en(&f, "Falta el plan de pruebas\n");
+    let cambios = cambios.to_str().unwrap();
+    f.git_ssh(&a, &["fetch", "-q", "origin"]);
+    let antes = f.huella(&bare, &a);
+    let canario = motivo_del_canario();
+    for (args, orden) in [
+        (
+            vec!["approve", "TASK-001", "--pedir-cambios", cambios],
+            "approve",
+        ),
+        (vec!["liberar", "TASK-001"], "liberar"),
+        (vec!["reasignar", "TASK-001", "beto"], "reasignar"),
+        (
+            vec!["dependencias", "TASK-001", "--quitar", "TASK-009"],
+            "dependencias",
+        ),
+    ] {
+        let mut args = args;
+        args.extend(["--confirmar", "so"]);
+        let (c, out, _) = tc2_con(&a, firmado_aislado(&f, &clave), &args);
+        assert_eq!(c, Some(3), "{out}");
+        assert_eq!(
+            out,
+            format!("{orden} rechazada id=TASK-001 motivo={canario}"),
+            "{args:?}"
+        );
+        assert_eq!(f.huella(&bare, &a), antes, "{args:?}");
+    }
+    let vistas = "TASK-001=-";
+    for (args, linea) in [
+        (
+            vec!["liberar", "TASK-001", "--confirmar", "si"],
+            "liberar uso motivo=confirmar-invalido",
+        ),
+        (
+            vec!["reasignar", "TASK-001", "beto", "--confirmar"],
+            "reasignar uso motivo=confirmar-invalido",
+        ),
+        (
+            vec![
+                "dependencias",
+                "TASK-001",
+                "--quitar",
+                "TASK-009",
+                "--confirmar=so",
+            ],
+            "dependencias uso motivo=confirmar-invalido",
+        ),
+        (
+            vec![
+                "approve",
+                "TASK-001",
+                "--pedir-cambios",
+                cambios,
+                "--confirmar",
+                "so",
+                "--vistas",
+                vistas,
+            ],
+            "approve uso motivo=argumentos-de-mas",
+        ),
+        (
+            vec![
+                "approve",
+                "TASK-001",
+                "--pedir-cambios",
+                cambios,
+                "--confirmar",
+                "so",
+                "--origen",
+                "panel",
+            ],
+            "approve uso motivo=argumentos-de-mas",
+        ),
+        (
+            vec![
+                "approve",
+                "TASK-001",
+                "--pedir-cambios",
+                "--confirmar",
+                "so",
+            ],
+            "approve uso motivo=sin-fichero",
+        ),
+        (
+            vec![
+                "approve",
+                "TASK-1",
+                "--pedir-cambios",
+                cambios,
+                "--confirmar",
+                "so",
+            ],
+            "approve uso motivo=id-invalido",
+        ),
+        (
+            vec!["approve", "--hito", "1", "--confirmar", "so"],
+            "approve uso motivo=confirmar-solo-tarea",
+        ),
+    ] {
+        let (c, out, _) = tc2_con(&a, f.entorno_ssh(), &args);
+        assert_eq!((c, out.as_str()), (Some(2), linea), "{args:?}");
+    }
+    assert_eq!(f.huella(&bare, &a), antes);
+}
+
+/// M2 de la revision de TASK-265 (biblioteca, sin `--vistas`): en un lote,
+/// que la tarea siga esperando `approve` solo se mira tras traer el remoto.
+/// TASK-002 esta planificada en este clon y pendiente en `origin` (otro clon
+/// la planifico y guardo su plan): sale `version-cambiada` de TASK-002, la
+/// otra `no-tocada`, sin gesto ni token y sin escribir (no `no-pendiente`,
+/// que daria mirarlo tambien antes de traer).
+#[test]
+fn t291_no_pendiente_del_lote_solo_cuenta_tras_el_fetch() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("approve-291-lote");
+    let dos: &[&str] = &[
+        "Dos",
+        "--objetivo",
+        "Otra funcion",
+        "--criterio",
+        "hace otra",
+    ];
+    let (bare, a) = comun::remoto::planificada_de(
+        &f,
+        &Preparar {
+            config: Some(CONFIG_AUTOMATICO),
+            altas: &[FUNC, dos],
+            ..Default::default()
+        },
+    );
+    guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    let b = f.clon_de(&bare, "b", 1001, "ana");
+    let (c, out, err) = correr(&b, f.entorno_ssh(), &["plan", "TASK-002"]);
+    assert_eq!(c, Some(0), "{out} {err}");
+    comun::remoto::guardar_plan_de(&f, &b, f.entorno_ssh(), "TASK-002", &plan_redactado());
+    let antes = f.punta(&bare);
+    let r = Registro::default();
+    let confirmador = Fijo::nuevo(concedida(), &r);
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let t: Vec<tc2::plan::TareaVista> =
+        vec![("TASK-001".to_owned(), None), ("TASK-002".to_owned(), None)];
+    let lineas: Vec<String> =
+        comun::remoto::con_quien_de(&a, f.entorno_ssh(), &agente, tc2::fecha::ahora(), |e| {
+            tc2::plan::aprobar_lote_confirmado(e, &t, tc2::plan::aprobar::OrigenLote::Cli, &c)
+        })
+        .iter()
+        .map(tc2::contrato::Informe::linea)
+        .collect();
+    assert_eq!(
+        lineas,
+        [
+            "approve rechazada id=TASK-001 motivo=no-tocada",
+            "approve rechazada id=TASK-002 motivo=version-cambiada",
+            "approve rechazada lote=2 hechas=0 motivo=version-cambiada",
+        ]
+    );
+    assert!(r.lineas().is_empty(), "ni gesto ni token: {:?}", r.lineas());
+    assert_eq!(f.punta(&bare), antes);
+}
+
+/// Criterio 2 de TASK-291 (R3): si el plan cambia mientras la persona
+/// confirma (un v2 publicado), `approve --pedir-cambios --confirmar so` sale
+/// `version-cambiada` al escribir y no publica `cambios-pedidos-1.md`.
+#[test]
+fn t291_pedir_cambios_con_el_plan_cambiado_durante_el_gesto_no_escribe() {
+    use comun::presencia::{Fijo, Registro, TOKEN_PERSONA, Tokens, concedida, resolver};
+    let f = Fixture::nueva("approve-291-durante");
+    let (bare, a) = planificada(&f);
+    let cambios = cambios_en(&f, "Falta el plan de pruebas\n");
+    let r = Registro::default();
+    let mut confirmador = Fijo::nuevo(concedida(), &r);
+    confirmador.durante = Box::new(|| {
+        guardar_plan(&f, &a, f.entorno_ssh(), &plan_redactado());
+    });
+    let fuente = Tokens::de(&[TOKEN_PERSONA], &r);
+    let resolver = resolver(&r, cuenta(1001, "ana"));
+    let usuario = f.carpeta_usuario();
+    let c = tc2::presencia::Confirmacion {
+        confirmador: &confirmador,
+        fuente: &fuente,
+        resolver: &resolver,
+        carpeta_usuario: Some(&usuario),
+    };
+    let out = pedir_confirmado(&a, f.entorno_ssh(), &cambios, &c);
+    assert_eq!(out, "approve rechazada id=TASK-001 motivo=version-cambiada");
+    assert_eq!(
+        r.cuantas("confirmar pedir-cambios TASK-001 "),
+        1,
+        "{:?}",
+        r.lineas()
+    );
+    let rutas = f.crudo(&bare, &["ls-tree", "-r", "--name-only", RAMA_ESTADO]);
+    assert!(!rutas.contains("cambios-pedidos-1.md"), "{rutas}");
+    assert!(
+        f.publicado(&bare, PLAN).contains("hecho"),
+        "el v2 no se publico"
+    );
+}
