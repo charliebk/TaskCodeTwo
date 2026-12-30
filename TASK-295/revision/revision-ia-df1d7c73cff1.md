@@ -1,0 +1,25 @@
+# Revision IA de TASK-295 (PR 61, commit df1d7c73cff1ced6e030354bc16450d7af8db402)
+
+Veredicto: **verde** (conclusion success). Ronda 2: 3 nuevos, 0 persisten, 7 cerrados. Abiertos: 0 CRITICO, 0 IMPORTANTE, 3 MENOR.
+
+Origen: revision local (`tc2 review --informe`, modo sin puertas), sin el check de la App revisora.
+
+| revisora | ronda | estado | id | severidad | clase | fichero | linea | evidencia | descripcion |
+|---|---|---|---|---|---|---|---|---|---|
+| taskcodetwo:code-quality-reviewer | 2 | abierto | R295-N1 | MENOR | puerta-seguridad | docs/adr/F11-3-confirmacion-remota.md | 269 | borde | El fallo cerrado de T-A solo mira scopes clasicos en gh auth status; un PAT fine-grained \(la configuracion que recomienda D7.1\) no tiene scopes, asi que uno con Pull requests: write pasa sin aviso, y la linea 313 afirma que el detector ve los scopes de gh sin declarar ese limite \(ni GH\_TOKEN/GITHUB\_TOKEN persistentes\). |
+| taskcodetwo:code-quality-reviewer | 2 | abierto | R295-N2 | MENOR | contrato | docs/adr/F11-3-confirmacion-remota.md | 217 | borde | D4 dice que el unico dato tomado de fuera es el nonce y que S se reconstruye byte a byte con la funcion de D1, pero el enlace de la parte \(3\) lleva un commit de taskcodetwo/tareas que no esta entre las entradas de esa funcion y no queda determinado por la version \(varios commits comparten el blob de plan-final.md, y el titulo en esa version depende del commit elegido\). |
+| taskcodetwo:code-quality-reviewer | 2 | abierto | R295-N3 | MENOR | puerta-seguridad | docs/adr/F11-3-confirmacion-remota.md | 234 | borde | D5 mete en firmantes el user.id del aprobador de la review de D4, en singular; no dice que con varias personas de la lista que aprueban el PR de confirmacion entren todas, asi que una de ellas puede cubrir despues la otra persona de D6a. |
+| taskcodetwo:code-quality-reviewer | 1 | cerrado | R295-1 | IMPORTANTE | puerta-seguridad | docs/adr/F11-3-confirmacion-remota.md | 82 | reproduccion | El phishing se da por contenido con titulo, cuerpo y S, pero titulo y cuerpo los escribe la App \(el agente\) y D4 no los comprueba; la primera linea de S es 'tc2-confirmacion' \(NAMESPACE\) y la version es un hash de blob que Carlos no puede relacionar con el plan desde el movil, asi que lo aprobado puede no ser lo visto. |
+| taskcodetwo:code-quality-reviewer | 1 | cerrado | R295-2 | IMPORTANTE | puerta-seguridad | docs/adr/F11-3-confirmacion-remota.md | 187 | reproduccion | D7, la unica condicion que sostiene RR-04 en B1, solo nombra gh, GCM y navegadores: deja fuera TC2\_TOKEN\_PERSONA \(como lanza Carlos approve y finish segun CLAUDE.md\) y otros tokens OAuth de charliebk con repo en el administrador de credenciales de Windows \(VS Code, GitHub Desktop\); tampoco dice que --confirmar so lee 'gh auth token' \(presencia.rs:1058\) y debe seguir funcionando con el PAT de lectu… |
+| taskcodetwo:code-quality-reviewer | 1 | cerrado | R295-3 | IMPORTANTE | puerta-seguridad | docs/adr/F11-3-confirmacion-remota.md | 181 | borde | D5 hace que puerta\_del\_plan acepte la firma o D4, pero no dice como se calculan los firmantes que usa puerta\_d6a \(hoy salen solo de las firmas, carril.rs:474-484\); si T-D los deja vacios en el camino D4, una sola persona cubre la aprobacion del plan y la 'otra persona' de D6a. |
+| taskcodetwo:code-quality-reviewer | 1 | cerrado | R295-4 | IMPORTANTE | fidelidad-evidencia | docs/adr/F11-3-confirmacion-remota.md | 106 | reproduccion | El motivo de no hacer P1 vale para P1 y P4, pero no para P2 y P3: la aprobacion desde GitHub Mobile fuera de casa \(latencia y toques\) y la lectura de la review \(User 11063961, commit\_id == head\) se pueden medir ya sobre un PR normal que abrio la App con tc2 review, leyendo sin autenticar porque el repo es publico, como hizo P0. |
+| taskcodetwo:code-quality-reviewer | 1 | cerrado | R295-5 | MENOR | fidelidad-evidencia | docs/adr/F11-3-confirmacion-remota.md | 117 | borde | Dice que tc2 review abre el PR contra develop, pero revision::publicar usa tarea::base\_de, que da develop, main para hotfix/ o el base: de la tarea \(su lote\). |
+| taskcodetwo:code-quality-reviewer | 1 | cerrado | R295-6 | MENOR | puerta-seguridad | docs/adr/F11-3-confirmacion-remota.md | 177 | borde | D4 'lee S como Desafio' en vez de exigir que el mensaje sea byte a byte el Desafio::texto\(\) reconstruido \(D1 lo promete\), lo que deja hueco a parseos laxos; y la regla de submitted\_at solo mira la 'ultima decision firmada', no las tomadas por B1, que no van firmadas. |
+| taskcodetwo:code-quality-reviewer | 1 | cerrado | R295-7 | MENOR | contrato | docs/adr/F11-3-confirmacion-remota.md | 260 | reproduccion | El criterio 3 pide las tareas dadas de alta y el commit solo las lista \(las dara de alta quien cierre\); ademas las tareas que sustituyen a T-C y T-E en el plan B \(PoC de A' e implementacion\) no tienen orden ni dependencias, ni se dice de que dependen T-F y T-G. |
+
+## Regla 4D
+
+- Duplicacion: cumple
+- Desviacion: cumple
+- Diluvio: cumple
+- Disfraz: cumple
