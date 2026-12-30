@@ -51,6 +51,7 @@ Medir si --restricted, --tools o reglas deny de claude impiden que la consola de
 ## Autorrevision
 
 - 4D — d8f53e4c: helper buscado (banderas, JSON de contencion, lista blanca del entorno y formato de informe de la N6 reutilizados; lanzar.ps1 de la N6 ya borrado), usos buscados (adendas TASK-269 y TASK-285 de F11-2 pieza 4), criterios citados (tres variantes, sin herencia con hash, veredicto en adenda), 0 tests mutados (sin codigo Rust; medicion con control positivo V0)
+- 4D ronda 2 — e73e0eae: helper buscado (Get-Paso corregido en su sitio, sin duplicar), usos buscados (pasos 1, 2 y 3 y regla D5), criterios citados (R1, R2, R3 de la ronda 1), 1 test mutado (jsonl sintetico del borde R1 da a=False; la evidencia real reclasificada da resumen identico)
 
 ## Transiciones
 
