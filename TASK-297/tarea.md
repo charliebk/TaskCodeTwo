@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-297-t-b-confirmacion-remota-verificacion-d4"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ ADR F11-3 (TASK-295), D1 y D4: modulo confirmacion_remota con la funcion pura qu
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-30T23:24:50Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T23:35:46Z | approve | automatico | persona | 0.1.0-rc.1 |
