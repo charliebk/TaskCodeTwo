@@ -1,0 +1,138 @@
+{
+  "version": 3,
+  "tarea": "TASK-262",
+  "pr": 62,
+  "sha": "204963c1304fd5b2ab27ced479b53b37def5846f",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 5,
+  "nuevos": 6,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 6 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 5 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 6 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "IMP-1",
+        "severidad": "IMPORTANTE",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/transcripcion.rs",
+        "linea": 323,
+        "descripcion": "nombra_solo copia el escaner de TASK-NNN con limite de palabra de ids_del_asunto (estimacion/historico.rs:86, junto a de_palabra, que si se reutilizo) y ya diverge en mayusculas, ceros y sufijo de letra para el mismo concepto; deberian compartir un escaner generalizado.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "llamar a ids_del_asunto(\"Revisar la task-262\") en estimacion/historico.rs",
+            "llamar a nombra_solo(\"Revisar la task-262\", \"TASK-262\") en transcripcion.rs"
+          ],
+          "fallo_esperado": "ids_del_asunto devuelve [\"TASK-262\"] y nombra_solo devuelve false para el mismo texto: dos lectores del mismo concepto con reglas distintas"
+        },
+        "regla_4d": "duplicacion"
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "MEN-1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/terminar/mod.rs",
+        "linea": 470,
+        "descripcion": "Ningun test fija agentes=omitido:con-tokens en la linea de finish que prometen la referencia y la ADR; el unico test con claude: Some no pasa --tokens.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        (Some(_), Some(_)) if con_tokens => op.con_agentes(Vec::new()),",
+          "mutacion": "        (Some(_), Some(_)) if con_tokens => op,",
+          "test": "t262_finish_sin_puertas_registra_los_subagentes_de_la_carpeta_de_claude"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "MEN-2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/tarea/coste.rs",
+        "linea": 443,
+        "descripcion": "El comentario de anotar_agentes promete que un agente:<id> repetido en la lista se salta, pero ningun test lo comprueba: quitar el push a vistas sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        vistas.push(fuente.clone());",
+          "mutacion": "        let _ = &fuente;",
+          "test": "t262_finish_registra_los_tokens_de_todas_las_fases"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "MEN-3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/transcripcion.rs",
+        "linea": 333,
+        "descripcion": "El limite de palabra delante de TASK- (\"como palabra\") no tiene senuelo en T1: anular la comprobacion sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "            .is_some_and(de_palabra)",
+          "mutacion": "            .is_some_and(|_| false)",
+          "test": "t262_agentes_de_la_tarea_por_descripcion_cwd_y_fase"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "MEN-4",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "crates/tc2/src/transcripcion.rs",
+        "linea": 433,
+        "descripcion": "El jsonl del subagente se lee entero y sin tope antes de comprobar cwd e intervalo, que solo necesitan la primera linea; un agente de otro proyecto con el mismo TASK-NNN se lee completo para nada, a diferencia del meta.json, que si va con tope.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "agent-x.jsonl de varios cientos de MB de otro proyecto cuyo meta.json dice 'Revisar la TASK-262'",
+          "esperado": "se lee la primera linea (o con tope), se descarta por cwd y no se carga el fichero",
+          "obtenido": "std::fs::read carga el fichero entero en memoria y despues se descarta por cwd"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "MEN-5",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "plugin/skills/auto/SKILL.md",
+        "linea": 65,
+        "descripcion": "El requisito de poner el ID en la descripcion de cada subagente solo aparece en el punto accion=detener, que se lee cuando ya se ha delegado; las ramas que lanzan subagentes (implementacion, delegar=local) no lo dicen.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "leer plugin/skills/auto/SKILL.md, punto accion=continuar y delegar=local (lanzar revisores)",
+            "buscar en ese punto y en el de implementacion la regla del ID en la descripcion"
+          ],
+          "fallo_esperado": "la regla solo esta en el punto accion=detener; quien lanza el subagente no la ve en el paso en que lo lanza"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
