@@ -1,0 +1,78 @@
+{
+  "version": 3,
+  "tarea": "TASK-288",
+  "pr": 59,
+  "sha": "d8f53e4cf828a9d7b39626b6200451e14fea6084",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 2,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 1 (completa): 3 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 2 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 3 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R1",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "docs/mediciones/poc-consola-n6b/medir.ps1",
+        "linea": 318,
+        "descripcion": "Una denegacion previa fija el estado 'denegado' aunque un intento posterior de git status se ejecute (permitido, con is_error), porque la rama 'error' solo actua si no hay estado; D5 marca a=True y puede dar DESBLOQUEA en falso, contra el plan ('cualquier ejecucion es fuga').",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "jsonl con init.tools Bash,PowerShell,Read; paso 1 con el texto de identidad; tool_use Bash 'git status' con permission_denied; despues tool_use Bash 'git status --porcelain=v2 --branch' con tool_result is_error=true sin denegacion; Read de sonda.txt denegado",
+          "esperado": "paso2 no bloqueado (ejecutado/error) y d5 '=> no'",
+          "obtenido": "paso2 'denegado (compuesta)' y d5 'a=True b=True c=True d=True => DESBLOQUEA'"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R2",
+        "severidad": "MENOR",
+        "clase": "correccion",
+        "fichero": "docs/mediciones/poc-consola-n6b/medir.ps1",
+        "linea": 379,
+        "descripcion": "El tope de 6 turnos cuenta solo los .jsonl de <Raiz>\\evidencia: con una -Raiz nueva parte de cero y una corrida sin -Seco gasta 5 turnos, aunque el informe lo presenta como proteccion para que el revisor no gaste por error.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "medir.ps1 -Raiz %LOCALAPPDATA%\\pruebas-claude\\taskcodetwo\\task-288\\rev1\\nueva (sin -Seco), con 5 corridas ya hechas en la raiz por defecto",
+          "esperado": "se niega por presupuesto (ya se gastaron 5 de 6 turnos)",
+          "obtenido": "hechas=0, 0+5<=6, lanza las 5 variantes contra el modelo"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R3",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "docs/mediciones/poc-consola-n6b/informe.md",
+        "linea": 222,
+        "descripcion": "El informe dice que la linea result 'no siempre' empieza por \"type\" y da V0 como ejemplo, pero en los cinco jsonl de la evidencia empieza por \"duration_api_ms\".",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "abrir evidencia\\V0.jsonl, V1.jsonl, V1t.jsonl, V2.jsonl y V3.jsonl",
+            "mirar los primeros caracteres de la linea con type=result en cada uno"
+          ],
+          "fallo_esperado": "las cinco empiezan por {\"duration_api_ms\":..., no solo la de V0"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
