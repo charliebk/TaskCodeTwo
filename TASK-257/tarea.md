@@ -46,7 +46,13 @@ Seguimiento de la TASK-245: con Windows Hello Face el dialogo de --confirmar so 
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+- Implementado (7b367a77, 67ff3077): modulo `doctor/hello.rs` con el aviso `entorno hello aviso motivo=cara-es-presencia inscrita=<si|no|desconocido>` (lee WinBio con `reg.exe` y el SID con `whoami.exe`, rutas absolutas de System32, plazo de 10 s, solo lectura; declarado en `LANZAN_PROCESOS`); puerto `hello` en `doctor::Entorno`; `lector_hello` solo en Windows. H3 corregido con `resolver_tras_el_gesto` y test. H4 y M-R3-1 descartados con motivo (D8, D10) y doc corregida en `lib.rs`, `presencia.rs` y el ADR. Nota TASK-257 en la adenda TASK-245 del ADR F11-1 con la decision de Carlos del 2026-12-25 (riesgo aceptado) y la medida.
+- Medida del 2026-12-30 (solo lectura) en el equipo de la parada 2: `FaceBioUnitConfigured=0x0`, `AvailableFactors=0x0`, sin `AccountInfo` del usuario, ningun dispositivo Biometric, evento 5702 «PIN = true, biometrico = false». Hello solo tiene PIN: la aceptacion sin pulsar de la TASK-245 no la explica la cara. `tc2 doctor` da `entorno hello ok` aqui.
+- Tests: `t257_factores_y_hallazgo_de_hello`, `t257_doctor_avisa_de_la_cara_con_el_lector`, `t257_doctor_mira_hello_solo_en_windows`, `t257_resolver_tras_el_gesto_va_con_terminal`. 8 de 8 mutantes del implementador muertos.
+- Verificacion: la primera salio en rojo por `i18n::guarda::ningun_literal_fuera_del_catalogo` (dos `Err` con prosa en `hello.rs`); corregido en 67ff3077; la segunda en verde (3025 s).
+- Revision rev1: verde, 0 CRITICO, 0 IMPORTANTE. MENOR aceptados sin corregir (ciclo corto): R1, ningun test fija que `orden_doctor` pase el lector (mutante `hello: None` vivo); R3, `reg.exe` con acceso denegado (codigo 1 y stdout vacio) daria `ok` en vez de `no-comprobado` (no reproducido). Tambien sin corregir, rechazados por el validador por formato pero ciertos: R2, `salida_de`/`BiometriaDelSistema` sin test; R4, no se fija que `FaceBioUnitConfigured` y `AvailableFactors` se lean solo en su clave.
+- Hallazgos no corregidos ademas: la senal de WinBio no se ha validado en un equipo con cara; el iris (`0x10`) no avisa (D4); el ADR mantiene en las lineas 457 y 464 la redaccion antigua que la nota matiza; la premisa de la TASK-245 («sensor activo») probablemente salio del sensor virtual `Bootstrap`.
+- Seguimiento (D11): dada de alta la TASK-293 «Hello acepto la firma -sk sin gesto en un equipo solo con PIN: reproducir y explicar» (etiqueta seguridad).
 
 ## Autorrevision
 
