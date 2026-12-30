@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["consola"]
 complejidad: "simple"
 carril: "funcionalidad"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-288-poc-n6b-contencion-de-permisos-de-la"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura"], reglas: ["M04", "S02", "S14"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "sonnet", skills: ["taskcodetwo:code-quality-reviewer"], regla: null, reglas: ["M04", "S09", "S12", "S14", "S16"], avisos: ["no-instalado:taskcodetwo:code-quality-reviewer"]}
 estimacion:
   calculada: "2026-12-30T19:36:59Z"
   nivel: "carril"
@@ -59,3 +59,4 @@ Medir si --restricted, --tools o reglas deny de claude impiden que la consola de
 | 2026-12-30T19:28:59Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T19:35:29Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-30T19:36:59Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T19:46:39Z | review | automatico | agente | 0.1.0-rc.1 |
