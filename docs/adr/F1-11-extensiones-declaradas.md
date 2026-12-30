@@ -1034,7 +1034,9 @@ y su modelo en `## Modelos`. La línea dice `agentes=<n>` o
 `agentes=omitido:<motivo>`.
 
 - **Pertenencia:** la `description` del `meta.json` nombra el ID de la tarea
-  como palabra y ningún otro ID (`TASK-0010` y `TASK-001a` no son
+  como palabra, sin distinguir mayúsculas (`task-262` es `TASK-262`; el
+  escáner de citas es el mismo que el del histórico de la estimación,
+  `ids_citados`), y ningún otro ID (`TASK-0010` y `TASK-001a` no son
   `TASK-001`; «TASK-001 y TASK-002» no cuenta); la primera línea del `jsonl`
   arranca con un `cwd` dentro del principal y en un instante entre la
   primera fila de `## Transiciones` y el `finish`, los dos incluidos. El

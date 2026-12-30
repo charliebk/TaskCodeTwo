@@ -75,35 +75,53 @@ fn generaciones(grafo: &HashMap<String, (Vec<String>, i64)>) -> HashMap<String, 
     gen_
 }
 
-/// Si `c` es de palabra (`\w` de Python). Tambien la usa
-/// [`crate::transcripcion`] (TASK-262).
-pub(crate) fn de_palabra(c: char) -> bool {
+/// Si `c` es de palabra (`\w` de Python).
+fn de_palabra(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
 }
 
-/// `TASK-NNN` (con tres cifras al menos) de los `\bTASK-(\d+)\b` de `texto`,
-/// sin mayusculas.
-fn ids_del_asunto(texto: &str) -> Vec<String> {
+/// Prefijo de un ID de tarea citado, sin distinguir mayusculas.
+const PREFIJO_CITA: &str = "task-";
+
+/// Las citas `\bTASK-<cifras>[letra]\b` de `texto`, sin distinguir
+/// mayusculas y tal cual aparecen, en orden y con repeticiones: el escaner
+/// unico de IDs citados en un texto, que usan [`ids_del_asunto`] y
+/// `transcripcion::nombra_solo` (TASK-262). Una letra de mas tras las
+/// cifras (la parte de un troceo, `TASK-185a`) entra en la cita; dos, o lo
+/// que sea de palabra detras, no es una cita.
+pub(crate) fn ids_citados(texto: &str) -> Vec<&str> {
     let mut v = Vec::new();
+    // `to_ascii_lowercase` conserva las posiciones en bytes.
     let bajo = texto.to_ascii_lowercase();
     let mut desde = 0;
-    while let Some(i) = bajo.get(desde..).and_then(|r| r.find("task-")) {
+    while let Some(i) = bajo.get(desde..).and_then(|r| r.find(PREFIJO_CITA)) {
         let ini = desde + i;
-        desde = ini + 5;
-        if bajo[..ini].chars().next_back().is_some_and(de_palabra) {
+        desde = ini + PREFIJO_CITA.len();
+        if !limite_antes(&bajo, ini) {
             continue;
         }
-        let cifras: String = bajo[ini + 5..]
-            .chars()
-            .take_while(char::is_ascii_digit)
-            .collect();
-        if cifras.is_empty() {
+        let resto = &bajo[desde..];
+        let cifras = resto.bytes().take_while(u8::is_ascii_digit).count();
+        if cifras == 0 {
             continue;
         }
-        let tras = &bajo[ini + 5 + cifras.len()..];
-        if tras.chars().next().is_some_and(de_palabra) {
+        let letra = usize::from(resto[cifras..].starts_with(|c: char| c.is_ascii_lowercase()));
+        let fin = desde + cifras + letra;
+        if bajo[fin..].chars().next().is_some_and(de_palabra) {
             continue;
         }
+        v.push(&texto[ini..fin]);
+    }
+    v
+}
+
+/// `TASK-NNN` (con tres cifras al menos) de los `\bTASK-(\d+)\b` de `texto`,
+/// sin mayusculas ni repetir; las citas con letra ([`ids_citados`]) no
+/// cuentan.
+fn ids_del_asunto(texto: &str) -> Vec<String> {
+    let mut v = Vec::new();
+    for cita in ids_citados(texto) {
+        let cifras = &cita[PREFIJO_CITA.len()..];
         if let Ok(n) = cifras.parse::<u64>() {
             let id = format!("TASK-{n:03}");
             if !v.contains(&id) {
@@ -558,6 +576,17 @@ fn de_grupo(mut ms: Vec<Leida1>) -> Muestra {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// TASK-262 (IMP-1 de la ronda 1): las citas tal cual, sin distinguir
+    /// mayusculas, con una letra de troceo y con frontera de palabra.
+    #[test]
+    fn ids_citados_tal_cual() {
+        assert_eq!(
+            ids_citados("Revisar task-185a, TASK-0010 y (TASK-2) TASK-2"),
+            ["task-185a", "TASK-0010", "TASK-2", "TASK-2"]
+        );
+        assert!(ids_citados("xTASK-1 TASK-1ab TASK-1_ TASK- TASK-1\u{e9}").is_empty());
+    }
 
     #[test]
     fn ids_del_asunto_como_la_poc() {

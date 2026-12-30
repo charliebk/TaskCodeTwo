@@ -757,6 +757,39 @@ fn t262_finish_sin_puertas_registra_los_subagentes_de_la_carpeta_de_claude() {
     assert!(md.contains("| agente:t1 | claude-opus-5-5 |\n"), "{md}");
 }
 
+/// TASK-262 (MEN-1 de la ronda 1): con la carpeta de Claude Code y
+/// `--tokens`, gana la cifra a mano: `agentes=omitido:con-tokens` en la
+/// linea y ninguna fila `agente:` aunque haya un subagente de la tarea.
+#[test]
+fn t262_finish_con_tokens_y_carpeta_de_claude_omite_los_subagentes() {
+    let f = Fixture::nueva("finish-t262-tokens");
+    let g = f.git();
+    let (bare, clon, _wt) = en_revision_local(&f, &g);
+    mergear_a_mano(&f, &bare, "persona");
+    let claude = f.raiz.join("claude");
+    subagente(&claude, "t1", "Revisar la TASK-001", &clon, [4, 3, 2, 1]);
+    let args: Vec<String> = ["TASK-001", "--tokens", "revision=5"]
+        .iter()
+        .map(|a| (*a).to_owned())
+        .collect();
+
+    let i = lanzar_con_claude(&g, &clon, (&ana_persona, Some(&claude)), &Nada, |e| {
+        terminar::orden(&args, e).0
+    });
+
+    assert_eq!(i.resultado, Resultado::Ok, "{}", i.linea());
+    assert_eq!(i.valor("tokens"), Some("registrados"), "{}", i.linea());
+    assert_eq!(
+        i.valor("agentes"),
+        Some("omitido:con-tokens"),
+        "{}",
+        i.linea()
+    );
+    let md = tarea_en(&f, &bare);
+    assert!(md.contains("\ntokens_revision: 5\n"), "{md}");
+    assert!(!md.contains("agente:t1"), "{md}");
+}
+
 /// TASK-209c criterio 1: sin puertas y sin mergear, con el PR de la rama
 /// abierto, `esperando pr=12` sin evaluar puertas ni mergear (`modelos` y
 /// `merges` vacios) y sin escribir; sin PR abierto (tampoco se ve un squash),

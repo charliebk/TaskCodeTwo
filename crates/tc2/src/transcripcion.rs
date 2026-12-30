@@ -316,34 +316,20 @@ pub struct Agente {
     pub modelo: Option<String>,
 }
 
-/// Si la `descripcion` de un subagente nombra la tarea `id` como palabra y
-/// ninguna otra: cada `TASK-` sin palabra delante, con lo que le sigue de
-/// palabra, que sea un ID ([`crate::tarea::id_valido`]), tiene que ser `id`
-/// (`TASK-0010` o `TASK-001a` no son `TASK-001`).
+/// Si la `descripcion` de un subagente nombra la tarea `id` y ninguna otra:
+/// cada cita de [`crate::estimacion::historico::ids_citados`] (con frontera
+/// de palabra), sin distinguir mayusculas (`task-262` es `TASK-262`), que
+/// sea un ID ([`crate::tarea::id_valido`]), tiene que ser `id`. Las cifras
+/// se comparan tal cual: `TASK-0010` o `TASK-001a` no son `TASK-001`.
 fn nombra_solo(descripcion: &str, id: &str) -> bool {
-    let de_palabra = crate::estimacion::historico::de_palabra;
     let mut nombrada = false;
-    let mut desde = 0;
-    while let Some(i) = descripcion.get(desde..).and_then(|r| r.find("TASK-")) {
-        let ini = desde + i;
-        desde = ini + "TASK-".len();
-        if descripcion[..ini]
-            .chars()
-            .next_back()
-            .is_some_and(de_palabra)
-        {
+    for cita in crate::estimacion::historico::ids_citados(descripcion) {
+        let resto = cita.get("TASK-".len()..).unwrap_or_default();
+        let normal = format!("TASK-{}", resto.to_ascii_lowercase());
+        if !crate::tarea::id_valido(&normal) {
             continue;
         }
-        let largo: usize = descripcion[desde..]
-            .chars()
-            .take_while(|c| de_palabra(*c))
-            .map(char::len_utf8)
-            .sum();
-        let palabra = &descripcion[ini..desde + largo];
-        if !crate::tarea::id_valido(palabra) {
-            continue;
-        }
-        if palabra != id {
+        if normal != id {
             return false;
         }
         nombrada = true;
@@ -370,6 +356,22 @@ fn fase_de(cuerpo: &Cuerpo, ms: i64) -> &'static str {
     } else {
         diseno
     }
+}
+
+/// Tope de la primera linea de la transcripcion de un subagente (la que
+/// lleva su arranque); mas larga, no se lee y el agente no cuenta.
+const TOPE_PRIMERA_LINEA: u64 = 1 << 20;
+
+/// La primera linea de `ruta`, como mucho [`TOPE_PRIMERA_LINEA`] bytes, sin
+/// leer el resto del fichero.
+fn primera_linea(ruta: &Path) -> Option<String> {
+    use std::io::{BufRead as _, Read as _};
+    let f = std::fs::File::open(ruta).ok()?;
+    let mut b = Vec::new();
+    std::io::BufReader::new(f.take(TOPE_PRIMERA_LINEA))
+        .read_until(b'\n', &mut b)
+        .ok()?;
+    Some(String::from_utf8_lossy(&b).into_owned())
 }
 
 /// La primera linea de una transcripcion: su instante y su `cwd`.
@@ -430,16 +432,18 @@ pub fn agentes_de_tarea(
             if !descripcion.is_some_and(|d| nombra_solo(d, id)) {
                 continue;
             }
-            let Ok(bytes) = std::fs::read(carpeta.join(format!("agent-{aid}.jsonl"))) else {
-                continue;
-            };
-            let texto = String::from_utf8_lossy(&bytes);
-            let Some((t, cwd)) = arranque(&texto) else {
+            let ruta = carpeta.join(format!("agent-{aid}.jsonl"));
+            // Solo la primera linea para el filtro; entera, si pasa.
+            let Some((t, cwd)) = primera_linea(&ruta).and_then(|l| arranque(&l)) else {
                 continue;
             };
             if !(desde_ms..=hasta_ms).contains(&t) || !dentro_de(&raiz, &cwd) {
                 continue;
             }
+            let Ok(bytes) = std::fs::read(&ruta) else {
+                continue;
+            };
+            let texto = String::from_utf8_lossy(&bytes);
             let Some(uso) = sumar_uso(&texto, |_| true).filter(|u| u.total() > 0) else {
                 continue;
             };
@@ -876,6 +880,22 @@ mod tests {
             &raiz,
             [0, 0, 0, 0],
         )?;
+        // Ronda 2: sin frontera de palabra delante no es una cita (MEN-3);
+        // en minusculas, si (IMP-1).
+        a(
+            "x11",
+            Some("Revisar xTASK-001"),
+            "2026-12-01T11:30:00Z",
+            &raiz,
+            [1, 0, 0, 0],
+        )?;
+        a(
+            "l1",
+            Some("revisar la task-001"),
+            "2026-12-01T11:45:00Z",
+            &raiz,
+            [0, 0, 3, 0],
+        )?;
 
         let vistos: Vec<(String, &str, [u64; 4], Option<String>)> =
             agentes_de_tarea(&config, &raiz, "TASK-001", &c, hasta)
@@ -895,6 +915,7 @@ mod tests {
                     [0, 0, 20, 0],
                     Some("claude-sonnet-5-5".to_owned())
                 ),
+                ("l1".to_owned(), "implementacion", [0, 0, 3, 0], op.clone()),
                 ("r1".to_owned(), "revision", [0, 0, 0, 100], op.clone()),
                 ("r2".to_owned(), "revision", [0, 7, 0, 0], op),
             ]

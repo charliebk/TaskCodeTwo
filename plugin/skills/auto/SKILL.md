@@ -15,14 +15,17 @@ dice la linea. No decide ninguna fase ni ninguna parada; las decide el CLI
 1. Lanza `tc2 auto --json TASK-NNN` y lee solo esa linea JSON: no copies
    diffs ni informes a la conversacion (los detalles estan en los ficheros
    de la tarea).
-2. Segun `claves`:
+2. Segun `claves` (cada subagente que lances, en cualquier fase, lleva en
+   su descripcion el ID `TASK-NNN` de la tarea y ningun otro, p. ej.
+   «Revisar la TASK-NNN»: asi cuenta `finish` sus tokens):
    - `accion=continuar` y `delegar=diseno`: lanza el agente `agente` con el
-     modelo `modelo` sobre las peticiones de `peticion` (en la rama de
-     estado) y publica su respuesta con
+     modelo `modelo` (descripcion con `TASK-NNN` y ningun otro ID) sobre las
+     peticiones de `peticion` (en la rama de estado) y publica su respuesta con
      `tc2 plan guardar TASK-NNN plan-final.md <fichero fuera del repo>`.
    - `accion=continuar` y `delegar=implementacion` o `delegar=correccion`:
      implementa (o corrige lo de `informe`) en `worktree`, con el modelo
-     `modelo`, y haz commit de tus ficheros con `tc2 guardar`. Nunca
+     `modelo` (si lo delegas en un subagente, su descripcion con `TASK-NNN`
+     y ningun otro ID), y haz commit de tus ficheros con `tc2 guardar`. Nunca
      `git add -A`: un worktree con cambios sin guardar para el bucle.
      Antes de crear una funcion, un script o un bloque de config, busca
      todos los usos de lo que vas a hacer y el helper existente que ya lo
@@ -37,7 +40,8 @@ dice la linea. No decide ninguna fase ni ninguna parada; las decide el CLI
    - `accion=continuar` y `delegar=local` (modo sin puertas,
      `revision-ia=local`): el head de la rama esta sin revisar y no hay
      check que esperar. Lanza un agente revisor distinto del que implemento
-     por cada skill de `revisoras`, con el modelo `modelo`, sobre el diff de
+     por cada skill de `revisoras`, con el modelo `modelo` y la descripcion
+     con `TASK-NNN` y ningun otro ID, sobre el diff de
      `worktree` contra su base y el plan de `plan`. Si la tarea ya tiene un
      informe local guardado (una ronda anterior), antes lanza `tc2 hallazgos
      ronda --tarea TASK-NNN --local --salida <ronda>` (saca la ronda y los

@@ -1067,6 +1067,13 @@ mod tests {
             ),
             agente("i2", "implementacion", [0, 20, 0, 0], None),
             agente("r1", "revision", [100, 0, 0, 0], Some("claude-haiku-5-5")),
+            // Ronda 2 (MEN-2): el mismo agente repetido en la lista, una vez.
+            agente(
+                "i1",
+                "implementacion",
+                [10, 0, 0, 5],
+                Some("claude-sonnet-5-5"),
+            ),
         ];
         let op = Terminar::nueva("TASK-001", &ana(), AHORA).con_agentes(agentes.clone());
         let (t, c) = leida(&texto(&op.aplicar(&s)))?;
