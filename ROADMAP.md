@@ -43,7 +43,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
 - **En marcha:** TASK-262 (en curso), TASK-295 (en revisión)
-- **Listas para empezar:** TASK-133, TASK-260, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-293, TASK-296
+- **Listas para empezar:** TASK-133, TASK-260, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-293, TASK-296, TASK-297
 - **Hitos sin título:** H0
 
 ## En curso
@@ -191,7 +191,7 @@ flowchart TD
 
 ## H0
 
-120 de 141 terminadas.
+120 de 142 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -216,6 +216,7 @@ flowchart TD
 | 326 | TASK-294 | Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19 | TASK-262 | espera a TASK-262 | — |
 | 327 | TASK-295 | ADR: confirmar approve y finish desde el movil cuando se trabaja en remote control | — | en revisión | @charliebk |
 | 328 | TASK-296 | T-A confirmacion remota: detector de credenciales de persona y fallo cerrado de --confirmar github | — | lista para empezar | — |
+| 329 | TASK-297 | T-B confirmacion remota: verificacion D4 pura y claves Confirmacion reservadas | — | lista para empezar | — |
 
 ```mermaid
 flowchart TD
@@ -240,6 +241,7 @@ flowchart TD
   T294["TASK-294 · Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19"]:::espera
   T295["TASK-295 · ADR: confirmar approve y finish desde el movil cuando se trabaja en remote control"]:::marcha
   T296["TASK-296 · T-A confirmacion remota: detector de credenciales de persona y fallo cerrado de --confirmar github"]:::lista
+  T297["TASK-297 · T-B confirmacion remota: verificacion D4 pura y claves Confirmacion reservadas"]:::lista
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T261["TASK-261"]:::terminada
