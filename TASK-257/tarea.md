@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: ["seguridad"]
 complejidad: null
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-257-windows-hello-con-la-cara-presencia-sin"
@@ -58,6 +58,15 @@ Seguimiento de la TASK-245: con Windows Hello Face el dialogo de --confirmar so 
 
 - 4D — 67ff3077: helper buscado (ejecutar_con_limite, patron de hallazgo_git y puerto opcional de doctor::Entorno, resolver_quien_con reutilizado en resolver_tras_el_gesto), usos buscados (seis construcciones de Entorno, LANZAN_PROCESOS, guarda de literales), criterios citados (adenda del ADR, aviso de doctor, H3/H4/M-R3-1), 8 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 64 | 64 | 0 | 0.01 | 0.99 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 27 | 11 | 16 | 1.40 | 2.40 |
+| total | 129 | 76 | 53 | 0.71 | 1.71 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -66,3 +75,4 @@ Seguimiento de la TASK-245: con Windows Hello Face el dialogo de --confirmar so 
 | 2026-12-30T20:05:39Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-30T20:06:13Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T21:16:17Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T21:27:31Z | finish | automatico | persona | 0.1.0-rc.1 |

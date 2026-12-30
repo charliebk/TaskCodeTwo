@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-257 (en revisión), TASK-262 (en diseño)
-- **Listas para empezar:** TASK-133, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-293
+- **En marcha:** TASK-262 (en diseño)
+- **Listas para empezar:** TASK-133, TASK-260, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-293
 - **Hitos sin título:** H0
 
 ## En curso
@@ -54,9 +54,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-257 | Windows Hello con la cara: presencia sin intencion en --confirmar so | @charliebk | H11 | — |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -144,13 +142,12 @@ flowchart TD
 
 ## H11 — Panel web: dashboard y planificación
 
-14 de 21 terminadas.
+15 de 21 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 165 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-213, TASK-243, TASK-241 | lista para empezar | — |
-| 169 | TASK-257 | Windows Hello con la cara: presencia sin intencion en --confirmar so | — | en revisión | @charliebk |
-| 172 | TASK-260 | Rechazar lotes de mas de una tarea con Windows Hello facial | TASK-246, TASK-257 | espera a TASK-257 | — |
+| 172 | TASK-260 | Rechazar lotes de mas de una tarea con Windows Hello facial | TASK-246, TASK-257 | lista para empezar | — |
 | 174 | TASK-262 | Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19 | — | en diseño | — |
 | 186 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-122, TASK-213, TASK-241 | lista para empezar | — |
 | 187 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
@@ -159,8 +156,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   T133["TASK-133 · F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea"]:::lista
-  T257["TASK-257 · Windows Hello con la cara: presencia sin intencion en --confirmar so"]:::marcha
-  T260["TASK-260 · Rechazar lotes de mas de una tarea con Windows Hello facial"]:::espera
+  T260["TASK-260 · Rechazar lotes de mas de una tarea con Windows Hello facial"]:::lista
   T262["TASK-262 · Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19"]:::marcha
   T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::lista
   T135["TASK-135 · F11-7 Proyeccion de fechas por persona con el ritmo medido"]:::espera
@@ -171,6 +167,7 @@ flowchart TD
   T241["TASK-241"]:::terminada
   T243["TASK-243"]:::terminada
   T246["TASK-246"]:::terminada
+  T257["TASK-257"]:::terminada
   T213 --> T133
   T243 --> T133
   T241 --> T133
@@ -286,7 +283,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 294.
+Total: 295.
 
 <details>
 <summary>Ver la lista</summary>
@@ -568,6 +565,7 @@ Total: 294.
 - TASK-254 — init --aplicar-puertas lee los checks del segundo padre del merge commit (parte a de TASK-205) (H0)
 - TASK-255 — carril con workflow_run sin pull_request_target y E2E sin la politica 33943 (parte b de TASK-205) (H0)
 - TASK-256 — Fricciones del ciclo halladas en las TASK-236 a 238 (H0)
+- TASK-257 — Windows Hello con la cara: presencia sin intencion en --confirmar so (H11)
 - TASK-258 — finish por POST del panel con una tarea y la punta de la rama exigida (H11)
 - TASK-259 — Trailers Origen y Lote en los commits del lote de approve (H11)
 - TASK-261 — Orden de tc2 para reescribir criterios de una tarea con permiso de la persona (H11)
