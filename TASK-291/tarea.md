@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-291-n2-parte-b-confirmar-so-en-pedir-cambios"
@@ -66,6 +66,15 @@ Revision (taskcodetwo:code-quality-reviewer, opus):
 - 4D — 0c44b0b3: helper buscado (previo_confirmado, con_persona, exigir_version, sacar_confirmar, paso_dejar), usos buscados (Desafio::nuevo 4, orden_dependencias 2, dejar_en 9, paso_pedir_cambios 2), criterios citados (1, 2, 3 y remanentes M1/M2 de la 265), 20 tests mutados (19 muertos; el segundo fetch tras el gesto es equivalente)
 - 4D ronda 2 — a707504e: helper buscado (Fijo.durante y el test de reasignar ampliado en bucle, sin duplicar), usos buscados (con_version en paso_dejar, CambiarDependencias y paso_pedir_cambios), criterios citados (I1, I2, I3, M1 de rev1), 4 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 66 | 75 | 9 | 0.12 | 0.88 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 57 | 62 | 5 | 0.07 | 0.93 |
+| total | 124 | 137 | 13 | 0.09 | 0.91 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -74,3 +83,4 @@ Revision (taskcodetwo:code-quality-reviewer, opus):
 | 2026-12-29T22:31:59Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-30T00:32:20Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T01:47:45Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T02:54:05Z | finish | automatico | persona | 0.1.0-rc.1 |
