@@ -7,21 +7,21 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: "media"
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-292-n2-parte-c-confirmar-so-en-confiar-init"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "opus", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M05", "S02", "S05", "S14"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:firma"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M05"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:firma"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-29T19:59:47Z"
-  nivel: "repo"
-  n: 286
-  por_fase: {implementacion: [45, 74], rondas: [0, 36], cierre: [37, 64]}
-  total: [99, 153]
+  calculada: "2026-12-30T11:32:06Z"
+  nivel: "carril+complejidad+tamano"
+  n: 7
+  por_fase: {implementacion: [70, 90], rondas: [0, 0], cierre: [58, 62]}
+  total: [130, 137]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -54,3 +54,4 @@ Troceo de la TASK-265 (parte c del plan): las ordenes de repo confiar, init y ac
 |---|---|---|---|---|
 | 2026-12-30T02:55:24Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T03:06:18Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-30T11:32:06Z | start | automatico | agente | 0.1.0-rc.1 |
