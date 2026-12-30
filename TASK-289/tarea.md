@@ -46,7 +46,13 @@ Seguimiento de la TASK-258 (H1 y observaciones de su revision): volver a fijar q
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+- Implementado (bde89835): helper `carril_confirmado` en `terminar/mod.rs`, usado en `leer(tras)` de `terminar_confirmado_con_tokens` (tras el fetch, despues de `sin-punta`) y en `paso` (comprobacion tras el gesto). Un hotfix con `--confirmar so` sale `carril-no-soportado` sin gesto ni token.
+- `QUE_FINISH` (es y en) y `docs/referencia*.md` nombran `sin-punta`, `version-cambiada` y `carril-no-soportado`; nota TASK-289 en el ADR F11-1.
+- Tests: T1 `t289_finish_confirmar_so_por_el_binario_llega_al_confirmador_real`, T2 `t289_ayuda_de_finish_nombra_los_rechazos_confirmados`, T3a (amplia `t258_finish_confirmado_de_un_hotfix_no_integra`), T3b `..._durante_el_gesto_no_integra` y T3c `..._antes_de_lanzar_no_pide_el_gesto` (no previsto en el plan: el mutante `if tras` -> `if !tras` sobrevivia a T3a).
+- Mutantes del implementador: 8 de 8 muertos (a, b y c en `lib.rs`; M1-M5). Verificacion rapida en verde (2947 s).
+- Revision rev1 (code-quality-reviewer): verde, 0 CRITICO, 0 IMPORTANTE, 1 MENOR aceptado sin corregir (ciclo corto): H1, ningun test fija que una rama `lote/*` con `--confirmar so` salga `carril-no-soportado` antes del gesto (mutante F sobrevive).
+- Divergencia conocida, aceptada: con `--confirmar so`, una tarea ya terminada cuya rama sea `hotfix/*` o `lote/*` sale ahora `carril-no-soportado` (codigo 3, sin gesto ni escritura) en vez de un cierre idempotente.
+- Observaciones sin hallazgo: la nota del ADR no cita T3c; T3b y T3c repiten unas 8 lineas de `cambiar_estado` en los tests.
 
 ## Autorrevision
 
