@@ -9,7 +9,7 @@ complejidad: null
 carril: "fix"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-257-windows-hello-con-la-cara-presencia-sin"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ Seguimiento de la TASK-245: con Windows Hello Face el dialogo de --confirmar so 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-30T19:54:07Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-30T20:05:39Z | approve | automatico | persona | 0.1.0-rc.1 |
