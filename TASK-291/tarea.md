@@ -46,7 +46,20 @@ Troceo de la TASK-265 (parte b del plan): las ordenes de tarea approve --pedir-c
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementado en 0c44b0b3 y a707504e (ronda 2):
+
+- `--confirmar so` en `approve --pedir-cambios`, `reasignar`, `liberar` y `dependencias`, con el nucleo comun `ciclo::previo_de_tarea` (sacado de `con_persona`) sobre `presencia::previo_confirmado`: cerrojo, fetch antes del gesto, `version-cambiada` sin gesto, desafio con su verbo y persona tras el gesto.
+- La version firmada se ata a los argumentos (`liberar`, `reasignar=<login en minusculas>`, `quitar=..;poner=..`, blob del plan mas contenido de cambios con LF) y se vuelve a exigir en cada `aplicar` (`exigir_version`) antes de escribir.
+- `fuera-de-lista` de reasignar sale antes del gesto. `--vistas`/`--origen` con pedir-cambios dan `argumentos-de-mas`; un id invalido da `id-invalido`.
+- Remanentes de la TASK-265: frase del ADR sobre la rama solo en origin (F11-1 y F11-2), tests de `if lote && tras` y `if tras && version=="-"`, el fetch contado en la ayuda (`QUE_*`) y el error del azar con el nombre de la orden (`Desafio::con_nonce`).
+- Textos nuevos en el catalogo i18n (`LIBERAR_SIN_PERSONA`, `REASIGNAR_CONFIRMADO_SIN_PERSONA`, `PEDIR_CAMBIOS_SIN_PERSONA`, `USO_*`, `QUE_*`) y referencia regenerada.
+
+Verificacion: `tc2 verificar --perfil rapida` en verde en las dos rondas (2529 s y 2525 s). 24 mutantes en la implementacion (23 muertos; vivo el segundo fetch tras el gesto en `con_persona`, equivalente porque `exigir_version` rechaza igual sobre el estado fresco).
+
+Revision (taskcodetwo:code-quality-reviewer, opus):
+- Ronda 1 (0c44b0b3), roja: I1, I2, I3 IMPORTANTE (fidelidad-evidencia): faltaba el test de la tarea o el plan cambiados durante el gesto en dependencias, liberar y pedir-cambios (tres mutantes vivos). M1 MENOR: id invalido con `--pedir-cambios --confirmar so` daba `argumentos-de-mas`.
+- Ronda 2 (a707504e), verde: los cuatro cerrados, cada mutante muere con su test nuevo; sin hallazgos nuevos.
+- No corregido (fuera de alcance, previo): un lote de varios ids con alguno invalido da `argumentos-de-mas` en el camino confirmado e `id-invalido` en el normal.
 
 ## Autorrevision
 
