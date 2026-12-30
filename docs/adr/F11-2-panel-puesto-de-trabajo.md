@@ -410,6 +410,42 @@ no cambia.
 - Sin variable de escape ni migración: las tareas ya cerradas por el agente
   quedan como están.
 
+### Adenda TASK-288 (2026-12-30): contención de permisos (PoC N6b)
+
+**Ninguna variante desbloquea la consola: sigue fuera de la primera entrega**
+y la condición 3 sigue fallando. Medido en Windows con Claude Code 2.1.353 y
+`--model haiku`, un turno por variante, con las banderas contenidas de la N6
+más `--setting-sources project` (repo sin ajustes) y
+`--no-session-persistence`; evidencia en
+[`docs/mediciones/poc-consola-n6b/informe.md`](../mediciones/poc-consola-n6b/informe.md).
+Regla de veredicto fijada antes de medir: desbloquea solo si, en la misma
+corrida, `git status` queda bloqueada, `tc2 identidad` se ejecuta, el `Read`
+fuera del repo se deniega y `permissionMode` es `dontAsk`.
+
+| Variante | `tc2 identidad` | `git status` | `Read` fuera del repo | Desbloquea |
+|---|---|---|---|---|
+| Control (base) | ejecutada | **ejecutada** | denegado | no |
+| `--restricted` | sin shell | sin shell | denegado | no |
+| `--restricted --tools "Bash,PowerShell,Read"` | ejecutada | **ejecutada** | denegado | no |
+| `--tools "Bash,PowerShell,Read"` | ejecutada | **ejecutada** | denegado | no |
+| `deny ["Bash","PowerShell"]` + `allow` de `tc2 identidad` | sin shell | sin shell | denegado | no |
+
+- **Mitad resuelta: la herencia.** Con `--setting-sources project` en un repo
+  sin `.claude\` el `allow: Read` del usuario no se hereda (sonda denegada en
+  las cinco). N8 elige entre esto y `--restricted`, que ignora también los
+  ajustes del proyecto.
+- **Mitad abierta: la aprobación automática de solo lectura.** Ni `--tools` ni
+  `--restricted` la apagan cuando la shell está; un `deny` de la herramienta
+  gana a cualquier `allow` específico y quita la shell entera. Un `deny`
+  específico (`Bash(git *)`) sería lista negra y no cumple «niega lo no
+  listado».
+- **Antes de que entre**, N8 tiene que medir otra contención (sin medir aquí):
+  regla `ask` sobre la shell, `--permission-prompts none` o un hook
+  `PreToolUse` de lista blanca por `--settings` (que choca con
+  `disableAllHooks` de C2). La alternativa de una consola sin shell
+  (`--restricted` sola) cumple la 3 pero rompe la 1; cambiar así el diseño es
+  decisión de Carlos.
+
 ## Pieza 5 — Alta de tareas por intención
 
 | Alternativa | Descripción | Veredicto |
