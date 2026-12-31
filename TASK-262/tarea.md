@@ -7,7 +7,7 @@ sprint: 11
 etiquetas: []
 complejidad: null
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-262-diagnosticar-el-hueco-de-tokens-de-las"
@@ -27,7 +27,7 @@ tokens_diseno: null
 tokens_implementacion: null
 tokens_revision: null
 creado: "2026-12-26"
-actualizado: "2026-12-30"
+actualizado: "2026-12-31"
 dependencias: []
 ---
 ## Objetivo
@@ -69,6 +69,15 @@ Prueba en seco con la TASK-288: 4 agentes encontrados. Commits 204963c1 y 02959e
 - 4D — 204963c1: helper buscado (sumar_uso, modelo_de, ruta_de_agente y Filtro::dentro reutilizados; anotar_tokens_de_finish generalizado en anotar_filas; fila_de_coste, anadir_modelos, de_palabra), usos buscados (los dos caminos de finish por paso, metricas::coste, lanzar_como de los tests), criterios citados (causa documentada y corregida, tokens de todas las fases), 18 tests mutados
 - 4D ronda 2 — 02959e17: helper buscado (escaner comun ids_citados con limite_antes; ids_del_asunto y nombra_solo lo usan), usos buscados (los dos lectores de TASK-NNN, skill auto en cada punto que lanza subagentes), criterios citados (IMP-1 y MEN-1..5), 7 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 64 | 56 | 8 | 0.15 | 1.15 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 24 | 61 | 37 | 0.61 | 0.39 |
+| total | 128 | 117 | 11 | 0.09 | 1.09 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -77,3 +86,4 @@ Prueba en seco con la TASK-288: 4 agentes encontrados. Commits 204963c1 y 02959e
 | 2026-12-30T21:39:47Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-30T22:15:32Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T23:24:19Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-31T02:42:40Z | finish | automatico | persona | 0.1.0-rc.1 |

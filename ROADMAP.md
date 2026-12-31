@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-262 (en revisión), TASK-297 (en curso)
-- **Listas para empezar:** TASK-133, TASK-260, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-293, TASK-296, TASK-302
+- **En marcha:** TASK-297 (en curso)
+- **Listas para empezar:** TASK-133, TASK-260, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-293, TASK-294, TASK-296, TASK-302
 - **Hitos sin título:** H0
 
 ## En curso
@@ -54,9 +54,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 ## En revisión
 
-| Tarea | Título | Con quién | Hito | Depende de |
-|---|---|---|---|---|
-| TASK-262 | Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19 | @charliebk | H11 | — |
+Ninguna.
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
 
@@ -144,13 +142,12 @@ flowchart TD
 
 ## H11 — Panel web: dashboard y planificación
 
-15 de 21 terminadas.
+16 de 21 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
 | 165 | TASK-133 | F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea | TASK-213, TASK-243, TASK-241 | lista para empezar | — |
 | 172 | TASK-260 | Rechazar lotes de mas de una tarea con Windows Hello facial | TASK-246, TASK-257 | lista para empezar | — |
-| 174 | TASK-262 | Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19 | — | en revisión | @charliebk |
 | 186 | TASK-134 | F11-6 Pestana Planificacion: tareas por persona y predecesoras | TASK-130, TASK-122, TASK-213, TASK-241 | lista para empezar | — |
 | 187 | TASK-135 | F11-7 Proyeccion de fechas por persona con el ritmo medido | TASK-134 | espera a TASK-134 | — |
 | 188 | TASK-136 | F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet | TASK-133, TASK-134, TASK-135 | espera a TASK-133, TASK-134, TASK-135 | — |
@@ -159,7 +156,6 @@ flowchart TD
 flowchart TD
   T133["TASK-133 · F11-5 Pestana Dashboard: progreso, produccion diaria, coste y persona de cada tarea"]:::lista
   T260["TASK-260 · Rechazar lotes de mas de una tarea con Windows Hello facial"]:::lista
-  T262["TASK-262 · Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19"]:::marcha
   T134["TASK-134 · F11-6 Pestana Planificacion: tareas por persona y predecesoras"]:::lista
   T135["TASK-135 · F11-7 Proyeccion de fechas por persona con el ritmo medido"]:::espera
   T136["TASK-136 · F11-8 Pruebas E2E del panel y paridad con el panel de Topoplanet"]:::espera
@@ -184,7 +180,6 @@ flowchart TD
   T134 --> T136
   T135 --> T136
   classDef lista fill:#d4f7d4,stroke:#2e7d32
-  classDef marcha fill:#d6e9ff,stroke:#1565c0
   classDef espera fill:#f3f3f3,stroke:#888888
   classDef terminada fill:#e8e8e8,stroke:#9e9e9e,color:#555555
 ```
@@ -213,7 +208,7 @@ flowchart TD
 | 318 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | lista para empezar | — |
 | 325 | TASK-293 | Hello acepto la firma -sk sin gesto en un equipo solo con PIN: reproducir y explicar | — | lista para empezar | — |
-| 326 | TASK-294 | Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19 | TASK-262 | espera a TASK-262 | — |
+| 326 | TASK-294 | Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19 | TASK-262 | lista para empezar | — |
 | 328 | TASK-296 | T-A confirmacion remota: detector de credenciales de persona y fallo cerrado de --confirmar github | — | lista para empezar | — |
 | 329 | TASK-297 | T-B confirmacion remota: verificacion D4 pura y claves Confirmacion reservadas | — | en curso | @charliebk |
 | 330 | TASK-298 | T-D confirmacion remota: puerta del plan en carril con la review D4 | TASK-297 | espera a TASK-297 | — |
@@ -242,7 +237,7 @@ flowchart TD
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T287["TASK-287 · tc2 criterios con tarea.md en CRLF y test de la seccion en singular"]:::lista
   T293["TASK-293 · Hello acepto la firma -sk sin gesto en un equipo solo con PIN: reproducir y explicar"]:::lista
-  T294["TASK-294 · Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19"]:::espera
+  T294["TASK-294 · Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19"]:::lista
   T296["TASK-296 · T-A confirmacion remota: detector de credenciales de persona y fallo cerrado de --confirmar github"]:::lista
   T297["TASK-297 · T-B confirmacion remota: verificacion D4 pura y claves Confirmacion reservadas"]:::marcha
   T298["TASK-298 · T-D confirmacion remota: puerta del plan en carril con la review D4"]:::espera
@@ -253,7 +248,7 @@ flowchart TD
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T261["TASK-261"]:::terminada
-  T262["TASK-262"]:::borde
+  T262["TASK-262"]:::terminada
   T264["TASK-264"]:::terminada
   T265["TASK-265"]:::terminada
   T266["TASK-266"]:::terminada
@@ -311,7 +306,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 296.
+Total: 297.
 
 <details>
 <summary>Ver la lista</summary>
@@ -597,6 +592,7 @@ Total: 296.
 - TASK-258 — finish por POST del panel con una tarea y la punta de la rama exigida (H11)
 - TASK-259 — Trailers Origen y Lote en los commits del lote de approve (H11)
 - TASK-261 — Orden de tc2 para reescribir criterios de una tarea con permiso de la persona (H11)
+- TASK-262 — Diagnosticar el hueco de tokens de las tareas cerradas desde el 2026-12-19 (H11)
 - TASK-263 — ADR: el panel como puesto de trabajo unico de la persona (H11)
 - TASK-264 — Panel: tres familias de pestanas Informacion, Trabajo y Accion (H0)
 - TASK-265 — Confirmar so en todas las ordenes de persona (H0)
