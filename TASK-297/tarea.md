@@ -50,6 +50,7 @@ ADR F11-3 (TASK-295), D1 y D4: modulo confirmacion_remota con la funcion pura qu
 ## Autorrevision
 
 - 4D — c0ddb1f2: helper buscado (distribucion::hex_minuscula y github::repo_valido reutilizados; es_hex nuevo por falta de longitud), usos buscados (Aprobador en estado-puertas y puerta_d6a), criterios citados (D1-D12 del plan y criterios 1 y 2), 32 tests mutados
+- 4D ronda 2 — 7321c4f1: helper buscado (sin helpers nuevos, solo tests), usos buscados (fijo_valido es el unico consumidor de CLAVES), criterios citados (I1, M1 y M2 de la ronda 1), 3 tests mutados
 
 ## Transiciones
 
