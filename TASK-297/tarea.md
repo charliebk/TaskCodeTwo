@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: null
 carril: "funcionalidad"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-297-t-b-confirmacion-remota-verificacion-d4"
@@ -76,6 +76,15 @@ Tests: 6 nuevos (`t297_*`), 32 mutantes muertos en la implementacion y 3 mas en 
 - 4D — c0ddb1f2: helper buscado (distribucion::hex_minuscula y github::repo_valido reutilizados; es_hex nuevo por falta de longitud), usos buscados (Aprobador en estado-puertas y puerta_d6a), criterios citados (D1-D12 del plan y criterios 1 y 2), 32 tests mutados
 - 4D ronda 2 — 7321c4f1: helper buscado (sin helpers nuevos, solo tests), usos buscados (fijo_valido es el unico consumidor de CLAVES), criterios citados (I1, M1 y M2 de la ronda 1), 3 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 64 | 70 | 6 | 0.09 | 0.91 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 16 | 53 | 37 | 0.70 | 0.30 |
+| total | 85 | 123 | 38 | 0.31 | 0.69 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -84,3 +93,4 @@ Tests: 6 nuevos (`t297_*`), 32 mutantes muertos en la implementacion y 3 mas en 
 | 2026-12-30T23:35:46Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-31T02:42:12Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-31T03:52:27Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-31T04:46:30Z | finish | automatico | persona | 0.1.0-rc.1 |
