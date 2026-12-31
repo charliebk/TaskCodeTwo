@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-298-t-d-confirmacion-remota-puerta-del-plan"
 asignado_a: null
 roles:
@@ -53,3 +53,4 @@ ADR F11-3 (TASK-295), D5: puerta_del_plan acepta la firma o la review D4 leida p
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-31T14:23:08Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-31T14:35:31Z | approve | automatico | persona | 0.1.0-rc.1 |
