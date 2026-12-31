@@ -417,8 +417,10 @@ fn puerta_d6a(texto: Option<&str>, head: &str, personas: &Personas, p: &mut Puer
             return;
         }
     };
-    let otro = aprobadores.iter().any(|(u, commit)| {
-        u.es_persona(personas) && commit.as_deref() == Some(head) && !firmantes.contains(&u.id)
+    let otro = aprobadores.iter().any(|a| {
+        a.usuario.es_persona(personas)
+            && a.commit.as_deref() == Some(head)
+            && !firmantes.contains(&a.usuario.id)
     });
     if !otro {
         p.falta("falta:d6a");

@@ -225,6 +225,45 @@ que lo fije.
   persona sobre esa tarea, **tomada por cualquier camino**: firmada
   (`--confirmar so` o terminal) o por B1 (un commit de estado con
   `Confirmacion: github` anterior).
+
+  **Nota TASK-297 (T-B).** Lo implementa `crates/tc2/src/confirmacion_remota.rs`
+  (`derivar` y `verificar`, puros, compartidos por el PC y la CI):
+  - *Commit canónico del enlace (R295-N2).* El enlace de `approve` apunta al
+    **primer** commit de `taskcodetwo/tareas` que introduce el blob de la
+    versión en `TASK-NNN/planificacion/plan-final.md`
+    (`git::estado::plan_canonico`: `git log --reverse --find-object=<v> --
+    <ruta>`, primera línea, comprobada con `rev-parse <c>:<ruta>`). Otro commit
+    con el mismo blob (una vuelta A-B-A, o el mismo plan en otra tarea) da otro
+    S y no vale. El título de la tarea sale del `tarea.md` de **ese** commit;
+    en `finish`, de `plan_canonico` sobre el `Plan-Blob` de la aprobación
+    vigente.
+  - *Formato exacto de D1.* Título de una tarea: `tc2 <verbo> <ID>
+    v<8 de la versión> (<título saneado, 60 caracteres como mucho>)`; lote:
+    `tc2 approve <ID1>,<ID2>,... (lote de <n>)`. Enlace: `plan <ID>:
+    https://github.com/<repo>/blob/<commit canónico>/<ruta del plan>` en
+    `approve` y `punta <ID>: https://github.com/<repo>/commit/<punta>` en
+    `finish`. Mensaje de S: `<título>\n\n<Desafio::texto()>\n<enlaces>`, sin
+    salto final; cuerpo del PR: la frase fija, `\n\n` y lo mismo desde
+    `Desafio::texto()`.
+  - *Tolerancia.* Solo se admite un `\n` final en el mensaje de S (git lo
+    añade); el título y el cuerpo se comparan exactos, sin `trim` ni
+    mayúsculas. Si P1 (T-C) muestra que GitHub normaliza el cuerpo, se ajusta
+    la derivación, no la comparación.
+  - *Fechas.* `submitted_at` en la forma exacta `AAAA-MM-DDTHH:MM:SSZ` y
+    estrictamente posterior (`>`) a la última decisión de cualquiera de las
+    tareas del desafío; otra forma o sin fecha, `fecha-ilegible`. El reloj
+    del PC frente al de GitHub queda contenido por el `nonce` propio y el
+    solo uso de S.
+  - *Aprobadores.* `verificar` devuelve **todos** los ids de persona que
+    valen (R295-N3), para `firmantes` de D6a. Las claves `Confirmacion`,
+    `Confirmacion-Pr` y `Confirmacion-Commit` quedan reservadas en
+    `fijo_valido`.
+  - Tests: `t297_derivar_titulo_cuerpo_y_s_del_desafio`,
+    `t297_verificar_acepta_el_caso_valido`,
+    `t297_verificar_rechaza_cada_condicion_de_d4`,
+    `t297_enlace_de_otro_commit_con_el_mismo_blob_no_vale`,
+    `t297_plan_canonico_es_el_primer_commit_con_el_blob` y
+    `t297_claves_de_confirmacion_reservadas_y_marca_ida_y_vuelta`.
 - **D5.** La garantía la da la puerta `carril`: `puerta_del_plan` acepta la
   firma como hoy **o** D4, leyendo con `GITHUB_TOKEN` (`pull-requests: read`,
   `contents: read`) el PR, sus reviews, su línea de tiempo y S. **Firmantes de

@@ -26,8 +26,9 @@
 //! del modo automatico, F4-4) y [`lote`] (`lote`, F4-7) y [`metricas`]
 //! (`metricas`, F8-1) y [`regla4d`] (pistas deterministas de la Regla 4D,
 //! F7-5) y [`espejo`] (`espejo`, el tablero en un issue, F8-4) y [`panel`]
-//! (`panel --json`, los datos del panel, F11-2). Las capas
-//! que vienen entran como modulos de esta biblioteca.
+//! (`panel --json`, los datos del panel, F11-2) y [`confirmacion_remota`]
+//! (derivacion y verificacion D4 de la confirmacion remota, ADR F11-3). Las
+//! capas que vienen entran como modulos de esta biblioteca.
 
 pub mod actualizar_cli;
 pub mod alta;
@@ -36,6 +37,7 @@ pub mod carril;
 pub mod ciclo;
 pub mod confianza;
 pub mod config;
+pub mod confirmacion_remota;
 pub mod contrato;
 pub mod dato;
 pub mod descarga;

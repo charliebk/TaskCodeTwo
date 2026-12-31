@@ -92,6 +92,21 @@ impl Usuario {
     }
 }
 
+/// Una cuenta que aprueba un PR (su ultima review que decide es
+/// `APPROVED`), el commit (`commit_id`) de esa aprobacion y cuando se envio
+/// (`submitted_at`, tal como lo da la plataforma). Struct y no tupla desde
+/// TASK-297 (D5 del plan): la confirmacion remota (D4 del ADR F11-3) lee
+/// ademas la fecha.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Aprobador {
+    /// La cuenta.
+    pub usuario: Usuario,
+    /// El commit sobre el que aprobo.
+    pub commit: Option<String>,
+    /// `submitted_at` de la review, sin interpretar.
+    pub enviada: Option<String>,
+}
+
 /// Checks obligatorios con su origen y garantias que la politica exige
 /// impuestas por la plataforma (F1-13, decision 5).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
