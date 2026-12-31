@@ -47,6 +47,10 @@ ADR F11-3 (TASK-295), D7 y T-A: tc2 doctor avisa (entorno credenciales-persona) 
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 7fbad5d2: helper buscado (salida_de y constantes movidas de hello a sistema; host_de_origin, TOKENS_GH, Rol::Persona, grupo_propio y esperar_con_plazo reutilizados), usos buscados (7 llamadas de sacar_confirmar, 8 construcciones de Entorno, LANZAN_PROCESOS), criterios citados (D1-D10 y criterio 1), 25 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
