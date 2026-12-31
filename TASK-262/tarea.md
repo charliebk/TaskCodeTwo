@@ -50,6 +50,7 @@ La TASK-213 midio 38 de 276 tareas terminadas de TaskCodeTwo con tokens null des
 ## Autorrevision
 
 - 4D — 204963c1: helper buscado (sumar_uso, modelo_de, ruta_de_agente y Filtro::dentro reutilizados; anotar_tokens_de_finish generalizado en anotar_filas; fila_de_coste, anadir_modelos, de_palabra), usos buscados (los dos caminos de finish por paso, metricas::coste, lanzar_como de los tests), criterios citados (causa documentada y corregida, tokens de todas las fases), 18 tests mutados
+- 4D ronda 2 — 02959e17: helper buscado (escaner comun ids_citados con limite_antes; ids_del_asunto y nombra_solo lo usan), usos buscados (los dos lectores de TASK-NNN, skill auto en cada punto que lanza subagentes), criterios citados (IMP-1 y MEN-1..5), 7 tests mutados
 
 ## Transiciones
 
