@@ -11,16 +11,19 @@
 //! (`gh-ilegible`: sin `state=success` no hay scopes); `TC2_TOKEN_PERSONA`
 //! en el entorno del proceso, en `HKCU\Environment`, en el entorno de la
 //! maquina (HKLM) o en un perfil de shell; las variables de
-//! [`presencia::TOKENS_GH`] persistentes (registro o perfil; en el proceso
-//! las juzga `gh` por sus scopes); y toda entrada del administrador de
-//! credenciales cuyo destino nombra GitHub, salvo el llavero de `gh`
-//! (`gh:`). Lo que no se puede leer bloquea (`*-ilegible`). Una cuenta de
-//! `gh` en `success` sin scopes (PAT fine-grained o token de App, la
-//! configuracion de D7.1) pasa: `alcance=no-visible`.
+//! [`presencia::TOKENS_GH`] persistentes (registro o perfil) y, en el
+//! proceso, las que `gh` no ha juzgado por sus scopes (solo juzga la de mas
+//! precedencia, la de su `tokenSource`; R1-SOMBRA); y toda entrada del
+//! administrador de credenciales cuyo destino nombra GitHub, salvo el
+//! llavero de `gh` (`gh:`). Lo que no se puede leer bloquea (`*-ilegible` y
+//! `perfil-ilegible:<perfil>`). Una cuenta de `gh` en `success` sin scopes
+//! (PAT fine-grained o token de App, la configuracion de D7.1) pasa:
+//! `alcance=no-visible`.
 //!
 //! Nunca se lee un valor ([`Sondas`] no tiene ningun metodo que lo devuelva,
 //! D2 y D4): del registro solo el codigo de salida de `reg query`, de los
-//! perfiles solo los nombres de fichero de `findstr /M`, del proceso solo si
+//! perfiles solo el codigo de salida de `findstr` sobre cada uno (y sus dos
+//! primeros bytes, para no dar por limpio uno en UTF-16), del proceso solo si
 //! la variable existe y de `gh` y `cmdkey` solo estado, origen, scopes y
 //! destinos.
 //!
@@ -77,11 +80,25 @@ pub trait Sondas {
     /// Si el valor `nombre` esta en la clave `clave` del registro.
     fn en_registro(&self, clave: &str, nombre: &str) -> Result<bool, String>;
     /// Los perfiles de shell (su etiqueta, p. ej. `.bashrc` o
-    /// `PowerShell/profile.ps1`) que nombran alguno de `nombres`.
-    fn perfiles_con(&self, nombres: &[&str]) -> Result<Vec<String>, String>;
+    /// `PowerShell/profile.ps1`) que nombran alguno de `nombres` o que no se
+    /// pueden leer; `Err` si no se sabe donde estan.
+    fn perfiles_con(&self, nombres: &[&str]) -> Result<Vec<Perfil>, String>;
     /// La salida de `cmdkey /list` (destinos; sin contrasenas).
     fn cmdkey(&self) -> Result<String, String>;
 }
+
+/// Un perfil de shell que cuenta, por su etiqueta.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Perfil {
+    /// Nombra alguno de los nombres buscados: `perfil:<etiqueta>`.
+    Nombra(String),
+    /// No se puede mirar (UTF-16, que `findstr` no lee, o `findstr` falla;
+    /// R1-UTF16): `perfil-ilegible:<etiqueta>`, falla cerrado.
+    Ilegible(String),
+}
+
+/// Prefijo de un perfil que no se pudo mirar.
+pub const PERFIL_ILEGIBLE: &str = "perfil-ilegible:";
 
 /// Lo que encontro el detector.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -106,28 +123,42 @@ impl Deteccion {
 
     /// Si hay alguna credencial (no solo lecturas fallidas).
     fn alguna_credencial(&self) -> bool {
-        self.bloquean.iter().any(|c| !c.ends_with("-ilegible"))
+        self.bloquean
+            .iter()
+            .any(|c| !c.ends_with("-ilegible") && !c.starts_with(PERFIL_ILEGIBLE))
     }
+}
+
+/// Lo que dice `gh` de las cuentas del host ([`de_gh`]).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LecturaGh<'a> {
+    /// `gh-escritura` y `gh-ilegible`, por cuenta.
+    pub bloquean: Vec<&'static str>,
+    /// Alguna cuenta en `success` sin scopes.
+    pub sin_scopes: bool,
+    /// El `tokenSource` de cada cuenta: las variables de entorno que `gh`
+    /// ha juzgado (R1-SOMBRA).
+    pub origenes: Vec<&'a str>,
 }
 
 /// Lo que dice `gh` de las cuentas del host (funcion pura): `gh-escritura`
 /// si alguna (activa o no) tiene [`SCOPES_DE_ESCRITURA`], `gh-ilegible` si
-/// alguna no esta en `success` o una linea no se entiende; y si alguna en
-/// `success` no tiene scopes.
-pub fn de_gh(salida: &str) -> (Vec<&'static str>, bool) {
-    let mut bloquean = Vec::new();
-    let mut sin_scopes = false;
+/// alguna no esta en `success` o una linea no se entiende; si alguna en
+/// `success` no tiene scopes; y el origen del token de cada cuenta.
+pub fn de_gh(salida: &str) -> LecturaGh<'_> {
+    let mut l_gh = LecturaGh::default();
     for l in salida.lines().map(|l| l.trim_end_matches('\r')) {
         if l.trim().is_empty() {
             continue;
         }
         let campos: Vec<&str> = l.split('\t').collect();
-        let [estado, _origen, scopes] = campos.as_slice() else {
-            bloquean.push("gh-ilegible");
+        let [estado, origen, scopes] = campos.as_slice() else {
+            l_gh.bloquean.push("gh-ilegible");
             continue;
         };
+        l_gh.origenes.push(origen);
         if *estado != "success" {
-            bloquean.push("gh-ilegible");
+            l_gh.bloquean.push("gh-ilegible");
             continue;
         }
         let scopes: Vec<&str> = scopes
@@ -136,12 +167,21 @@ pub fn de_gh(salida: &str) -> (Vec<&'static str>, bool) {
             .filter(|s| !s.is_empty())
             .collect();
         if scopes.is_empty() {
-            sin_scopes = true;
+            l_gh.sin_scopes = true;
         } else if scopes.iter().any(|s| SCOPES_DE_ESCRITURA.contains(s)) {
-            bloquean.push("gh-escritura");
+            l_gh.bloquean.push("gh-escritura");
         }
     }
-    (bloquean, sin_scopes)
+    l_gh
+}
+
+/// Si `gh` ha juzgado la variable `nombre` del proceso para `host`
+/// (R1-SOMBRA): es el `tokenSource` de alguna cuenta del host y, en
+/// `github.com`, no es una `*_ENTERPRISE_TOKEN` (que `gh` solo usa para
+/// GitHub Enterprise). `gh` solo informa de la de mas precedencia
+/// (`GH_TOKEN` antes que `GITHUB_TOKEN`): la tapada no se ha juzgado.
+fn juzgada_por_gh(nombre: &str, origenes: &[&str], host: &str) -> bool {
+    origenes.contains(&nombre) && !(host == "github.com" && nombre.ends_with("_ENTERPRISE_TOKEN"))
 }
 
 /// Los destinos de `cmdkey /list` que nombran GitHub (funcion pura): lo que
@@ -159,20 +199,31 @@ pub fn destinos_github(cmdkey: &str) -> Vec<&str> {
 /// La deteccion completa con `s` para el host `host` (D3).
 pub fn deteccion(s: &dyn Sondas, host: &str) -> Deteccion {
     let mut d = Deteccion::default();
-    match s.gh(host) {
+    let salida_gh = s.gh(host);
+    let mut origenes = Vec::new();
+    match &salida_gh {
         Ok(None) => {}
         Ok(Some(salida)) => {
-            let (bloquean, sin_scopes) = de_gh(&salida);
-            for b in bloquean {
+            let l = de_gh(salida);
+            for b in l.bloquean {
                 d.anadir(b);
             }
-            d.alcance_no_visible = sin_scopes;
+            d.alcance_no_visible = l.sin_scopes;
+            origenes = l.origenes;
         }
         Err(_) => d.anadir("gh-ilegible"),
     }
     let persona = Rol::Persona.variable();
     if s.en_proceso(persona) {
         d.anadir(format!("{persona}@proceso"));
+    }
+    // R1-SOMBRA: las de `gh` en el proceso que `gh` no ha juzgado por sus
+    // scopes (tapadas por otra de mas precedencia, de Enterprise en
+    // github.com, o sin `gh` que las juzgue) bloquean por nombre.
+    for nombre in TOKENS_GH {
+        if s.en_proceso(nombre) && !juzgada_por_gh(nombre, &origenes, host) {
+            d.anadir(format!("{nombre}@proceso"));
+        }
     }
     let nombres: Vec<&str> = std::iter::once(persona)
         .chain(TOKENS_GH.iter().copied())
@@ -189,7 +240,10 @@ pub fn deteccion(s: &dyn Sondas, host: &str) -> Deteccion {
     match s.perfiles_con(&nombres) {
         Ok(v) => {
             for p in v {
-                d.anadir(format!("perfil:{p}"));
+                d.anadir(match p {
+                    Perfil::Nombra(e) => format!("perfil:{e}"),
+                    Perfil::Ilegible(e) => format!("{PERFIL_ILEGIBLE}{e}"),
+                });
             }
         }
         Err(_) => d.anadir("perfiles-ilegible"),
@@ -282,23 +336,46 @@ pub fn no_disponible(op: &str, ids: &str) -> Informe {
 
 /// Los perfiles de shell que se miran (D4, lista fija): los de `bash`/`zsh`
 /// en `casa` y los de PowerShell 5 y 7 en `documentos` (la carpeta
-/// Documentos real, que puede estar en OneDrive). Etiqueta y ruta.
+/// Documentos real, que puede estar en OneDrive) y, si es otra carpeta, en
+/// `casa\Documents` con la etiqueta `~/Documents/...` (R1-NOASCII: esa ruta
+/// sale de `USERPROFILE` exacta, sin pasar por la salida de `reg`). Etiqueta
+/// y ruta.
 pub fn perfiles(casa: &Path, documentos: &Path) -> Vec<(String, PathBuf)> {
     let mut v: Vec<(String, PathBuf)> = [".bashrc", ".bash_profile", ".profile", ".zshrc"]
         .iter()
         .map(|f| ((*f).to_owned(), casa.join(f)))
         .collect();
-    for carpeta in ["WindowsPowerShell", "PowerShell"] {
-        for f in ["Microsoft.PowerShell_profile.ps1", "profile.ps1"] {
-            v.push((format!("{carpeta}/{f}"), documentos.join(carpeta).join(f)));
+    let de_casa = casa.join("Documents");
+    let misma = |a: &Path, b: &Path| {
+        let n = |p: &Path| p.to_string_lossy().trim_end_matches('\\').to_lowercase();
+        n(a) == n(b)
+    };
+    let mut carpetas = vec![("", documentos)];
+    if !misma(documentos, &de_casa) {
+        carpetas.push(("~/Documents/", &de_casa));
+    }
+    for (prefijo, docs) in carpetas {
+        for carpeta in ["WindowsPowerShell", "PowerShell"] {
+            for f in ["Microsoft.PowerShell_profile.ps1", "profile.ps1"] {
+                v.push((
+                    format!("{prefijo}{carpeta}/{f}"),
+                    docs.join(carpeta).join(f),
+                ));
+            }
         }
     }
     v
 }
 
 /// La carpeta Documentos de la salida de `reg query <Shell Folders> /v
-/// Personal` (`Personal    REG_SZ    C:\...`; funcion pura).
+/// Personal` (`Personal    REG_SZ    C:\...`; funcion pura). `reg` escribe en
+/// la pagina OEM y `tc2` no la decodifica (sin dependencias nuevas ni
+/// `unsafe`): una salida con algo que no es UTF-8 (`U+FFFD` tras
+/// `from_utf8_lossy`) es `None` y falla cerrado (R1-NOASCII).
 pub fn documentos_de(reg: &str) -> Option<PathBuf> {
+    if reg.contains('\u{FFFD}') {
+        return None;
+    }
     reg.lines()
         .find_map(|l| l.trim().strip_prefix("Personal"))
         .and_then(|r| r.trim_start().strip_prefix("REG_SZ"))
@@ -307,19 +384,49 @@ pub fn documentos_de(reg: &str) -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
-/// Las etiquetas de `perfiles` cuyas rutas nombra la salida de `findstr /M`
-/// (una ruta por linea; funcion pura).
-pub fn etiquetas_de(findstr: &str, perfiles: &[(String, PathBuf)]) -> Vec<String> {
-    let vistas: Vec<String> = findstr
-        .lines()
-        .map(|l| l.trim().to_lowercase())
-        .filter(|l| !l.is_empty())
-        .collect();
-    perfiles
-        .iter()
-        .filter(|(_, r)| vistas.contains(&r.to_string_lossy().to_lowercase()))
-        .map(|(e, _)| e.clone())
-        .collect()
+/// Si la cabeza de un perfil (sus dos primeros bytes) dice que esta en
+/// UTF-16, que `findstr` no lee (R1-UTF16): marca de orden `FF FE` o
+/// `FE FF`, o un byte nulo (UTF-16 sin marca; un texto no lo lleva).
+pub fn en_utf16(cabeza: &[u8]) -> bool {
+    cabeza.starts_with(&[0xFF, 0xFE]) || cabeza.starts_with(&[0xFE, 0xFF]) || cabeza.contains(&0)
+}
+
+/// Los dos primeros bytes de `ruta` (la marca de orden; no es secreto y no
+/// se lee mas).
+fn cabeza_de(ruta: &Path) -> std::io::Result<Vec<u8>> {
+    use std::io::Read;
+    let mut b = Vec::with_capacity(2);
+    std::fs::File::open(ruta)?.take(2).read_to_end(&mut b)?;
+    Ok(b)
+}
+
+/// Lo que dicen de `nombres` los `perfiles` que existen, uno a uno
+/// (R1-NOASCII: la etiqueta la pone `tc2`, no se lee de la salida de
+/// `findstr`): `findstr /M /L /I /C:<nombre>... <perfil>` con
+/// [`sistema::existe`], solo el codigo de salida (0 lo nombra, 1 no, otro o
+/// plazo agotado: ilegible). Un perfil en UTF-16 o que no se puede abrir es
+/// ilegible sin lanzar `findstr` (R1-UTF16).
+pub fn mirar_perfiles(perfiles: &[(String, PathBuf)], nombres: &[&str]) -> Vec<Perfil> {
+    let cadenas: Vec<String> = nombres.iter().map(|n| format!("/C:{n}")).collect();
+    let mut v = Vec::new();
+    for (etiqueta, ruta) in perfiles.iter().filter(|(_, r)| r.is_file()) {
+        let legible = cabeza_de(ruta).is_ok_and(|c| !en_utf16(&c));
+        let nombra = match (legible, ruta.to_str()) {
+            (true, Some(r)) => {
+                let mut args: Vec<&str> = vec!["/M", "/L", "/I"];
+                args.extend(cadenas.iter().map(String::as_str));
+                args.push(r);
+                sistema::existe(sistema::FINDSTR_SISTEMA, &args)
+            }
+            _ => Err("perfil:ilegible".to_owned()),
+        };
+        match nombra {
+            Ok(true) => v.push(Perfil::Nombra(etiqueta.clone())),
+            Ok(false) => {}
+            Err(_) => v.push(Perfil::Ilegible(etiqueta.clone())),
+        }
+    }
+    v
 }
 
 /// Clave del registro con la carpeta Documentos del usuario.
@@ -357,7 +464,7 @@ impl Sondas for SondasDelSistema {
         sistema::existe(sistema::REG_SISTEMA, &["query", clave, "/v", nombre])
     }
 
-    fn perfiles_con(&self, nombres: &[&str]) -> Result<Vec<String>, String> {
+    fn perfiles_con(&self, nombres: &[&str]) -> Result<Vec<Perfil>, String> {
         let casa = std::env::var_os("USERPROFILE")
             .map(PathBuf::from)
             .ok_or_else(|| "USERPROFILE:ausente".to_owned())?;
@@ -366,23 +473,11 @@ impl Sondas for SondasDelSistema {
             &["query", SHELL_FOLDERS, "/v", "Personal"],
         )?
         .unwrap_or_default();
-        let documentos = documentos_de(&reg).ok_or_else(|| "documentos:ilegible".to_owned())?;
-        let todos = perfiles(&casa, &documentos);
-        let existen: Vec<(String, PathBuf)> =
-            todos.into_iter().filter(|(_, r)| r.is_file()).collect();
-        if existen.is_empty() {
-            return Ok(Vec::new());
-        }
-        let cadenas: Vec<String> = nombres.iter().map(|n| format!("/C:{n}")).collect();
-        let rutas: Vec<String> = existen
-            .iter()
-            .map(|(_, r)| r.to_string_lossy().into_owned())
-            .collect();
-        let mut args: Vec<&str> = vec!["/M", "/L", "/I"];
-        args.extend(cadenas.iter().map(String::as_str));
-        args.extend(rutas.iter().map(String::as_str));
-        let salida = sistema::salida_de(sistema::FINDSTR_SISTEMA, &args)?.unwrap_or_default();
-        Ok(etiquetas_de(&salida, &existen))
+        // R1-NOASCII: una ruta mal decodificada no existe: falla cerrado.
+        let documentos = documentos_de(&reg)
+            .filter(|d| d.is_dir())
+            .ok_or_else(|| "documentos:ilegible".to_owned())?;
+        Ok(mirar_perfiles(&perfiles(&casa, &documentos), nombres))
     }
 
     fn cmdkey(&self) -> Result<String, String> {
@@ -402,7 +497,13 @@ mod tests {
 
     /// Una linea de `gh auth status --json hosts --jq JQ_GH`.
     fn gh(estado: &str, scopes: &str) -> String {
-        format!("{estado}\tkeyring\t{scopes}\n")
+        gh_de("keyring", estado, scopes)
+    }
+
+    /// Una linea de `gh` con el token de `origen` (`keyring` o la variable
+    /// de entorno que `gh` ha juzgado).
+    fn gh_de(origen: &str, estado: &str, scopes: &str) -> String {
+        format!("{estado}\t{origen}\t{scopes}\n")
     }
 
     /// Una entrada de `cmdkey /list` en espanol, como la medida el
@@ -422,6 +523,8 @@ mod tests {
         registro_ilegible: bool,
         perfiles: Vec<(&'static str, String)>,
         perfiles_ilegible: bool,
+        /// Perfiles que no se pueden mirar (en UTF-16, R1-UTF16).
+        perfiles_utf16: Vec<&'static str>,
         cmdkey: Result<String, String>,
     }
 
@@ -437,6 +540,7 @@ mod tests {
                 registro_ilegible: false,
                 perfiles: vec![(".bashrc", "alias ll='ls -l'\n".to_owned())],
                 perfiles_ilegible: false,
+                perfiles_utf16: Vec::new(),
                 cmdkey: Ok(format!(
                     "\nCredenciales almacenadas en la actualidad:\n\n{}{}",
                     entrada("gh:github.com:charliebk"),
@@ -466,15 +570,20 @@ mod tests {
             }
             Ok(self.registro.contains(&(clave, nombre)))
         }
-        fn perfiles_con(&self, nombres: &[&str]) -> Result<Vec<String>, String> {
+        fn perfiles_con(&self, nombres: &[&str]) -> Result<Vec<Perfil>, String> {
             if self.perfiles_ilegible {
-                return Err("findstr:sin-respuesta".to_owned());
+                return Err("documentos:ilegible".to_owned());
             }
             Ok(self
                 .perfiles
                 .iter()
                 .filter(|(_, texto)| nombres.iter().any(|n| texto.contains(n)))
-                .map(|(e, _)| (*e).to_owned())
+                .map(|(e, _)| Perfil::Nombra((*e).to_owned()))
+                .chain(
+                    self.perfiles_utf16
+                        .iter()
+                        .map(|e| Perfil::Ilegible((*e).to_owned())),
+                )
                 .collect())
         }
         fn cmdkey(&self) -> Result<String, String> {
@@ -659,6 +768,63 @@ mod tests {
                     "entorno credenciales-persona no-comprobado motivo=credenciales-ilegibles credenciales=perfiles-ilegible".to_owned(),
                 )
             },
+            {
+                // R1-SOMBRA: `gh` juzga GH_TOKEN (fine-grained, sin scopes)
+                // y GITHUB_TOKEN queda tapado sin juzgar.
+                let mut d = Doble::d7();
+                d.gh = Ok(Some(gh_de("GH_TOKEN", "success", "")));
+                d.proceso.push("GH_TOKEN");
+                d.proceso.push("GITHUB_TOKEN");
+                (
+                    "GITHUB_TOKEN tapado por GH_TOKEN en el proceso",
+                    d,
+                    vec!["GITHUB_TOKEN@proceso"],
+                    aviso("GITHUB_TOKEN@proceso", 0),
+                )
+            },
+            {
+                // R1-SOMBRA: en github.com, una de Enterprise no la juzga
+                // `gh`, aunque diga que es su origen.
+                let mut d = Doble::d7();
+                d.gh = Ok(Some(gh_de("GH_ENTERPRISE_TOKEN", "success", "")));
+                d.proceso.push("GH_ENTERPRISE_TOKEN");
+                d.proceso.push("GITHUB_ENTERPRISE_TOKEN");
+                (
+                    "tokens de Enterprise en el proceso con github.com",
+                    d,
+                    vec![
+                        "GH_ENTERPRISE_TOKEN@proceso",
+                        "GITHUB_ENTERPRISE_TOKEN@proceso",
+                    ],
+                    aviso(
+                        "GH_ENTERPRISE_TOKEN@proceso,GITHUB_ENTERPRISE_TOKEN@proceso",
+                        0,
+                    ),
+                )
+            },
+            {
+                // R1-SOMBRA: sin `gh`, nadie juzga GH_TOKEN.
+                let mut d = Doble::d7();
+                d.gh = Ok(None);
+                d.proceso.push("GH_TOKEN");
+                (
+                    "GH_TOKEN en el proceso sin gh",
+                    d,
+                    vec!["GH_TOKEN@proceso"],
+                    aviso("GH_TOKEN@proceso", 0),
+                )
+            },
+            {
+                // R1-UTF16: un perfil que no se puede mirar falla cerrado.
+                let mut d = Doble::d7();
+                d.perfiles_utf16.push("WindowsPowerShell/profile.ps1");
+                (
+                    "perfil en UTF-16",
+                    d,
+                    vec!["perfil-ilegible:WindowsPowerShell/profile.ps1"],
+                    "entorno credenciales-persona no-comprobado motivo=credenciales-ilegibles credenciales=perfil-ilegible:WindowsPowerShell/profile.ps1".to_owned(),
+                )
+            },
             // Lo que no bloquea.
             (
                 "configuracion de D7",
@@ -667,11 +833,13 @@ mod tests {
                 "entorno credenciales-persona ok alcance=no-visible".to_owned(),
             ),
             {
+                // R1-SOMBRA: la que `gh` juzga (su `tokenSource`), sin
+                // scopes, pasa.
                 let mut d = Doble::d7();
+                d.gh = Ok(Some(gh_de("GH_TOKEN", "success", "")));
                 d.proceso.push("GH_TOKEN");
-                d.proceso.push("GITHUB_TOKEN");
                 (
-                    "GH_TOKEN solo en el proceso con gh sin scopes",
+                    "GH_TOKEN solo en el proceso, juzgado por gh sin scopes",
                     d,
                     vec![],
                     "entorno credenciales-persona ok alcance=no-visible".to_owned(),
@@ -738,8 +906,14 @@ mod tests {
         assert!(destinos_github(&entrada("gh:github.com:charliebk")).is_empty());
         assert!(destinos_github(&entrada("git:https://gitlab.com")).is_empty());
         // Una linea de `gh` que no se entiende falla cerrado.
-        assert_eq!(de_gh("hola\n"), (vec!["gh-ilegible"], false));
-        assert_eq!(de_gh(""), (vec![], false));
+        let l = de_gh("hola\n");
+        assert_eq!((l.bloquean, l.sin_scopes), (vec!["gh-ilegible"], false));
+        assert_eq!(de_gh(""), LecturaGh::default());
+        // El origen de cada cuenta, tambien de la que no esta en `success`.
+        assert_eq!(
+            de_gh(&(gh_de("GH_TOKEN", "success", "") + &gh_de("keyring", "error", ""))).origenes,
+            ["GH_TOKEN", "keyring"]
+        );
     }
 
     /// T2 (criterio 1): `--confirmar github` rechaza antes de pedir; sin
@@ -802,14 +976,26 @@ mod tests {
         );
     }
 
-    /// Los perfiles que se miran, la carpeta Documentos de `reg query`
-    /// (medida el 2026-12-31) y las etiquetas de la salida de `findstr /M`.
+    /// Los perfiles que se miran y la carpeta Documentos de `reg query`
+    /// (medida el 2026-12-31). R1-NOASCII: una salida de `reg` que no se
+    /// decodifica falla cerrado y `casa\Documents` se mira siempre.
     #[test]
-    fn t296_perfiles_documentos_y_etiquetas() {
+    fn t296_perfiles_y_documentos() {
         let casa = PathBuf::from(r"C:\Users\p");
         let docs = PathBuf::from(r"C:\Users\p\OneDrive\Documentos");
         let ps = perfiles(&casa, &docs);
-        assert_eq!(ps.len(), 8);
+        let etiquetas: Vec<&str> = ps.iter().map(|(e, _)| e.as_str()).collect();
+        assert_eq!(etiquetas.len(), 12);
+        assert!(etiquetas.contains(&"PowerShell/profile.ps1"));
+        assert!(ps.contains(&(
+            "~/Documents/WindowsPowerShell/profile.ps1".to_owned(),
+            casa.join(r"Documents\WindowsPowerShell\profile.ps1")
+        )));
+        // Si Documentos es `casa\Documents`, no se repite.
+        assert_eq!(
+            perfiles(&casa, &PathBuf::from(r"c:\users\P\Documents\")).len(),
+            8
+        );
         assert_eq!(
             documentos_de(
                 "\r\nHKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders\r\n    Personal    REG_SZ    C:\\Users\\p\\OneDrive\\Documentos\r\n\r\n"
@@ -817,16 +1003,55 @@ mod tests {
             Some(docs.clone())
         );
         assert_eq!(documentos_de(""), None);
-        let salida = format!(
-            "{}\r\n{}\r\n",
-            casa.join(".bashrc").display(),
-            docs.join("PowerShell").join("profile.ps1").display()
+        // Lo medido por la revision: `Jos` con e con tilde y ene en CP850 (82 A4) tras
+        // `from_utf8_lossy`.
+        let oem = String::from_utf8_lossy(
+            b"    Personal    REG_SZ    C:\\Users\\Jos\x82\xa4\\Documents\r\n",
         )
-        .to_uppercase();
+        .into_owned();
+        assert_eq!(documentos_de(&oem), None);
+        // R1-UTF16: la marca de orden o un nulo en la cabeza.
+        assert!(en_utf16(&[0xFF, 0xFE]));
+        assert!(en_utf16(&[0xFE, 0xFF]));
+        assert!(en_utf16(b"$\0"));
+        assert!(!en_utf16(b"$e"));
+        assert!(!en_utf16(&[0xEF, 0xBB]));
+        assert!(!en_utf16(b""));
+    }
+
+    /// R1-NOASCII y R1-UTF16 con `findstr` de verdad: un perfil en una
+    /// carpeta con tilde y ene se ve por su etiqueta (no por la salida de
+    /// `findstr`), uno en UTF-16 es ilegible y uno limpio no cuenta. Los
+    /// valores son de mentira.
+    #[cfg(windows)]
+    #[test]
+    fn t296_mirar_perfiles_con_findstr() -> crate::git::prueba::R<()> {
+        let raiz = crate::git::prueba::carpeta("t296-perfiles")?;
+        let dir = raiz.join("Jos\u{e9}\u{f1}");
+        std::fs::create_dir_all(&dir)?;
+        let texto = format!("$env:GH_TOKEN = \"{SECRETO}\"\r\n");
+        let ascii = dir.join("ascii.ps1");
+        std::fs::write(&ascii, &texto)?;
+        let utf16 = dir.join("utf16.ps1");
+        let mut b = vec![0xFF, 0xFE];
+        b.extend(texto.encode_utf16().flat_map(u16::to_le_bytes));
+        std::fs::write(&utf16, b)?;
+        let limpio = dir.join("limpio.ps1");
+        std::fs::write(&limpio, "Set-Alias ll Get-ChildItem\r\n")?;
+        let ps = vec![
+            ("no-ascii".to_owned(), ascii),
+            ("utf16".to_owned(), utf16),
+            ("limpio".to_owned(), limpio),
+            ("no-existe".to_owned(), dir.join("no-existe.ps1")),
+        ];
         assert_eq!(
-            etiquetas_de(&salida, &ps),
-            [".bashrc", "PowerShell/profile.ps1"]
+            mirar_perfiles(&ps, &["TC2_TOKEN_PERSONA", "GH_TOKEN", "GITHUB_TOKEN"]),
+            [
+                Perfil::Nombra("no-ascii".to_owned()),
+                Perfil::Ilegible("utf16".to_owned()),
+            ]
         );
+        Ok(())
     }
 
     /// D4: el registro se lee solo por el codigo de salida de `reg query`.

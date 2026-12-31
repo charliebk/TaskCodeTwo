@@ -436,7 +436,10 @@ where
                     return orden_confirmar_github(terminar::NOMBRE, &resto)
                         .salida_en(json, idioma);
                 }
-                Ok((resto, via)) => (resto, via.is_some()),
+                // R1-ENRUTADO: sin comodin, quitar el brazo de `github` no
+                // compila.
+                Ok((resto, Some(presencia::Via::So))) => (resto, true),
+                Ok((resto, None)) => (resto, false),
                 Err(motivo) => {
                     return presencia::uso(terminar::NOMBRE, motivo).salida_en(json, idioma);
                 }
@@ -1357,6 +1360,29 @@ mod tests {
         // TASK-296: el detector de credenciales de persona, igual.
         assert!(lector_credenciales(false).is_none());
         assert!(lector_credenciales(true).is_some());
+    }
+
+    /// R1-ENRUTADO (TASK-296): `approve` y `finish` con `--confirmar
+    /// github` van por [`orden_confirmar_github`] (el detector, o fuera de
+    /// Windows `confirmacion-no-disponible`), no por el camino `so` ni el de
+    /// terminal, que sin tarea darian `uso`. Solo lectura: el detector no
+    /// escribe nada.
+    #[test]
+    fn t296_approve_y_finish_con_github_van_por_el_detector() {
+        for op in [plan::aprobar::NOMBRE, terminar::NOMBRE] {
+            let s = ejecutar([op, "--confirmar", "github"]);
+            let linea = s.stdout.lines().next().unwrap_or_default();
+            assert!(
+                [
+                    format!("{op} rechazada motivo={}", credenciales_persona::MOTIVO),
+                    format!("{op} rechazada motivo=confirmacion-no-disponible"),
+                ]
+                .iter()
+                .any(|p| linea.starts_with(p.as_str())),
+                "{op}: {linea}"
+            );
+            assert_eq!(s.codigo, 3, "{op}");
+        }
     }
 
     /// T3.1 (TASK-257, H3 de TASK-245): tras el gesto se resuelve con

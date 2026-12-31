@@ -1678,7 +1678,7 @@ impl credenciales_persona::Sondas for CredencialesFalsas {
     fn en_registro(&self, _clave: &str, _nombre: &str) -> Result<bool, String> {
         Ok(false)
     }
-    fn perfiles_con(&self, _nombres: &[&str]) -> Result<Vec<String>, String> {
+    fn perfiles_con(&self, _nombres: &[&str]) -> Result<Vec<credenciales_persona::Perfil>, String> {
         Ok(Vec::new())
     }
     fn cmdkey(&self) -> Result<String, String> {

@@ -330,14 +330,32 @@ que lo fije.
     `GITHUB_ENTERPRISE_TOKEN` (`presencia::TOKENS_GH`) persistentes: el
     registro se lee con `reg.exe query <clave> /v <nombre>` con stdout y
     stderr a `Stdio::null()`, solo por el código de salida (0 presente, 1
-    ausente, otro o plazo agotado: `registro-ilegible`, bloquea). Solo en el
-    proceso, `GH_TOKEN`/`GITHUB_TOKEN` no bloquean por nombre: `gh` los usa y
-    los juzga por sus scopes. Perfiles de shell, **por nombre** con `findstr
-    /M /L /I /C:<nombre>...` (tc2 solo recibe nombres de fichero): `~/.bashrc`,
-    `~/.bash_profile`, `~/.profile`, `~/.zshrc` y
-    `Microsoft.PowerShell_profile.ps1` y `profile.ps1` de `WindowsPowerShell\`
-    y `PowerShell\` bajo la carpeta Documentos real (`Shell Folders\Personal`,
-    cubre OneDrive); lista fija, otros perfiles no se miran. Administrador de
+    ausente, otro o plazo agotado: `registro-ilegible`, bloquea). En el
+    proceso, de las variables de `presencia::TOKENS_GH` solo pasa la que `gh`
+    ha juzgado por sus scopes, la de su `tokenSource` para el host; `gh`
+    solo juzga la de más precedencia (`GH_TOKEN` antes que `GITHUB_TOKEN`) y
+    en `github.com` no usa las `*_ENTERPRISE_TOKEN`, así que la tapada, las
+    de Enterprise en `github.com` y cualquiera sin `gh` instalado bloquean
+    como `<NOMBRE>@proceso` (R1-SOMBRA de la revisión). Perfiles de shell,
+    **por nombre** y uno a uno con `findstr /M /L /I /C:<nombre>... <perfil>`
+    con stdout a `Stdio::null()`: solo el código de salida (0 lo nombra, 1
+    no, otro o plazo agotado: `perfil-ilegible:<perfil>`, bloquea); la
+    etiqueta la pone tc2, no se lee la ruta de la salida de `findstr`, que va
+    en la página OEM (R1-NOASCII). `findstr` no lee UTF-16 (lo que escribe
+    `>>`/`Out-File` de Windows PowerShell 5.1): antes se leen los dos
+    primeros bytes del perfil (solo la marca de orden) y uno en UTF-16 (`FF
+    FE`, `FE FF` o un nulo) es `perfil-ilegible:<perfil>` (R1-UTF16); para
+    pasar, guardarlo en UTF-8. Lista fija: `~/.bashrc`, `~/.bash_profile`,
+    `~/.profile`, `~/.zshrc` y `Microsoft.PowerShell_profile.ps1` y
+    `profile.ps1` de `WindowsPowerShell\` y `PowerShell\` bajo la carpeta
+    Documentos real (`Shell Folders\Personal`, cubre OneDrive) y, si es
+    otra, también bajo `%USERPROFILE%\Documents` (`~/Documents/...`); otros
+    perfiles no se miran. `reg` escribe la ruta de Documentos en la página
+    OEM y tc2 no la decodifica (sin dependencias nuevas y con `unsafe`
+    prohibido no hay `SHGetKnownFolderPath`): si la salida no es UTF-8 o la
+    ruta no existe, `perfiles-ilegible` y bloquea. Con la carpeta Documentos
+    en una ruta con tildes o eñes, `--confirmar github` no pasa hasta que se
+    mueva o se resuelva en otra tarea. Administrador de
     credenciales: toda entrada de `cmdkey /list` cuyo destino (lo que va tras
     `target=`, igual en español e inglés) contiene `github` sin distinguir
     mayúsculas, salvo las del llavero de `gh` (`gh:`, que juzga `gh auth
@@ -378,7 +396,8 @@ que lo fije.
     auth setup-git`; borrar con `cmdkey /delete:<destino>` las entradas de
     GitHub que no empiezan por `gh:` (las que lista `cmdkey /list`); quitar
     `TC2_TOKEN_PERSONA`, `GH_TOKEN` y `GITHUB_TOKEN` persistentes del entorno
-    del usuario y de los perfiles; y comprobar con `tc2 doctor` que sale `ok
+    del usuario y de los perfiles (y del proceso, las que `gh` no juzga);
+    y comprobar con `tc2 doctor` que sale `ok
     alcance=no-visible`.
   - *Medida de Carlos (criterio 2).* El agente no toca el token de Carlos;
     solo lee sin autenticar lo que devuelve la API.
