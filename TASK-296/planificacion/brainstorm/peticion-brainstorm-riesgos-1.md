@@ -1,0 +1,60 @@
+# Peticion de brainstorm — TASK-296, rol riesgos (ronda 1)
+
+- Tarea: TASK-296 — T-A confirmacion remota: detector de credenciales de persona y fallo cerrado de --confirmar github
+- Tipo: feature · Complejidad declarada: no declarada (decide la heuristica)
+- Carril: funcionalidad
+- Ronda: 1
+- Fecha: 2026-12-31
+- Rol: `brainstorm-riesgos` — lanzalo con el agente `taskcodetwo:brainstorm-riesgos` y el modelo `sonnet`
+- Vuelca tu respuesta en: `salida-brainstorm-riesgos-1.md` (se publica con `tc2 plan guardar TASK-296 brainstorm/salida-brainstorm-riesgos-1.md <fichero>`)
+
+## Tu pregunta
+
+> ¿Por donde se rompe esto?
+
+## Que miras
+
+- Bordes y estados intermedios: que queda a medias si el proceso muere a mitad.
+- Fallos parciales y concurrencia: dos ejecuciones, un recurso ocupado, un permiso denegado.
+- Compatibilidad hacia atras con los datos y ficheros que YA existen.
+- La vuelta atras: si esto sale mal, como se deshace y que queda inservible.
+
+## Que NO miras
+
+No es una lista de cortesia. Si la ignoras y lo cubres todo "por si acaso", el acotado de contexto se deshace sin que se note y esta tarea deja de tener varios puntos de vista:
+
+- Donde encaja el cambio (es del rol de arquitectura).
+- Que aserciones escribir (es del rol de testing).
+- Las reglas de negocio (son del rol de dominio).
+
+## Enunciado de la tarea
+
+### Objetivo
+
+````
+ADR F11-3 (TASK-295), D7 y T-A: tc2 doctor avisa (entorno credenciales-persona) y --confirmar github falla cerrado con credencial-de-persona-en-maquina si hay credenciales de charliebk con escritura en PR (gh con scope clasico de escritura, TC2_TOKEN_PERSONA en HKCU\Environment o perfiles, GH_TOKEN/GITHUB_TOKEN persistentes; nombres del administrador de credenciales sin leer secretos). Incluye R295-N1: declarar y medir el limite con PAT fine-grained (sin scopes en gh auth status). Comprobar que --confirmar so sigue funcionando con un PAT fine-grained de lectura y que un commit por API con ese PAT no sale como committer persona verificado.
+````
+
+### Criterios de aceptacion
+
+````
+doctor avisa y --confirmar github rechaza sin crear PR con cada credencial nombrada en D7 (tests)
+Limite del PAT fine-grained declarado en el ADR F11-3 y medida de --confirmar so con PAT de lectura
+````
+
+## Como entregas
+
+Escribe en `salida-brainstorm-riesgos-1.md`, con estas secciones y en este orden:
+
+- Modos de fallo, ordenados por gravedad, con el escenario concreto de cada uno
+- Estados intermedios y fallos parciales
+- Compatibilidad hacia atras
+- Vuelta atras
+- El riesgo que mas te preocupa (UNO solo)
+
+## Reglas
+
+- **Propones enfoque; no implementas.** No escribas codigo de produccion ni modifiques ficheros del repo: tu salida es un documento.
+- Evidencia, no suposicion: si afirmas que algo se comporta de cierta manera, es porque lo has mirado. Di de donde lo sacas.
+- Prefiere lo concreto: rutas, nombres y casos reales por encima de recomendaciones genericas.
+- Trabajan en paralelo contigo, sin verte: **arquitectura**. No cubras lo suyo — si lo haces, el unificador recibira el mismo punto de vista repetido y lo leera como confirmacion.
