@@ -45,7 +45,31 @@ ADR F11-3 (TASK-295), D1 y D4: modulo confirmacion_remota con la funcion pura qu
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+T-B de la confirmacion remota (ADR F11-3, decision B1): la parte pura que comparten el PC (T-C, TASK-299) y la CI (T-D, TASK-298).
+
+**Implementado** (c0ddb1f2):
+
+- `confirmacion_remota` (modulo puro, sin red, git ni i18n): constantes, `TareaRemota`, `Derivado`, `PrLeido`, `CommitS`, `Entrada`, `Verificada`, `Rechazo` con `motivo()` en kebab.
+  - `derivar`: titulo, cuerpo y mensaje de S con el formato exacto de D2 y las validaciones de D3 (verbo, lote de 1 a `MAX_LOTE`, finish de una sola tarea y sin enlace, version y nonce hex, repo valido, titulo saneado).
+  - `verificar`: los 12 pasos de D4 en orden; umbral estricto sobre el maximo de `ultima_decision`; tolerancia de un solo `\n` final en S; devuelve todos los aprobadores validos, ordenados.
+  - `MarcaConfirmacion` con `trailers()` y `leer()`.
+- `Aprobador` pasa a struct `{usuario, commit, enviada}`; `ReviewApi` lee `submitted_at`. Usos ajustados en `estado-puertas` y `puerta_d6a` sin cambiar la regla.
+- `fijo_valido` reserva las claves `Confirmacion*` sin distinguir mayusculas.
+- `git::estado::plan_canonico`: primer commit que introduce el blob del plan (`--find-object --reverse -- <ruta>`), con titulo del `tarea.md` de ese commit; exige 40 hex antes de llamar a git. Lleva `expect(dead_code)` fuera de tests hasta que lo consuman T-C y T-D.
+- Nota TASK-297 en D4 del ADR F11-3.
+
+Tests: 6 nuevos (`t297_*`), 32 mutantes muertos en la implementacion y 3 mas en la ronda 2. `tc2 verificar --perfil rapida` en verde en las dos rondas (2606 s y 2492 s); clippy y fmt sin avisos.
+
+**Revision.**
+
+- Ronda 1 (c0ddb1f2): rojo. Sin fallos de seguridad en la verificacion; cuatro mutantes vivos en los tests.
+  - I1 IMPORTANTE (disfraz): el test de reservas recorria la propia constante `CLAVES`. Corregido en 7321c4f1: el test escribe las claves a mano.
+  - M1 MENOR: sin test del caso sin decision previa. Corregido en 7321c4f1.
+  - M2 MENOR: sin test de finish con enlace. Corregido en 7321c4f1.
+  - M3 MENOR, no corregido: con varios candidatos, `any` frente a `all` solo cambia el motivo del rechazo (`FechaIlegible` o `AprobacionAnterior`), no si se acepta. Se acepta (ciclo corto).
+- Ronda 2 (7321c4f1): verde. I1 cerrado con evidencia (el mutante que quita `Confirmacion-Pr` pone el test en rojo); M1 y M2 comprobados con sus mutantes; sin hallazgos nuevos.
+
+**Observaciones del revisor para T-C y T-D**: `verificar` no comprueba que S sea la cabeza del PR (le toca a quien llama); `plan_canonico` devuelve `Err` y no `None` si falta `tarea.md` (falla cerrado); la comprobacion `objeto_de` en `plan_canonico` es defensiva y ningun test la distingue.
 
 ## Autorrevision
 
