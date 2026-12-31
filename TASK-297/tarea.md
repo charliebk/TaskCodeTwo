@@ -47,6 +47,10 @@ ADR F11-3 (TASK-295), D1 y D4: modulo confirmacion_remota con la funcion pura qu
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — c0ddb1f2: helper buscado (distribucion::hex_minuscula y github::repo_valido reutilizados; es_hex nuevo por falta de longitud), usos buscados (Aprobador en estado-puertas y puerta_d6a), criterios citados (D1-D12 del plan y criterios 1 y 2), 32 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
