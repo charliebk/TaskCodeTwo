@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: null
 carril: "funcionalidad"
-estado: "en-curso"
+estado: "en-revision"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-296-t-a-confirmacion-remota-detector-de"
@@ -15,7 +15,7 @@ asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M04", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:secreto", "puertas-seguridad:palabra:token"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:secreto", "puertas-seguridad:palabra:token"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
-  revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
+  revision: {agente: "general-purpose", modelo: "sonnet", skills: ["taskcodetwo:code-quality-reviewer"], regla: null, reglas: ["M04", "S09", "S11", "S12", "S14", "S16"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:secreto", "puertas-seguridad:palabra:token"], avisos: ["dominio-sin-revisora:puertas-seguridad", "no-instalado:taskcodetwo:code-quality-reviewer"]}
 estimacion:
   calculada: "2026-12-31T10:53:54Z"
   nivel: "carril+complejidad+tamano"
@@ -58,3 +58,4 @@ ADR F11-3 (TASK-295), D7 y T-A: tc2 doctor avisa (entorno credenciales-persona) 
 | 2026-12-31T04:46:15Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-31T04:57:50Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2026-12-31T10:53:54Z | start | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-31T12:06:47Z | review | automatico | agente | 0.1.0-rc.1 |
