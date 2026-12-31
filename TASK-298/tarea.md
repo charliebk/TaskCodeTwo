@@ -7,21 +7,21 @@ sprint: 0
 etiquetas: ["seguridad"]
 complejidad: null
 carril: "funcionalidad"
-estado: "en-diseno"
+estado: "en-curso"
 motivo: null
 plan_aprobado: true
 rama: "feature/task-298-t-d-confirmacion-remota-puerta-del-plan"
-asignado_a: null
+asignado_a: {id: 11063961, login: "charliebk"}
 roles:
   diseno: {modelo: "sonnet", skills: [], regla: null, agentes: ["taskcodetwo:brainstorm-arquitectura", "taskcodetwo:brainstorm-riesgos", "taskcodetwo:brainstorm-unificador"], reglas: ["M04", "S02", "S03", "S05", "S14"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:carril", "puertas-seguridad:palabra:firma", "puertas-seguridad:palabra:puerta", "puertas-seguridad:palabra:token", "puertas-seguridad:palabra:workflow"], avisos: ["no-instalado:taskcodetwo:brainstorm-arquitectura", "no-instalado:taskcodetwo:brainstorm-riesgos", "no-instalado:taskcodetwo:brainstorm-unificador"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   implementacion: {modelo: "sonnet", skills: [], regla: null, reglas: ["M04"], senales: ["puertas-seguridad:etiqueta:seguridad", "puertas-seguridad:palabra:carril", "puertas-seguridad:palabra:firma", "puertas-seguridad:palabra:puerta", "puertas-seguridad:palabra:token", "puertas-seguridad:palabra:workflow"], inventario: "0e6141515b5d", catalogo: "4f53cda18c2b"}
   revision: {agente: "general-purpose", modelo: null, skills: [], regla: null}
 estimacion:
-  calculada: "2026-12-30T23:03:12Z"
-  nivel: "repo"
-  n: 293
-  por_fase: {implementacion: [45, 75], rondas: [0, 36], cierre: [36, 63]}
-  total: [98, 152]
+  calculada: "2026-12-31T17:06:40Z"
+  nivel: "carril+complejidad+tamano"
+  n: 13
+  por_fase: {implementacion: [69, 83], rondas: [0, 0], cierre: [17, 59]}
+  total: [86, 141]
   agente: null
 tokens_diseno: null
 tokens_implementacion: null
@@ -54,3 +54,4 @@ ADR F11-3 (TASK-295), D5: puerta_del_plan acepta la firma o la review D4 leida p
 |---|---|---|---|---|
 | 2026-12-31T14:23:08Z | plan | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-31T14:35:31Z | approve | automatico | persona | 0.1.0-rc.1 |
+| 2026-12-31T17:06:40Z | start | automatico | agente | 0.1.0-rc.1 |
