@@ -9,7 +9,7 @@ complejidad: null
 carril: "funcionalidad"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "feature/task-296-t-a-confirmacion-remota-detector-de"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ ADR F11-3 (TASK-295), D7 y T-A: tc2 doctor avisa (entorno credenciales-persona) 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2026-12-31T04:46:15Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2026-12-31T04:57:50Z | approve | automatico | persona | 0.1.0-rc.1 |
