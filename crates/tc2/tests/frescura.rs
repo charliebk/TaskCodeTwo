@@ -514,6 +514,7 @@ fn c8_doctor_sin_fetch_y_con_sincronizado() {
         conectar: &conectar,
         claude: None,
         hello: None,
+        credenciales: None,
     };
     let s = tc2::doctor::orden(&[], false, Idioma::Es, &e);
     let primera = s.stdout.lines().next().unwrap();

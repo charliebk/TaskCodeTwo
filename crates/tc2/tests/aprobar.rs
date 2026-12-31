@@ -1052,6 +1052,7 @@ fn board_y_doctor(f: &Fixture, a: &Path) -> (String, Vec<String>, Vec<String>) {
         conectar: &sin,
         claude: None,
         hello: None,
+        credenciales: None,
     })
     .unwrap_or_else(|i| panic!("{}", i.linea()));
     let doctor = hs
@@ -2136,4 +2137,36 @@ fn t292_confirmar_so_por_el_binario_en_las_de_repo() {
         out.starts_with("actualizar uso ") && !out.contains("confirmar-"),
         "{out}"
     );
+}
+
+/// R1-ENRUTADO (TASK-296): `approve` y `finish` con `--confirmar github`
+/// por el binario van al detector de credenciales de persona (o fuera de
+/// Windows a `confirmacion-no-disponible`), no al camino `so` ni al de
+/// terminal, que sin tarea darian `uso`. R2-TEST-ORIGIN: corre en un repo
+/// propio con `origin` en GitHub, para no depender del `origin` del clon
+/// donde se lanzan los tests (con una ruta local saldria `plataforma`). Solo
+/// lectura: el detector no escribe nada.
+#[test]
+fn t296_approve_y_finish_con_github_van_por_el_detector() {
+    let f = Fixture::nueva("t296-github");
+    let repo = f.repo_sin_remoto("repo");
+    let origin = "https://github.com/ejemplo/repo.git";
+    f.crudo(&repo, &["remote", "add", "origin", origin]);
+    for op in ["approve", "finish"] {
+        let (c, out, _) = correr(&repo, f.entorno(), &[op, "--confirmar", "github"]);
+        let linea = out.lines().next().unwrap_or_default();
+        assert!(
+            [
+                format!(
+                    "{op} rechazada motivo={}",
+                    tc2::credenciales_persona::MOTIVO
+                ),
+                format!("{op} rechazada motivo=confirmacion-no-disponible"),
+            ]
+            .iter()
+            .any(|p| linea.starts_with(p.as_str())),
+            "{op}: {linea}"
+        );
+        assert_eq!(c, Some(3), "{op}");
+    }
 }

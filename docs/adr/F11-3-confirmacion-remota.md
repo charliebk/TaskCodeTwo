@@ -313,6 +313,116 @@ que lo fije.
   entradas del administrador de credenciales solo se ve el nombre, no el scope
   (puede avisar de más o de menos), y las cookies de los navegadores no se
   detectan.
+
+  **Nota TASK-296 (T-A).** Lo implementa `crates/tc2/src/credenciales_persona.rs`
+  (detector puro sobre el trait `Sondas`, que no tiene ningún método que
+  devuelva el valor de un secreto) con las órdenes de solo lectura de
+  `crates/tc2/src/sistema.rs`:
+  - *Qué ve y cómo.* `gh auth status --hostname <host de origin> --json
+    hosts --jq '.hosts[][] | [.state, .tokenSource, (.scopes // "")] |
+    join("\t")'` (el JSON no tiene campo de token; medido el 2026-12-31 con gh
+    2.95.0): bloquea cualquier cuenta del host, **también la inactiva**, con
+    `repo` o `public_repo` (`gh-escritura`), y la que no está en `success`
+    (`gh-ilegible`: sin red gh no da scopes). `TC2_TOKEN_PERSONA` en el
+    entorno del proceso (solo `var_os(...).is_some()`), en `HKCU\Environment`
+    o en el entorno de la máquina (`HKLM\SYSTEM\CurrentControlSet\Control\Session
+    Manager\Environment`), y `GH_TOKEN`, `GITHUB_TOKEN`, `GH_ENTERPRISE_TOKEN` y
+    `GITHUB_ENTERPRISE_TOKEN` (`presencia::TOKENS_GH`) persistentes: el
+    registro se lee con `reg.exe query <clave> /v <nombre>` con stdout y
+    stderr a `Stdio::null()`, solo por el código de salida (0 presente, 1
+    ausente, otro o plazo agotado: `registro-ilegible`, bloquea). En el
+    proceso, de las variables de `presencia::TOKENS_GH` solo pasa la que `gh`
+    ha juzgado por sus scopes, la de su `tokenSource` para el host; `gh`
+    solo juzga la de más precedencia (`GH_TOKEN` antes que `GITHUB_TOKEN`) y
+    en `github.com` no usa las `*_ENTERPRISE_TOKEN`, así que la tapada, las
+    de Enterprise en `github.com` y cualquiera sin `gh` instalado bloquean
+    como `<NOMBRE>@proceso` (R1-SOMBRA de la revisión). Perfiles de shell,
+    **por nombre** y uno a uno con `findstr /M /L /I /C:<nombre>... <perfil>`
+    con stdout a `Stdio::null()`: solo el código de salida (0 lo nombra, 1
+    no, otro o plazo agotado: `perfil-ilegible:<perfil>`, bloquea); la
+    etiqueta la pone tc2, no se lee la ruta de la salida de `findstr`, que va
+    en la página OEM (R1-NOASCII). `findstr` no abre una ruta con caracteres
+    fuera de la página ANSI (p. ej. `ł`) y sale con 1, como sin
+    coincidencias: se lanza con la carpeta del perfil como carpeta de trabajo
+    y el nombre relativo del fichero, que tiene que ser ASCII (los de la
+    lista lo son; si no, `perfil-ilegible:<perfil>`) (R2-FINDSTR-ANSI).
+    `findstr` no lee UTF-16 (lo que escribe
+    `>>`/`Out-File` de Windows PowerShell 5.1): antes se leen los dos
+    primeros bytes del perfil (solo la marca de orden) y uno en UTF-16 (`FF
+    FE`, `FE FF` o un nulo) es `perfil-ilegible:<perfil>` (R1-UTF16); para
+    pasar, guardarlo en UTF-8. Lista fija: `~/.bashrc`, `~/.bash_profile`,
+    `~/.profile`, `~/.zshrc` y `Microsoft.PowerShell_profile.ps1` y
+    `profile.ps1` de `WindowsPowerShell\` y `PowerShell\` bajo la carpeta
+    Documentos real (`Shell Folders\Personal`, cubre OneDrive) y, si es
+    otra, también bajo `%USERPROFILE%\Documents` (`~/Documents/...`); otros
+    perfiles no se miran. `reg` escribe la ruta de Documentos en la página
+    OEM y tc2 no la decodifica (sin dependencias nuevas y con `unsafe`
+    prohibido no hay `SHGetKnownFolderPath`): si la salida no es UTF-8 o la
+    ruta no existe, `perfiles-ilegible` y bloquea. Con la carpeta Documentos
+    en una ruta con tildes o eñes, `--confirmar github` no pasa hasta que se
+    mueva o se resuelva en otra tarea. Administrador de
+    credenciales: toda entrada de `cmdkey /list` cuyo destino (lo que va tras
+    `target=`, igual en español e inglés) contiene `github` sin distinguir
+    mayúsculas, salvo las del llavero de `gh` (`gh:`, que juzga `gh auth
+    status`): `cmdkey:gcm` (destinos `git:`) o `cmdkey:otra`; `cmdkey`
+    ilegible es `administrador-ilegible` y bloquea. `reg.exe`, `findstr.exe`
+    y `cmdkey.exe` van por ruta absoluta de `System32`; `gh` sale del `PATH`,
+    como en `GhAuthToken`. Todo con plazo de 10 s.
+  - *Divergencia con el texto de D7 (desacuerdo 1 del plan).* Aquí arriba,
+    las entradas de GitHub del administrador de credenciales solo avisan en
+    `doctor`; T-A **también las rechaza** en `--confirmar github`, porque
+    D7.3 las nombra y su alcance no se ve: falla cerrado. El detalle está en
+    `cmdkey /list`; la línea da el tipo y el número (`cmdkey=<n>`).
+  - *Salida.* `--confirmar github` de `approve` y `finish`: fuera de Windows,
+    `rechazada motivo=confirmacion-no-disponible` sin lanzar nada; si no, el
+    host de `origin`, el detector (antes de validar los argumentos de la
+    tarea y de cualquier llamada a la plataforma) y `rechazada
+    motivo=credencial-de-persona-en-maquina credenciales=<lista>` (código 3)
+    con lo que encuentre; sin nada, `rechazada
+    motivo=confirmacion-no-disponible` hasta que T-C ponga el pedir. `tc2
+    doctor`: `entorno credenciales-persona aviso
+    motivo=credencial-de-persona-en-maquina credenciales=<lista>
+    cmdkey=<n> arreglo=ver-adr-F11-3-D7`; si solo falló la lectura,
+    `no-comprobado motivo=credenciales-ilegibles`; sin nada, `ok`, con
+    `alcance=no-visible` si `gh` está en `success` sin scopes. Fuera de
+    Windows no hay hallazgo, como `entorno hello`. Las demás órdenes con
+    `--confirmar github` siguen dando `uso motivo=confirmar-invalido`.
+  - *Alcance honesto.* T-A comprueba la configuración de la máquina para D7;
+    no es una barrera contra un agente malicioso, que no necesita `tc2` para
+    usar una credencial. La garantía es D7 cumplida por Carlos.
+  - *R295-N1, límite del PAT fine-grained.* Un PAT fine-grained o un token de
+    App no tienen scopes en `gh auth status`: el detector **no ve** si tienen
+    `Pull requests: write`. Un PAT fine-grained con `Pull requests: write`
+    pasa sin aviso (`ok alcance=no-visible`); lo contiene la disciplina al
+    crear el PAT (M1). Se descarta sondear la escritura con el token de
+    Carlos (P5: el agente no lo usa).
+  - *Cómo cumplir D7 sin perder `--confirmar so`.* Crear el PAT de M1;
+    `gh auth login --with-token` (pegándolo en la terminal de Carlos) y `gh
+    auth setup-git`; borrar con `cmdkey /delete:<destino>` las entradas de
+    GitHub que no empiezan por `gh:` (las que lista `cmdkey /list`); quitar
+    `TC2_TOKEN_PERSONA`, `GH_TOKEN` y `GITHUB_TOKEN` persistentes del entorno
+    del usuario y de los perfiles (y del proceso, las que `gh` no juzga);
+    y comprobar con `tc2 doctor` que sale `ok
+    alcance=no-visible`.
+  - *Medida de Carlos (criterio 2).* El agente no toca el token de Carlos;
+    solo lee sin autenticar lo que devuelve la API.
+
+    | Medida | Qué | Se espera | Resultado |
+    |---|---|---|---|
+    | M1 | Carlos crea un PAT fine-grained: dueño charliebk, solo TaskCodeTwo, `Contents: Read and write`, `Metadata: Read`, `Pull requests: Read`, caducidad corta | — | pendiente de medir por Carlos |
+    | M2 | `gh auth login --with-token` y `gh auth setup-git`; `gh auth status --json` y `tc2 doctor` | `success` sin scopes; `ok alcance=no-visible` (o el aviso con `cmdkey:gcm` si quedan entradas) | pendiente de medir por Carlos |
+    | M3 | `tc2 approve <tarea> --confirmar so` con ese PAT | `ok` | pendiente de medir por Carlos |
+    | M4 | Dos commits por la API con ese PAT en `tc2/medida-296` (`PUT /contents` y `POST /git/commits` sin firma); lectura sin autenticar de `committer.login` y `commit.verification` | `web-flow` (excluido por `Usuario::es_persona`) y `verified=false` (excluido por `Firma::cuenta_como_aprobacion`); si da charliebk verificado, bloquea D7.1 y decide Carlos | pendiente de medir por Carlos |
+
+    Medido por el agente el 2026-12-31 en el PC de Carlos, antes de D7: `tc2
+    doctor` da `entorno credenciales-persona aviso
+    motivo=credencial-de-persona-en-maquina
+    credenciales=gh-escritura,cmdkey:gcm,cmdkey:otra cmdkey=15`.
+  - Tests: `t296_cada_credencial_de_d7_bloquea_y_la_configuracion_de_d7_no`,
+    `t296_confirmar_github_rechaza_antes_de_pedir`,
+    `t296_doctor_avisa_de_credenciales_de_persona`,
+    `t296_perfiles_documentos_y_etiquetas` y
+    `t296_registro_por_codigo_de_salida`.
 - **D8.** Environments con required reviewers: descartado (workflow y
   configuración propios, el móvil no muestra el desafío, consume Actions, deja
   de ser gratis en privado y tiene el mismo R1).

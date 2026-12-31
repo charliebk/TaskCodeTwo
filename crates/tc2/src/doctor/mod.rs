@@ -354,6 +354,10 @@ pub struct Entorno<'a> {
     /// Lector de la biometria de Windows Hello (TASK-257). `None`: no se
     /// mira (fuera de Windows, D5) y no hay hallazgo `entorno hello`.
     pub hello: Option<&'a dyn hello::Biometria>,
+    /// Detector de credenciales de persona (TASK-296, D7 del ADR F11-3).
+    /// `None`: no se mira (fuera de Windows, como `hello`) y no hay
+    /// hallazgo `entorno credenciales-persona`.
+    pub credenciales: Option<&'a dyn crate::credenciales_persona::Sondas>,
 }
 
 /// Todas las comprobaciones. `Err` solo si no se puede ni empezar (fuera de
@@ -397,6 +401,15 @@ pub fn comprobar(e: &Entorno<'_>) -> Result<(Vec<Hallazgo>, Resumen), Informe> {
     // Con la cara, el gesto de `--confirmar so` es presencia (TASK-257).
     if let Some(b) = e.hello {
         hs.push(hello::hallazgo(&b.factores()));
+    }
+    // Credenciales de la persona que aprobarian por ella un PR de
+    // confirmacion (TASK-296). Sin `origin` legible, el host por defecto de
+    // `gh`.
+    if let Some(s) = e.credenciales {
+        let host = crate::presencia::host_de_origin(e.git, e.dir, NOMBRE)
+            .unwrap_or_else(|_| "github.com".to_owned());
+        let d = crate::credenciales_persona::deteccion(s, &host);
+        hs.push(crate::credenciales_persona::hallazgo(&d));
     }
     if e.claude.is_some() {
         hs.push(recursos::agregado(e));

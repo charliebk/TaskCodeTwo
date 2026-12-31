@@ -24,8 +24,16 @@ crate::i18n::textos! {
         en: "after the confirmation the person's token could not be read with gh auth token --hostname {host}: {error}",
     }
     CONFIRMAR_INVALIDO {
-        es: "--confirmar solo admite el valor so, una vez: {op} TASK-NNN --confirmar so",
-        en: "--confirmar only takes the value so, once: {op} TASK-NNN --confirmar so",
+        es: "--confirmar solo admite el valor so (approve y finish, tambien github), una vez: {op} TASK-NNN --confirmar so",
+        en: "--confirmar only takes the value so (approve and finish, also github), once: {op} TASK-NNN --confirmar so",
+    }
+    CREDENCIAL_EN_MAQUINA {
+        es: "{op} {id} --confirmar github: en esta maquina hay credenciales de la persona que podrian aprobar el PR de confirmacion por ella ({credenciales}); no se ha creado nada en la plataforma. Quitalas como dice D7 del ADR F11-3 (nota TASK-296) o usa --confirmar so",
+        en: "{op} {id} --confirmar github: this machine holds credentials of the person that could approve the confirmation PR on their behalf ({credenciales}); nothing was created on the platform. Remove them as D7 of ADR F11-3 says (TASK-296 note) or use --confirmar so",
+    }
+    CONFIRMACION_REMOTA_NO_DISPONIBLE {
+        es: "{op} {id} --confirmar github: la confirmacion remota aun no pide la review (llega con T-C del ADR F11-3) y solo existe en Windows; no se ha creado nada en la plataforma. Usa --confirmar so o la terminal de la persona",
+        en: "{op} {id} --confirmar github: remote confirmation does not request the review yet (it comes with T-C of ADR F11-3) and only exists on Windows; nothing was created on the platform. Use --confirmar so or the person's terminal",
     }
     CONFIRMAR_INVALIDO_REPO {
         es: "--confirmar solo admite el valor so, una vez: confiar <clave> --confirmar so, init --plan <hash> --confirmar so o actualizar --plan <hash> --confirmar so ({op})",

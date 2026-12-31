@@ -2,8 +2,8 @@
 
 crate::i18n::textos! {
     USO_FINISH {
-        es: "uso: finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so] (tokens de los subagentes de cada fase)",
-        en: "usage: finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so] (tokens of each phase's subagents)",
+        es: "uso: finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so|github] (tokens de los subagentes de cada fase)",
+        en: "usage: finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so|github] (tokens of each phase's subagents)",
     }
     QUE_FINISH {
         es: "Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Solo la cierra la persona, en su terminal o con --confirmar so; el agente se rechaza con motivo=identidad rol=persona. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: antes del gesto se trae origin y, si la punta de la rama cambio desde lo que tenia el clon (tambien si el clon aun no la tenia), rechazada motivo=version-cambiada sin pedirlo; sin punta de la rama tras traer, rechazada motivo=sin-punta, y un hotfix (o una rama que finish no integra), rechazada motivo=carril-no-soportado, los dos sin pedir el gesto; si tras el gesto la rama mergeada no es la punta confirmada, rechazada motivo=version-cambiada rama=<r> sin escribir; la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision. Al cerrar lee las transcripciones de Claude Code de la maquina (CLAUDE_CONFIG_DIR o ~/.claude) y anota los tokens de los subagentes de la tarea (los que llevan su ID, y ningun otro, en la descripcion) en ## Coste, tokens_<fase> y ## Modelos, con la fase del instante en que arrancaron: agentes=<n>, o agentes=omitido:<motivo> (con-tokens si se paso --tokens, que gana).",

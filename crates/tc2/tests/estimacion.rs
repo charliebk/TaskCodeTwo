@@ -852,6 +852,7 @@ fn doctor_cuenta_el_historico() {
         conectar: &sin,
         claude: None,
         hello: None,
+        credenciales: None,
     })
     .unwrap_or_else(|i| panic!("{}", i.linea()));
     let h: Vec<String> = hs

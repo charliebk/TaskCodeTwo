@@ -27,8 +27,10 @@
 //! (`metricas`, F8-1) y [`regla4d`] (pistas deterministas de la Regla 4D,
 //! F7-5) y [`espejo`] (`espejo`, el tablero en un issue, F8-4) y [`panel`]
 //! (`panel --json`, los datos del panel, F11-2) y [`confirmacion_remota`]
-//! (derivacion y verificacion D4 de la confirmacion remota, ADR F11-3). Las
-//! capas que vienen entran como modulos de esta biblioteca.
+//! (derivacion y verificacion D4 de la confirmacion remota, ADR F11-3) y
+//! [`credenciales_persona`] (el detector de D7 del ADR F11-3, TASK-296) y
+//! [`sistema`] (ordenes de solo lectura del sistema). Las capas que vienen
+//! entran como modulos de esta biblioteca.
 
 pub mod actualizar_cli;
 pub mod alta;
@@ -39,6 +41,7 @@ pub mod confianza;
 pub mod config;
 pub mod confirmacion_remota;
 pub mod contrato;
+pub mod credenciales_persona;
 pub mod dato;
 pub mod descarga;
 pub mod desinstalar;
@@ -81,6 +84,7 @@ pub mod revision;
 pub mod roadmap;
 pub mod seleccion;
 pub mod siguiente;
+pub mod sistema;
 pub mod situacion;
 pub mod solape;
 mod tabla_md;
@@ -406,23 +410,36 @@ where
             });
             con_aviso(s, &[], &avisos, json, idioma)
         }
-        // TASK-245: `--confirmar so` pide el camino confirmado.
-        plan::aprobar::NOMBRE => match presencia::sacar_confirmar(&resto) {
+        // TASK-245: `--confirmar so` pide el camino confirmado; TASK-296:
+        // `--confirmar github`, el remoto (ADR F11-3).
+        plan::aprobar::NOMBRE => match presencia::sacar_confirmar_con(&resto, &CON_GITHUB) {
             Err(motivo) => presencia::uso(plan::aprobar::NOMBRE, motivo).salida_en(json, idioma),
-            Ok((resto, false)) => de_una_tarea(plan::aprobar::NOMBRE, (json, idioma), |e| {
+            Ok((resto, None)) => de_una_tarea(plan::aprobar::NOMBRE, (json, idioma), |e| {
                 plan::orden_approve(&resto, e)
             }),
             // TASK-246: una linea por tarea y, en un lote, la de cierre.
-            Ok((resto, true)) => de_varias(plan::aprobar::NOMBRE, (json, idioma), |e| {
-                con_confirmacion(e, |c| plan::orden_approve_confirmado(&resto, e, c))
-            }),
+            Ok((resto, Some(presencia::Via::So))) => {
+                de_varias(plan::aprobar::NOMBRE, (json, idioma), |e| {
+                    con_confirmacion(e, |c| plan::orden_approve_confirmado(&resto, e, c))
+                })
+            }
+            Ok((resto, Some(presencia::Via::Github))) => {
+                orden_confirmar_github(plan::aprobar::NOMBRE, &resto).salida_en(json, idioma)
+            }
         },
         revision::NOMBRE => de_una_tarea(revision::NOMBRE, (json, idioma), |e| {
             orden_review(&resto, e)
         }),
         terminar::NOMBRE => {
-            let (resto, confirmar) = match presencia::sacar_confirmar(&resto) {
-                Ok(x) => x,
+            let (resto, confirmar) = match presencia::sacar_confirmar_con(&resto, &CON_GITHUB) {
+                Ok((resto, Some(presencia::Via::Github))) => {
+                    return orden_confirmar_github(terminar::NOMBRE, &resto)
+                        .salida_en(json, idioma);
+                }
+                // R1-ENRUTADO: sin comodin, quitar el brazo de `github` no
+                // compila.
+                Ok((resto, Some(presencia::Via::So))) => (resto, true),
+                Ok((resto, None)) => (resto, false),
                 Err(motivo) => {
                     return presencia::uso(terminar::NOMBRE, motivo).salida_en(json, idioma);
                 }
@@ -1213,8 +1230,54 @@ fn orden_doctor(args: &[String], json: bool, idioma: Idioma) -> Salida {
         conectar: &conectar,
         claude: claude.as_deref(),
         hello: lector_hello(presencia::disponible(cfg!(windows))),
+        credenciales: lector_credenciales(presencia::disponible(cfg!(windows))),
     };
     doctor::orden(args, json, idioma, &e)
+}
+
+/// El detector de credenciales de persona de `doctor` y de `--confirmar
+/// github` (TASK-296): como [`lector_hello`], solo donde hay confirmacion
+/// del SO; fuera, `None` y ningun hallazgo `entorno credenciales-persona`.
+fn lector_credenciales(es_windows: bool) -> Option<&'static dyn credenciales_persona::Sondas> {
+    es_windows
+        .then_some(&credenciales_persona::SondasDelSistema as &dyn credenciales_persona::Sondas)
+}
+
+/// Las vias de `--confirmar` de `approve` y `finish` (D6 de TASK-296); las
+/// demas ordenes solo admiten `so` ([`presencia::sacar_confirmar`]).
+const CON_GITHUB: [presencia::Via; 2] = [presencia::Via::So, presencia::Via::Github];
+
+/// `approve|finish ... --confirmar github` (TASK-296, D7 del plan): fuera de
+/// Windows, `confirmacion-no-disponible` sin lanzar nada; despues el host de
+/// `origin`, el detector de credenciales de persona (antes de validar los
+/// argumentos de la tarea: falla cerrado sin crear nada en la plataforma) y,
+/// solo sin credenciales, pedir, que hasta T-C (TASK-299) es
+/// [`credenciales_persona::no_disponible`].
+fn orden_confirmar_github(op: &str, args: &[String]) -> Informe {
+    let ids: Vec<&str> = args
+        .iter()
+        .map(String::as_str)
+        .filter(|a| a.starts_with("TASK-"))
+        .collect();
+    let ids = if ids.is_empty() {
+        "-".to_owned()
+    } else {
+        ids.join(",")
+    };
+    let Some(sondas) = lector_credenciales(presencia::disponible(cfg!(windows))) else {
+        return credenciales_persona::no_disponible(op, &ids);
+    };
+    let dir = match tablero::carpeta_actual(op) {
+        Ok(d) => d,
+        Err(i) => return i,
+    };
+    let host = match presencia::host_de_origin(&git::Git::nuevo(), &dir, op) {
+        Ok(h) => h,
+        Err(i) => return i,
+    };
+    credenciales_persona::confirmar_github(op, &ids, sondas, &host, &mut || {
+        credenciales_persona::no_disponible(op, &ids)
+    })
 }
 
 /// El lector de Windows Hello de `doctor` (TASK-257): solo donde hay
@@ -1294,6 +1357,9 @@ mod tests {
     fn t257_doctor_mira_hello_solo_en_windows() {
         assert!(lector_hello(false).is_none());
         assert!(lector_hello(true).is_some());
+        // TASK-296: el detector de credenciales de persona, igual.
+        assert!(lector_credenciales(false).is_none());
+        assert!(lector_credenciales(true).is_some());
     }
 
     /// T3.1 (TASK-257, H3 de TASK-245): tras el gesto se resuelve con

@@ -62,7 +62,8 @@ use crate::plataforma::credenciales::{Credenciales, Rol, Secreto, de_entorno_con
 /// Opcion de `approve` y `finish` que pide el camino confirmado.
 pub const OPCION: &str = "--confirmar";
 
-/// Unico valor de [`OPCION`]: la confirmacion la emite el sistema operativo.
+/// Valor de [`OPCION`] con el que la confirmacion la emite el sistema
+/// operativo (el otro, solo de `approve` y `finish`, es [`GITHUB`]).
 pub const SO: &str = "so";
 
 /// El `objeto=` que firman `init` y `actualizar --plan` (TASK-292): el
@@ -670,9 +671,43 @@ pub fn version_de_la_rama(g: &Git, dir: &Path, vista: &dyn Estado, id: &str) -> 
     "-".to_owned()
 }
 
+/// Valor de [`OPCION`] de la confirmacion remota (ADR F11-3, TASK-296): solo
+/// `approve` y `finish`.
+pub const GITHUB: &str = "github";
+
+/// Por donde llega la confirmacion: el valor de [`OPCION`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Via {
+    /// `--confirmar so`: la firma del SO (TASK-245).
+    So,
+    /// `--confirmar github`: la review de un PR de confirmacion (ADR F11-3).
+    Github,
+}
+
+impl Via {
+    /// El valor de [`OPCION`].
+    pub fn valor(self) -> &'static str {
+        match self {
+            Self::So => SO,
+            Self::Github => GITHUB,
+        }
+    }
+}
+
 /// Separa `--confirmar so` de `args`: el resto y si estaba. Otro valor, sin
-/// valor, `--confirmar=...` o repetida: `Err` con el motivo de uso.
+/// valor, `--confirmar=...` o repetida: `Err` con el motivo de uso. Es
+/// [`sacar_confirmar_con`] que solo admite [`Via::So`].
 pub fn sacar_confirmar(args: &[String]) -> Result<(Vec<String>, bool), &'static str> {
+    sacar_confirmar_con(args, &[Via::So]).map(|(resto, via)| (resto, via.is_some()))
+}
+
+/// Separa `--confirmar <via>` de `args` si `<via>` es una de `admite`: el
+/// resto y la via, si estaba. Otro valor, sin valor, `--confirmar=...` o
+/// repetida: `Err` con el motivo de uso.
+pub fn sacar_confirmar_con(
+    args: &[String],
+    admite: &[Via],
+) -> Result<(Vec<String>, Option<Via>), &'static str> {
     const INVALIDO: &str = "confirmar-invalido";
     if args.iter().any(|a| a.starts_with(&format!("{OPCION}="))) {
         return Err(INVALIDO);
@@ -683,19 +718,24 @@ pub fn sacar_confirmar(args: &[String]) -> Result<(Vec<String>, bool), &'static 
         .filter(|(_, a)| *a == OPCION)
         .map(|(i, _)| i)
         .collect();
-    match posiciones.as_slice() {
-        [] => Ok((args.to_vec(), false)),
-        [p] if args.get(p + 1).map(String::as_str) == Some(SO) => {
-            let resto = args
-                .iter()
-                .enumerate()
-                .filter(|(i, _)| *i != *p && *i != p + 1)
-                .map(|(_, a)| a.clone())
-                .collect();
-            Ok((resto, true))
-        }
-        _ => Err(INVALIDO),
-    }
+    let [p] = posiciones.as_slice() else {
+        return if posiciones.is_empty() {
+            Ok((args.to_vec(), None))
+        } else {
+            Err(INVALIDO)
+        };
+    };
+    let valor = args.get(p + 1).map(String::as_str);
+    let Some(via) = admite.iter().find(|v| Some(v.valor()) == valor) else {
+        return Err(INVALIDO);
+    };
+    let resto = args
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| *i != *p && *i != p + 1)
+        .map(|(_, a)| a.clone())
+        .collect();
+    Ok((resto, Some(*via)))
 }
 
 /// El `uso` de `op` por [`sacar_confirmar`] (o por pedirla donde no vale).
@@ -1438,7 +1478,7 @@ mod tests {
         let (_, t) = texto(uso("approve", "confirmar-invalido"));
         assert_eq!(
             t,
-            "--confirmar solo admite el valor so, una vez: approve TASK-NNN --confirmar so"
+            "--confirmar solo admite el valor so (approve y finish, tambien github), una vez: approve TASK-NNN --confirmar so"
         );
     }
 

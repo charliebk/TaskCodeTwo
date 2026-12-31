@@ -527,8 +527,8 @@ const LANZAN_PROCESOS: [(&str, &str); 13] = [
         "TASK-245: el hijo tc2 --confirmar so de la accion, con el entorno limpio",
     ),
     (
-        "doctor/hello.rs",
-        "TASK-257: reg.exe y whoami.exe de System32, solo lectura, para el aviso entorno hello",
+        "sistema.rs",
+        "TASK-257 y TASK-296: reg.exe, whoami.exe, findstr.exe y cmdkey.exe de System32, y gh auth status: solo lectura, sin recoger valores del registro ni de los perfiles",
     ),
 ];
 
