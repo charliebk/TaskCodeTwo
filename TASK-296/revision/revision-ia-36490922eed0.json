@@ -1,0 +1,168 @@
+{
+  "version": 3,
+  "tarea": "TASK-296",
+  "pr": 64,
+  "sha": "36490922eed0a099234a9ade50056b8c87905665",
+  "conclusion": "failure",
+  "veredicto": "rojo",
+  "ronda": 2,
+  "criticos": 0,
+  "importantes": 1,
+  "menores": 1,
+  "nuevos": 2,
+  "persisten": 0,
+  "cerrados": 5,
+  "resumen": "**Veredicto: rojo** (conclusion failure). Queda abierto al menos un hallazgo CRITICO o IMPORTANTE aceptado: el check sale en rojo (F6-5).\n\nRonda 2 (incremental): 2 nuevos, 0 persisten, 5 cerrados.\n\nAbiertos: 0 CRITICO, 1 IMPORTANTE, 1 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 2 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R2-FINDSTR-ANSI",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/credenciales_persona.rs",
+        "linea": 419,
+        "descripcion": "findstr no puede abrir una ruta con caracteres fuera de la pagina ANSI (p. ej. 'ł' con ACP 1252) y devuelve 1, el mismo codigo que 'no lo nombra': existe da Ok(false) y el perfil pasa por limpio aunque cabeza_de si lo abrio (fallo abierto, variante de R1-NOASCII que el arreglo no cubre; el ADR dice que lo que no es 0/1 es ilegible, pero no abrir tambien es 1).",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "Crear la carpeta <tmp>\\Dokł (U+0142) y dentro p.ps1 en UTF-8 con la linea `$env:GITHUB_TOKEN = \"ficticio\"`",
+            "Ejecutar C:\\Windows\\System32\\findstr.exe /M /L /I /C:GITHUB_TOKEN <tmp>\\Dokł\\p.ps1 (es lo que lanza mirar_perfiles via sistema::existe)",
+            "Comprobar el codigo de salida: 1, con 'FINDSTR: No se puede abrir ...\\Dok?\\p.ps1'; con la carpeta como cwd y el nombre relativo p.ps1 da 0"
+          ],
+          "fallo_esperado": "mirar_perfiles no devuelve ni Perfil::Nombra ni Perfil::Ilegible para ese perfil (Ok(false) de existe) y la deteccion no bloquea con un GITHUB_TOKEN en el perfil"
+        }
+      },
+      "ronda": 2,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R2-TEST-ORIGIN",
+        "severidad": "MENOR",
+        "clase": "reproducibilidad",
+        "fichero": "crates/tc2/src/lib.rs",
+        "linea": 1373,
+        "descripcion": "En Windows el test pasa por host_de_origin antes del detector; con un origin que no es URL de plataforma (clon de revision con origin en ruta local) sale motivo=plataforma y el test queda en rojo, aunque en CI con origin de GitHub pase.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "Clonar el repo desde la ruta local (origin = C:/.../TASK-296/.) en 36490922",
+            "cargo test -p tc2 --lib t296_approve_y_finish_con_github_van_por_el_detector en Windows"
+          ],
+          "fallo_esperado": "panic en lib.rs:1375 'approve: approve rechazada motivo=plataforma' (medido: 7 passed; 1 failed)"
+        }
+      },
+      "ronda": 2,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R1-NOASCII",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/credenciales_persona.rs",
+        "linea": 385,
+        "descripcion": "findstr /M escribe la ruta en la pagina OEM (CP850) y salida_de la pasa por from_utf8_lossy; con una ruta no ASCII (usuario o Documentos con tilde o ene) etiquetas_de no casa y perfiles_con da Ok([]) aunque findstr encontro el token: fallo abierto. Mismo riesgo en documentos_de sobre la salida de reg.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "Crear <pruebas>\\Joséñ\\profile.ps1 en ASCII con el texto $env:GH_TOKEN = \"valor-de-prueba\"",
+            "Llamar a sistema::salida_de(FINDSTR_SISTEMA, [\"/M\",\"/L\",\"/I\",\"/C:TC2_TOKEN_PERSONA\",\"/C:GH_TOKEN\",\"/C:GITHUB_TOKEN\", ruta]) y despues etiquetas_de(salida, [(\"no-ascii\", ruta)])",
+            "Medido en el clon: salida=Ok(Some(\"...\\\\Jos\\u{FFFD}\\u{FFFD}\\\\profile.ps1\\r\\n\")) (bytes 82 A4 de CP850), etiquetas=Ok([])"
+          ],
+          "fallo_esperado": "perfiles_con devuelve Ok(vec![]) y deteccion no anade perfil:..., asi que --confirmar github no bloquea aunque el perfil nombra GH_TOKEN"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R1-UTF16",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/credenciales_persona.rs",
+        "linea": 381,
+        "descripcion": "findstr no busca en ficheros UTF-16LE, que es lo que escribe >>/Out-File de Windows PowerShell 5.1 en $PROFILE; un perfil asi con GH_TOKEN o TC2_TOKEN_PERSONA no se detecta y no bloquea (fallo abierto sin aviso).",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "Escribir utf16.ps1 con [IO.File]::WriteAllText(ruta, '$env:GH_TOKEN = \"valor-de-prueba\"', [Text.Encoding]::Unicode) y ascii.ps1 con el mismo texto en ASCII",
+            "Llamar a sistema::salida_de(FINDSTR_SISTEMA, [\"/M\",\"/L\",\"/I\",\"/C:GH_TOKEN\", ruta]) con cada uno",
+            "Medido en el clon: utf16 da Ok(None) y etiquetas Ok([]); ascii da Ok(Some(ruta)) y etiquetas Ok([\"ascii\"])"
+          ],
+          "fallo_esperado": "Un perfil de PowerShell en UTF-16 que nombra GH_TOKEN no produce perfil:... y --confirmar github no se rechaza"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R1-SOMBRA",
+        "severidad": "IMPORTANTE",
+        "clase": "puerta-seguridad",
+        "fichero": "crates/tc2/src/credenciales_persona.rs",
+        "linea": 174,
+        "descripcion": "En el proceso solo se mira TC2_TOKEN_PERSONA y se confia en que gh juzgue GH_TOKEN/GITHUB_TOKEN, pero gh solo reporta el de mayor precedencia (GH_TOKEN antes que GITHUB_TOKEN) y no juzga los *_ENTERPRISE_TOKEN para github.com; un GITHUB_TOKEN clasico con repo tapado por un GH_TOKEN fine-grained pasa. La fila de T1 'GH_TOKEN solo en el proceso con gh sin scopes' fija ese caso como no bloqueante.",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "Proceso con GH_TOKEN=PAT fine-grained (gh auth status: success\\tGH_TOKEN\\t sin scopes) y GITHUB_TOKEN=PAT clasico con repo; nada en registro, perfiles ni cmdkey",
+          "esperado": "deteccion bloquea (p. ej. GITHUB_TOKEN@proceso) y approve --confirmar github da rechazada motivo=credencial-de-persona-en-maquina",
+          "obtenido": "Deteccion { bloquean: [], alcance_no_visible: true }; doctor da ok alcance=no-visible y confirmar_github llega a pedir"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R1-ENRUTADO",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/lib.rs",
+        "linea": 435,
+        "descripcion": "Ningun test ejecuta approve/finish --confirmar github por ejecutar: si se quita el brazo Via::Github de finish, --confirmar github cae en (resto, via.is_some()) y va por el camino so (Hello) sin detector, y todo sigue en verde.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "En el clon, borrar en lib.rs el brazo 'Ok((resto, Some(presencia::Via::Github))) => { return orden_confirmar_github(terminar::NOMBRE, &resto).salida_en(json, idioma); }' de finish",
+            "cargo test -p tc2 --target-dir <clon>\\target -- t296 t257 confirmar hello registro"
+          ],
+          "fallo_esperado": "Compila y todos los tests filtrados pasan (test result: ok en lib e integracion) aunque finish --confirmar github ya no pasa por el detector"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R1-SISTEMA",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/sistema.rs",
+        "linea": 85,
+        "descripcion": "Las ramas de fallo cerrado de existe (otro codigo o plazo agotado son Err) y de salida_si_instalado (fallo al lanzar que no es NotFound es Err) no tienen test: los mutantes que las convierten en Ok(false)/Ok(None), fallo abierto real, sobreviven; T1 solo prueba lo ilegible con el doble.",
+        "evidencia": {
+          "tipo": "reproduccion",
+          "pasos": [
+            "En sistema::existe cambiar 'c => Err(format!(\"{programa}:codigo={c:?}\"))' por '_ => Ok(false)' y 'Ok(None) => Err(...)' por 'Ok(None) => Ok(false)'",
+            "En sistema::salida_si_instalado cambiar 'Err(e) => return Err(e.to_string())' por 'Err(_) => return Ok(None)' y 'Ok(None) => return Err(...)' por 'Ok(None) => return Ok(None)'",
+            "cargo test -p tc2 --target-dir <clon>\\target -- t296 t257 confirmar hello registro"
+          ],
+          "fallo_esperado": "Todos los tests filtrados pasan con los mutantes puestos: un reg.exe o gh que cuelga o falla dejaria de bloquear sin que ningun test lo note"
+        }
+      },
+      "ronda": 1,
+      "estado": "cerrado"
+    }
+  ],
+  "origen": "local"
+}
