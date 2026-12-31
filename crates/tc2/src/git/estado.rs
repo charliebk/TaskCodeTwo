@@ -1542,10 +1542,17 @@ mod tests_stdin {
     /// [`MarcaConfirmacion`]: crate::confirmacion_remota::MarcaConfirmacion
     #[test]
     fn t297_claves_de_confirmacion_reservadas_y_marca_ida_y_vuelta() {
-        use crate::confirmacion_remota::{CLAVES, MarcaConfirmacion};
+        use crate::confirmacion_remota::MarcaConfirmacion;
         let d = repo("t297-reservada");
         let git = Git::nuevo().con_entorno(entorno(&d));
-        for clave in CLAVES.into_iter().chain(["CONFIRMACION-COMMIT"]) {
+        // Escritas a mano, no desde `CLAVES`: quitar una de la constante
+        // tiene que poner el test en rojo (I1 de la ronda 1).
+        for clave in [
+            "Confirmacion",
+            "Confirmacion-Pr",
+            "Confirmacion-Commit",
+            "CONFIRMACION-COMMIT",
+        ] {
             let sello = Sello::Firmado {
                 trailers: vec![],
                 fijos: vec![(clave, "github".to_owned())],

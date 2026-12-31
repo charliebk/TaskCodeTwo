@@ -587,7 +587,14 @@ mod tests {
         version_mala.version = "-".to_owned();
         let mut fin2 = fin.clone();
         fin2.id = "TASK-004".to_owned();
-        let malos: [(Verbo, Vec<TareaRemota>, &str, &str); 9] = [
+        let malos: [(Verbo, Vec<TareaRemota>, &str, &str); 10] = [
+            // finish con enlace (D3 del plan; M2 de la ronda 1).
+            (
+                Verbo::Finish,
+                vec![tarea("TASK-003", 'b', "Tres")],
+                NONCE,
+                REPO,
+            ),
             (
                 Verbo::Criterios,
                 vec![tarea("TASK-001", 'a', "Uno")],
@@ -668,6 +675,12 @@ mod tests {
         );
         lote.tareas[1].ultima_decision = None;
         assert_eq!(lote.verificar().map(|v| v.aprobadores), Ok(vec![1001]));
+
+        // Sin ninguna decision previa no hay umbral: la aprobacion vale
+        // (M1 de la ronda 1).
+        let mut primera = una();
+        primera.tareas[0].ultima_decision = None;
+        assert_eq!(primera.verificar().map(|v| v.aprobadores), Ok(vec![1001]));
 
         let mut fin = tarea("TASK-003", 'b', "Tres");
         fin.enlace = None;
