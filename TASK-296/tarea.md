@@ -51,6 +51,7 @@ ADR F11-3 (TASK-295), D7 y T-A: tc2 doctor avisa (entorno credenciales-persona) 
 
 - 4D — 7fbad5d2: helper buscado (salida_de y constantes movidas de hello a sistema; host_de_origin, TOKENS_GH, Rol::Persona, grupo_propio y esperar_con_plazo reutilizados), usos buscados (7 llamadas de sacar_confirmar, 8 construcciones de Entorno, LANZAN_PROCESOS), criterios citados (D1-D10 y criterio 1), 25 tests mutados
 - 4D ronda 2 — 36490922: helper buscado (sistema::existe reutilizado para findstr por fichero; etiquetas_de quitado), usos buscados (perfiles_con en SondasDelSistema y dobles de tests/doctor.rs, brazos de --confirmar en approve y finish), criterios citados (R1-NOASCII, R1-UTF16, R1-SOMBRA, R1-ENRUTADO, R1-SISTEMA), 19 tests mutados
+- 4D ronda 3 — edd29cc2: helper buscado (existe_con con dir opcional, sin duplicar existe), usos buscados (en_registro, mirar_perfiles y test de ping), criterios citados (R2-FINDSTR-ANSI y R2-TEST-ORIGIN), 7 tests mutados
 
 ## Transiciones
 
