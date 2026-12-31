@@ -361,6 +361,77 @@ pub(crate) fn aprobacion_vigente(
     Ok(None)
 }
 
+/// El commit canonico de un plan ([`plan_canonico`]) y el titulo de la
+/// tarea en ese commit.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "lo consumen T-C y T-D del ADR F11-3")
+)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PlanCanonico {
+    /// El commit de la rama de estado.
+    pub commit: String,
+    /// El titulo de `tarea.md` en ese commit.
+    pub titulo: String,
+}
+
+/// El commit canonico del plan de `id` en la version `version` (R295-N2,
+/// D8 del plan de TASK-297): el primer commit de `referencia` que introduce
+/// el blob `version` en el `plan-final.md` de `id`, con el titulo de la
+/// tarea en ese commit. Es el enlace de `approve` de la confirmacion remota
+/// ([`crate::confirmacion_remota::derivar`]) en el PC y en la CI. `None` si
+/// `version` no son 40 hex (sin lanzar git), si ningun commit lo introduce o
+/// si `tarea.md` no se lee en formato 2.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "lo consumen T-C y T-D del ADR F11-3")
+)]
+pub(crate) fn plan_canonico(
+    git: &Git,
+    dir: &Path,
+    referencia: &str,
+    id: &str,
+    version: &str,
+) -> Paso<Option<PlanCanonico>> {
+    const OP: &str = "carril";
+    if !crate::confirmacion_remota::es_hex(version, 40) {
+        return Ok(None);
+    }
+    let ruta = crate::plan::plantillas::ruta_plan_final(id);
+    // `--find-object` lista tambien los commits que quitan el blob: el
+    // primero de `--reverse` (sin `-n1`, que se aplica antes de invertir)
+    // es el que lo introduce, y se comprueba.
+    let log = exigir(
+        git,
+        dir,
+        OP,
+        Subcomando::Log,
+        &[
+            "--reverse",
+            "--format=%H",
+            &format!("--find-object={version}"),
+            "--end-of-options",
+            referencia,
+            "--",
+            &ruta,
+        ],
+    )?;
+    let Some(commit) = log.lines().map(str::trim).find(|l| !l.is_empty()) else {
+        return Ok(None);
+    };
+    if super::objeto_de(git, dir, OP, &format!("{commit}:{ruta}"))?.as_deref() != Some(version) {
+        return Ok(None);
+    }
+    let texto = leer_blob(git, dir, OP, commit, &format!("{id}/tarea.md"))?;
+    let Ok(crate::tarea::Documento::Formato2(t, _)) = crate::tarea::leer(&texto) else {
+        return Ok(None);
+    };
+    Ok(Some(PlanCanonico {
+        commit: commit.to_owned(),
+        titulo: t.titulo,
+    }))
+}
+
 /// Cuanto dura reciente un lote de `approve` para `board` y `doctor`
 /// (TASK-259, D5): 72 h por la fecha del commit. Constante, sin
 /// configuracion.
@@ -793,7 +864,8 @@ pub enum Sello {
         /// `(clave, valor)` literales tras los de blob (TASK-259: `Origen`
         /// y `Lote` del lote de `approve`). Se validan antes de firmar
         /// ([`fijo_valido`]): ninguno puede usar una clave reservada
-        /// (`Plan-Blob`, `Operacion` ni la de un trailer de `trailers`).
+        /// (`Plan-Blob`, `Operacion`, las `Confirmacion*` de TASK-297 ni la
+        /// de un trailer de `trailers`).
         fijos: Vec<(&'static str, String)>,
     },
 }
@@ -805,8 +877,11 @@ pub enum Sello {
 /// puede ser reservada, sin distinguir mayusculas como git (TASK-290): ni
 /// [`PLAN_BLOB`](crate::plan::aprobar::PLAN_BLOB), ni la de
 /// [`ANOTACION`](crate::estado::ANOTACION) (`Operacion`), ni la de ningun
-/// trailer de blob del mismo sello (`trailers`); si no, suplantaria la
-/// aprobacion o la anotacion que leen `aprobacion_vigente` y `anotacion_de`.
+/// trailer de blob del mismo sello (`trailers`), ni las de la confirmacion
+/// remota ([`CLAVES`](crate::confirmacion_remota::CLAVES), TASK-297, D9 del
+/// plan); si no, suplantaria la aprobacion, la anotacion o la confirmacion
+/// que leen `aprobacion_vigente`, `anotacion_de` y
+/// [`MarcaConfirmacion::leer`](crate::confirmacion_remota::MarcaConfirmacion::leer).
 fn fijo_valido(clave: &str, valor: &str, trailers: &[(&str, String)]) -> bool {
     let operacion = crate::estado::ANOTACION.trim_end_matches(": ");
     !clave.is_empty()
@@ -815,6 +890,7 @@ fn fijo_valido(clave: &str, valor: &str, trailers: &[(&str, String)]) -> bool {
         && valor.chars().all(|c| c.is_ascii_graphic() || c == ' ')
         && ![crate::plan::aprobar::PLAN_BLOB, operacion]
             .into_iter()
+            .chain(crate::confirmacion_remota::CLAVES)
             .chain(trailers.iter().map(|(c, _)| *c))
             .any(|r| r.eq_ignore_ascii_case(clave))
 }
@@ -1455,6 +1531,154 @@ mod tests_stdin {
             "0123456789abcdef0123456789abcdef 1/2",
             &plan
         ));
+    }
+
+    /// TASK-297, objetivo (D9 del plan): las claves `Confirmacion*` estan
+    /// reservadas en un fijo, con cualquier mezcla de mayusculas, sin llegar
+    /// a `commit-tree`; `Origen` sigue valiendo. [`MarcaConfirmacion`] va y
+    /// vuelve por el mensaje y `leer` rechaza otro valor, un PR 0 o no
+    /// numerico y un sha que no es de 40 hex.
+    ///
+    /// [`MarcaConfirmacion`]: crate::confirmacion_remota::MarcaConfirmacion
+    #[test]
+    fn t297_claves_de_confirmacion_reservadas_y_marca_ida_y_vuelta() {
+        use crate::confirmacion_remota::MarcaConfirmacion;
+        let d = repo("t297-reservada");
+        let git = Git::nuevo().con_entorno(entorno(&d));
+        // Escritas a mano, no desde `CLAVES`: quitar una de la constante
+        // tiene que poner el test en rojo (I1 de la ronda 1).
+        for clave in [
+            "Confirmacion",
+            "Confirmacion-Pr",
+            "Confirmacion-Commit",
+            "CONFIRMACION-COMMIT",
+        ] {
+            let sello = Sello::Firmado {
+                trailers: vec![],
+                fijos: vec![(clave, "github".to_owned())],
+            };
+            let i = construir_commit_sellado(
+                &git,
+                &d,
+                "prueba",
+                None,
+                &[Cambio::nuevo("a.md", "a\n")],
+                "estado: approve\n\nOperacion: approve|x\n",
+                &sello,
+            )
+            .expect_err("clave reservada");
+            assert_eq!(i.valor("motivo"), Some("trailer-invalido"), "{clave:?}");
+            let esperado = Informe::nuevo("prueba", Resultado::Error)
+                .diagnostico(Mensaje::nuevo(&txt::TRAILER_INVALIDO).con("clave", clave));
+            assert_eq!(
+                i.diagnostico_en(Idioma::Es),
+                esperado.diagnostico_en(Idioma::Es),
+                "{clave:?}"
+            );
+        }
+        assert!(
+            !git.registro()
+                .iter()
+                .any(|l| l.starts_with("git commit-tree")),
+            "{:?}",
+            git.registro()
+        );
+        assert!(fijo_valido("Origen", "panel", &[]));
+
+        let sha = "0123456789abcdef0123456789abcdef01234567";
+        let marca = MarcaConfirmacion {
+            pr: 61,
+            commit: sha.to_owned(),
+        };
+        let mensaje = |t: &[(&str, String)]| {
+            let lineas: Vec<String> = t.iter().map(|(c, v)| format!("{c}: {v}")).collect();
+            format!(
+                "estado: approve\n\nOperacion: approve|x\n{}\n",
+                lineas.join("\n")
+            )
+        };
+        assert_eq!(
+            MarcaConfirmacion::leer(&mensaje(&marca.trailers())),
+            Some(marca.clone())
+        );
+        let malos = [
+            ("Confirmacion", "so", "61", sha),
+            ("Confirmacion", "github", "0", sha),
+            ("Confirmacion", "github", "x", sha),
+            ("Confirmacion", "github", "61", &sha[1..]),
+        ];
+        for (c, valor, pr, commit) in malos {
+            let t = [
+                (c, valor.to_owned()),
+                ("Confirmacion-Pr", pr.to_owned()),
+                ("Confirmacion-Commit", commit.to_owned()),
+            ];
+            assert_eq!(MarcaConfirmacion::leer(&mensaje(&t)), None, "{t:?}");
+        }
+    }
+
+    /// TASK-297, criterio 2 (R295-N2, D8 del plan): el commit canonico es el
+    /// primero que introduce el blob en el `plan-final.md` de la tarea, con
+    /// el titulo de `tarea.md` en ese commit; el mismo blob en otra tarea
+    /// (c0) o de vuelta tras otro (c3) no cuenta. Una version que no es de
+    /// 40 hex da `None` sin lanzar `git log`.
+    #[test]
+    fn t297_plan_canonico_es_el_primer_commit_con_el_blob() {
+        let d = repo("t297-canonico");
+        let git = Git::nuevo().con_entorno(entorno(&d));
+        let plan = crate::plan::plantillas::ruta_plan_final("TASK-001");
+        let otro = crate::plan::plantillas::ruta_plan_final("TASK-002");
+        let commit = |ficheros: &[(&str, String)]| -> String {
+            for (ruta, contenido) in ficheros {
+                let p = d.join(ruta);
+                std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+                std::fs::write(p, contenido).unwrap();
+            }
+            sh(&d, &d, &["add", "-A"]).unwrap();
+            sh(&d, &d, &["commit", "-q", "-m", "estado"]).unwrap();
+            sh(&d, &d, &["rev-parse", "HEAD"]).unwrap()
+        };
+        let tarea = |titulo: &str| crate::alta::tarea_md("TASK-001", titulo, "2026-12-30");
+        commit(&[
+            (&otro, "A\n".to_owned()),
+            (
+                "TASK-002/tarea.md",
+                crate::alta::tarea_md("TASK-002", "Otra", "2026-12-30"),
+            ),
+        ]);
+        let c1 = commit(&[
+            (&plan, "A\n".to_owned()),
+            ("TASK-001/tarea.md", tarea("Uno")),
+        ]);
+        let c2 = commit(&[(&plan, "B\n".to_owned())]);
+        commit(&[
+            (&plan, "A\n".to_owned()),
+            ("TASK-001/tarea.md", tarea("Dos")),
+        ]);
+        commit(&[("otro.txt", "x\n".to_owned())]);
+        let a = sh(&d, &d, &["rev-parse", &format!("{c1}:{plan}")]).unwrap();
+        let b = sh(&d, &d, &["rev-parse", &format!("{c2}:{plan}")]).unwrap();
+
+        let canonico = |v: &str| plan_canonico(&git, &d, "HEAD", "TASK-001", v).unwrap();
+        let es = |c: &str, t: &str| {
+            Some(PlanCanonico {
+                commit: c.to_owned(),
+                titulo: t.to_owned(),
+            })
+        };
+        assert_eq!(canonico(&a), es(&c1, "Uno"));
+        assert_eq!(canonico(&b), es(&c2, "Uno"));
+        assert_eq!(canonico(&"e".repeat(40)), None);
+
+        let limpio = Git::nuevo().con_entorno(entorno(&d));
+        for malo in ["-", "zz", &a[..39], &a.to_uppercase()] {
+            assert_eq!(
+                plan_canonico(&limpio, &d, "HEAD", "TASK-001", malo).unwrap(),
+                None,
+                "{malo}"
+            );
+        }
+        assert!(limpio.registro().is_empty(), "{:?}", limpio.registro());
     }
 
     /// Un commit de lote de `n` en la posicion `k` hace `hace` segundos de

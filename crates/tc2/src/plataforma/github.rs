@@ -23,9 +23,9 @@ use super::operaciones::{
 };
 use super::puertas::{self, EstadoCheck, Lecturas, Origenes, Puerta};
 use super::{
-    Creada, EstadoPuerta, FalloLectura, Firma, LEER_REVISION, ModeloPuertas, PR_MERGEADO, Paso,
-    Personas, PlanObservado, Plataforma, PrAbierto, Proveedor, PuertasLeidas, ReglasLeidas,
-    RevisionPublicada, Usuario, VERIFICACION_DE_RAMA, aplicar_en_lote,
+    Aprobador, Creada, EstadoPuerta, FalloLectura, Firma, LEER_REVISION, ModeloPuertas,
+    PR_MERGEADO, Paso, Personas, PlanObservado, Plataforma, PrAbierto, Proveedor, PuertasLeidas,
+    ReglasLeidas, RevisionPublicada, Usuario, VERIFICACION_DE_RAMA, aplicar_en_lote,
 };
 use crate::contrato::{Informe, Resultado, corto};
 use crate::git::es_sha;
@@ -288,6 +288,10 @@ struct ReviewApi {
     /// TASK-237: solo cuenta la aprobacion sobre el head del PR).
     #[serde(default)]
     commit_id: Option<String>,
+    /// Cuando se envio la review (TASK-297: D4 del ADR F11-3 exige que sea
+    /// posterior a la ultima decision).
+    #[serde(default)]
+    submitted_at: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -357,30 +361,33 @@ pub(crate) fn firmas_de_json(texto: &str) -> Result<Vec<(Option<String>, Firma)>
         .collect())
 }
 
-/// Una cuenta que aprueba un PR y el commit (`commit_id`) de su aprobacion.
-pub(crate) type Aprobador = (Usuario, Option<String>);
-
-/// Las cuentas que aprueban un PR, con el commit de su aprobacion: la
+/// Las cuentas que aprueban un PR, con el commit y la fecha de su
+/// aprobacion (TASK-297): la
 /// ultima review que decide de cada cuenta, por id, y solo si es `APPROVED`
 /// (F1-6, regla 6). Las reviews vienen de la mas vieja a la mas nueva; un
 /// comentario o una review pendiente no retiran una aprobacion anterior
 /// (como en GitHub). La comparten `estado-puertas` y [`aprobadores_de_json`]
 /// (TASK-237: un solo sitio para la regla).
 fn aprobadores(reviews: Vec<ReviewApi>) -> Vec<Aprobador> {
-    let mut ultima: BTreeMap<u64, (String, Usuario, Option<String>)> = BTreeMap::new();
+    let mut ultima: BTreeMap<u64, (String, Aprobador)> = BTreeMap::new();
     for rv in reviews {
         let decide = matches!(
             rv.state.as_str(),
             "APPROVED" | "CHANGES_REQUESTED" | "DISMISSED"
         );
         if let Some(u) = rv.user.filter(|_| decide) {
-            ultima.insert(u.id, (rv.state, u.into(), rv.commit_id));
+            let a = Aprobador {
+                usuario: u.into(),
+                commit: rv.commit_id,
+                enviada: rv.submitted_at,
+            };
+            ultima.insert(a.usuario.id, (rv.state, a));
         }
     }
     ultima
         .into_values()
-        .filter(|(s, _, _)| s == "APPROVED")
-        .map(|(_, u, c)| (u, c))
+        .filter(|(s, _)| s == "APPROVED")
+        .map(|(_, a)| a)
         .collect()
 }
 
@@ -982,7 +989,10 @@ impl Plataforma for GitHub {
             Ok(v) => v,
             Err(i) => return i,
         };
-        let aprobadas: Vec<Usuario> = aprobadores(reviews).into_iter().map(|(u, _)| u).collect();
+        let aprobadas: Vec<Usuario> = aprobadores(reviews)
+            .into_iter()
+            .map(|a| a.usuario)
+            .collect();
         let aprobaciones = aprobadas
             .iter()
             .filter(|u| u.es_persona(self.con.personas()))
