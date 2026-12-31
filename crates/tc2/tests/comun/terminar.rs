@@ -100,6 +100,18 @@ pub fn lanzar_como<P: Parcial + Clone + 'static>(
     p: &P,
     orden: impl FnOnce(&revision::Entorno<'_>) -> Informe,
 ) -> Informe {
+    lanzar_con_claude(g, dir, (quien, None), p, orden)
+}
+
+/// Como [`lanzar_como`] con la carpeta de Claude Code `claude` (la de las
+/// transcripciones que lee `finish`, TASK-262).
+pub fn lanzar_con_claude<P: Parcial + Clone + 'static>(
+    g: &Git,
+    dir: &Path,
+    (quien, claude): (&QuienEs, Option<&Path>),
+    p: &P,
+    orden: impl FnOnce(&revision::Entorno<'_>) -> Informe,
+) -> Informe {
     let base = toma::Entorno {
         dir,
         git: g,
@@ -113,7 +125,7 @@ pub fn lanzar_como<P: Parcial + Clone + 'static>(
         base: &base,
         conectar: &conectar,
         esperas: &[],
-        claude: None,
+        claude,
     };
     let i = orden(&e);
     eprintln!("  {}", i.linea());

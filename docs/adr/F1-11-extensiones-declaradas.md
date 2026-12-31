@@ -1012,3 +1012,55 @@ Evidencia: el unitario de `config/claves.rs`
 esquema regenerado, `tarifas_por_modelo_en_enteros` y
 `configs_hostiles_rechazadas_con_la_ruta` con `tarifas`) y los unitarios de
 `metricas/coste.rs`.
+
+## Adenda (TASK-262) — `finish` registra los tokens de los subagentes
+
+**Causa.** Hasta el 2026-12-19 las filas `agente:<id>` de `## Coste` las
+escribían los hooks `Stop`/`SubagentStop` del plugin de TaskCode 0.2x con
+`taskctl registrar-coste`. La TASK-040b (`3b9d39f5`) apagó TaskCode en este
+repo y el plugin de tc2 no declara hooks por diseño
+(`tests/plugin.rs::el_plugin_no_declara_hooks`): el registro se quedó sin
+escritor. Lo que tc2 trae en su lugar es manual (`tc2 pausa --sesion`,
+`tc2 finish --tokens`) y no se lanzó en ninguno de los 58 cierres hechos con
+tc2 desde entonces: todos tienen `tokens_*` a `null`.
+
+**Decisión.** Sin hooks (esta ADR sigue en pie) y sin paso manual: `finish`,
+al pasar la tarea a `terminada`, lee las transcripciones de Claude Code de la
+máquina que cierra (`CLAUDE_CONFIG_DIR` o `~/.claude`,
+`projects/*/*/subagents/agent-<id>.{meta.json,jsonl}`) con
+`transcripcion::agentes_de_tarea` y anota en el mismo commit del cierre una
+fila `agente:<id>` con su desglose por subagente, la suma a `tokens_<fase>`
+y su modelo en `## Modelos`. La línea dice `agentes=<n>` o
+`agentes=omitido:<motivo>`.
+
+- **Pertenencia:** la `description` del `meta.json` nombra el ID de la tarea
+  como palabra, sin distinguir mayúsculas (`task-262` es `TASK-262`; el
+  escáner de citas es el mismo que el del histórico de la estimación,
+  `ids_citados`), y ningún otro ID (`TASK-0010` y `TASK-001a` no son
+  `TASK-001`; «TASK-001 y TASK-002» no cuenta); la primera línea del `jsonl`
+  arranca con un `cwd` dentro del principal y en un instante entre la
+  primera fila de `## Transiciones` y el `finish`, los dos incluidos. El
+  prompt no se mira (solo cifras, id del agente y del modelo). La skill
+  `auto` pide poner el ID en la descripción de cada subagente.
+- **Fase:** la del instante de arranque frente a `## Transiciones`: con una
+  `review` en o antes, revisión; si no, con un `start` en o antes,
+  implementación; si no, diseño. Un agente de corrección tras la primera
+  `review` cuenta como revisión (aceptado: el total es correcto).
+- **Idempotente y todo o nada:** un `agente:<id>` ya en `## Coste` no se
+  reescribe; las filas de una fase se suman antes de mirar el entero seguro
+  de la 0.16, y si alguna fase se sale, no se anota ninguno
+  (`agentes=omitido:fuera-de-rango`) sin tumbar el cierre. Un `finish`
+  repetido sobre una tarea ya terminada no toca nada.
+- **`--tokens` gana:** con la cifra a mano no se leen las transcripciones
+  (`agentes=omitido:con-tokens`).
+
+**Límites.** Solo ve las transcripciones de la máquina que cierra (Claude
+Code borra las antiguas, `cleanupPeriodDays`); un subagente sin el ID en la
+descripción se pierde (corrección: `--tokens`). Fuera de alcance: el hilo
+principal (sigue con `tc2 pausa --sesion`), el cierre por `tc2 lote` y el
+relleno de las tareas ya cerradas (tarea aparte, con la misma
+`agentes_de_tarea`).
+
+Evidencia: `transcripcion::tests::t262_agentes_de_la_tarea_por_descripcion_cwd_y_fase`,
+`ciclo::operacion::tests::t262_finish_registra_los_tokens_de_todas_las_fases`
+y `tests/terminar.rs::t262_finish_sin_puertas_registra_los_subagentes_de_la_carpeta_de_claude`.

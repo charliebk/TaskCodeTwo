@@ -20,7 +20,7 @@ pub(crate) mod yaml;
 use std::fmt;
 
 pub use coste::{
-    Aplicado, Cifras, Coste, FASE_PAUSA, FilaCoste, Uso, anotar_operaciones_git,
+    Aplicado, Cifras, Coste, FASE_PAUSA, FilaCoste, Uso, anotar_agentes, anotar_operaciones_git,
     anotar_tokens_de_finish,
 };
 pub use cuerpo::{

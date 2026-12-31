@@ -19,7 +19,7 @@
 //!
 //! Puro: no lee ficheros; la medida es de [`crate::transcripcion`].
 
-use super::{Cuerpo, Tarea};
+use super::{Cuerpo, PREFIJO_AGENTE, Tarea};
 use crate::metricas::FASES_TOKENS;
 use crate::tabla_md::{celda, tabla};
 
@@ -370,24 +370,85 @@ pub fn anotar_tokens_de_finish(
     fecha: &str,
     fases: &[(&str, u64)],
 ) -> Result<(), &'static str> {
-    let mut nuevos = Vec::with_capacity(fases.len());
-    for (fase, n) in fases {
-        let campo = tokens_de(t, fase).ok_or("fase-invalida")?;
-        let suma = campo
-            .unwrap_or(0)
+    let filas: Vec<Fila<'_>> = fases
+        .iter()
+        .map(|(fase, n)| (*fase, FUENTE_FINISH.to_owned(), None, *n))
+        .collect();
+    anotar_filas(t, cuerpo, fecha, &filas)
+}
+
+/// Una fila para [`anotar_filas`]: fase, fuente, desglose y total.
+type Fila<'a> = (&'a str, String, Option<[u64; 4]>, u64);
+
+/// Anade a `cuerpo` una fila de `## Coste` por cada una de `filas` y suma
+/// sus totales a `tokens_<fase>` de `t`, todo o nada: las filas de una
+/// misma fase se suman antes de mirar el rango (TASK-262), y si alguna
+/// suma pasa del entero seguro de la 0.16 o la fase no es de tokens, `Err`
+/// con el motivo y nada escrito. La comparten `finish --tokens` y los
+/// subagentes de `finish` ([`anotar_agentes`]).
+fn anotar_filas(
+    t: &mut Tarea,
+    cuerpo: &mut Cuerpo,
+    fecha: &str,
+    filas: &[Fila<'_>],
+) -> Result<(), &'static str> {
+    let mut sumas: Vec<(&str, u64)> = Vec::new();
+    for (fase, _, _, n) in filas {
+        let actual = tokens_de(t, fase).ok_or("fase-invalida")?.unwrap_or(0);
+        let i = match sumas.iter().position(|(f, _)| f == fase) {
+            Some(i) => i,
+            None => {
+                sumas.push((fase, actual));
+                sumas.len() - 1
+            }
+        };
+        sumas[i].1 = sumas[i]
+            .1
             .checked_add(*n)
             .filter(|s| *s <= ENTERO_SEGURO)
             .ok_or("fuera-de-rango")?;
-        nuevos.push(suma);
     }
-    for ((fase, n), suma) in fases.iter().zip(nuevos) {
+    for (fase, suma) in sumas {
         if let Some(campo) = tokens_de(t, fase) {
             *campo = Some(suma);
         }
-        let fila = fila_de_coste(fecha, fase, FUENTE_FINISH, None, *n);
+    }
+    for (fase, fuente, desglose, n) in filas {
+        let fila = fila_de_coste(fecha, fase, fuente, *desglose, *n);
         cuerpo.anadir_fila(COSTE, CABECERA_COSTE, &fila);
     }
     Ok(())
+}
+
+/// Los subagentes de la tarea que lee `finish` (TASK-262,
+/// [`crate::transcripcion::agentes_de_tarea`]): una fila `agente:<id>` con
+/// su desglose en la fase en que arranco, la suma a `tokens_<fase>` y su
+/// modelo en `## Modelos`, todo o nada ([`anotar_filas`]). Un `agente:<id>`
+/// ya en `## Coste` (o repetido) se salta: repetir no duplica. Devuelve
+/// cuantos anoto.
+pub fn anotar_agentes(
+    t: &mut Tarea,
+    cuerpo: &mut Cuerpo,
+    fecha: &str,
+    agentes: &[crate::transcripcion::Agente],
+) -> Result<usize, &'static str> {
+    let mut vistas = cuerpo.fuentes_de_coste();
+    let mut filas: Vec<Fila<'_>> = Vec::new();
+    let mut modelos = std::collections::BTreeMap::new();
+    for a in agentes {
+        let fuente = format!("{PREFIJO_AGENTE}{}", a.id);
+        if vistas.contains(&fuente) {
+            continue;
+        }
+        vistas.push(fuente.clone());
+        if let Some(m) = &a.modelo {
+            modelos.insert(fuente.clone(), m.clone());
+        }
+        filas.push((a.fase, fuente, Some(a.uso.campos()), a.uso.total()));
+    }
+    anotar_filas(t, cuerpo, fecha, &filas)?;
+    cuerpo.anadir_modelos(&modelos);
+    Ok(filas.len())
 }
 
 #[cfg(test)]
