@@ -48,6 +48,10 @@ ADR F11-3 (TASK-295), D5: puerta_del_plan acepta la firma o la review D4 leida p
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 7883853b: helper buscado (verificar de confirmacion_remota, commit_falso generalizado), usos buscados (ultima_decision, propios), criterios citados (D1-D8), 34 tests mutados (33 muertos, 1 equivalente)
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
