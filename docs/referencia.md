@@ -74,7 +74,7 @@ tc2 actualizar-rama [--json]
 Aprueba el plan de una tarea o pide cambios; tambien aprueba un hito. Con --confirmar so (Windows), sin terminal: la persona confirma con Windows Hello al firmar con su clave ecdsa-sk; sin confirmacion, rechazada motivo=confirmacion, confirmacion-no-disponible o clave-sin-proteger. Antes del gesto se trae origin: si lo publicado cambio desde lo que tenia el clon (o desde --vistas), rechazada motivo=version-cambiada sin pedirlo. Con --pedir-cambios y --confirmar so, la persona confirma los cambios pedidos (verbo pedir-cambios). Con varios IDs y --vistas (la version vista de cada plan), un lote de hasta 5 con un solo desafio y un commit por tarea: se rechaza entero antes del gesto si un plan cambio (motivo=version-cambiada) y se para en el primer fallo (una linea por tarea y la de cierre lote=N hechas=k).
 
 ```text
-tc2 approve [--json] TASK-NNN [--pedir-cambios <fichero>] [--confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>
+tc2 approve [--json] TASK-NNN [--pedir-cambios <fichero>] [--confirmar so|github] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>
 ```
 
 ## auto
@@ -194,7 +194,7 @@ tc2 estimar [--json] [TASK-NNN | --error TASK-NNN]
 Mergea el PR de la tarea si sus puertas estan en verde y la da por terminada. Solo la cierra la persona, en su terminal o con --confirmar so; el agente se rechaza con motivo=identidad rol=persona. Con --confirmar so (Windows, solo con modo_revision: local), sin terminal: antes del gesto se trae origin y, si la punta de la rama cambio desde lo que tenia el clon (tambien si el clon aun no la tenia), rechazada motivo=version-cambiada sin pedirlo; sin punta de la rama tras traer, rechazada motivo=sin-punta, y un hotfix (o una rama que finish no integra), rechazada motivo=carril-no-soportado, los dos sin pedir el gesto; si tras el gesto la rama mergeada no es la punta confirmada, rechazada motivo=version-cambiada rama=<r> sin escribir; la persona confirma con Windows Hello y el agente se rechaza (motivo=identidad); con puertas, rechazada motivo=modo-revision. Al cerrar lee las transcripciones de Claude Code de la maquina (CLAUDE_CONFIG_DIR o ~/.claude) y anota los tokens de los subagentes de la tarea (los que llevan su ID, y ningun otro, en la descripcion) en ## Coste, tokens_<fase> y ## Modelos, con la fase del instante en que arrancaron: agentes=<n>, o agentes=omitido:<motivo> (con-tokens si se paso --tokens, que gana).
 
 ```text
-tc2 finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so] (tokens de los subagentes de cada fase)
+tc2 finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so|github] (tokens de los subagentes de cada fase)
 ```
 
 ## guardar

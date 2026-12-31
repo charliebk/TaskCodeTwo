@@ -11,7 +11,9 @@
 //! [`CLAVE_WINBIO`] (`FaceBioUnitConfigured`, `SensorInfo\AvailableFactors` y
 //! `AccountInfo\<SID>\EnrolledFactors` del usuario; formato independiente
 //! del idioma) y el SID con `whoami /user`. Los dos por ruta absoluta de
-//! `System32` ([`REG_SISTEMA`], [`WHOAMI_SISTEMA`]), con plazo ([`ESPERA`]).
+//! `System32` ([`REG_SISTEMA`], [`WHOAMI_SISTEMA`]), con plazo
+//! ([`crate::sistema::ESPERA`]; las ordenes viven en [`crate::sistema`]
+//! desde TASK-296).
 //! No se mira el sensor virtual `Bootstrap` (existe en todo Windows 11) ni
 //! la cuenta `.DEFAULT` ni la de otro usuario. Solo la cara ([`CARA`]): el
 //! iris queda fuera (D4).
@@ -19,16 +21,8 @@
 //! Sin validar en un equipo con cara: el formato se midio en uno solo con
 //! PIN (2026-12-30). Por eso las tres senales van en OR.
 
-use std::process::Command;
-use std::time::Duration;
-
 use super::{Estado, Hallazgo};
-
-/// `reg.exe` de Windows, por ruta absoluta (no el del `PATH`).
-pub const REG_SISTEMA: &str = r"C:\Windows\System32\reg.exe";
-
-/// `whoami.exe` de Windows, por ruta absoluta (no el del `PATH`).
-pub const WHOAMI_SISTEMA: &str = r"C:\Windows\System32\whoami.exe";
+use crate::sistema::{REG_SISTEMA, WHOAMI_SISTEMA, salida_de};
 
 /// La clave de la biometria de Windows (`WinBio`).
 pub const CLAVE_WINBIO: &str = r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WinBio";
@@ -36,9 +30,6 @@ pub const CLAVE_WINBIO: &str = r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\
 /// El bit de la cara en las mascaras de factores (`0x8` huella, `0x10`
 /// iris).
 pub const CARA: u32 = 0x2;
-
-/// Lo que se espera a `reg.exe` y a `whoami.exe`.
-pub const ESPERA: Duration = Duration::from_secs(10);
 
 /// Arreglo del aviso: donde se explica el riesgo y que hacer.
 pub const ARREGLO: &str = "ver-adenda-TASK-245-F11-1";
@@ -140,23 +131,6 @@ pub fn hallazgo(r: &Result<Factores, String>) -> Hallazgo {
         .motivo("cara-es-presencia")
         .con("inscrita", texto)
         .arreglo(ARREGLO)
-}
-
-/// La salida de `programa args` con [`ESPERA`]: `Ok(None)` si acabo con
-/// codigo 1 y sin stdout (`reg query` de una clave que no existe), `Err` si
-/// no se pudo lanzar, se agoto el plazo u otro codigo.
-fn salida_de(programa: &str, args: &[&str]) -> Result<Option<String>, String> {
-    let mut c = Command::new(programa);
-    c.args(args);
-    let s = crate::actualizar_cli::ejecutar_con_limite(c, ESPERA)
-        .map_err(|e| e.to_string())?
-        .ok_or_else(|| format!("{programa}: sin respuesta"))?;
-    let stdout = String::from_utf8_lossy(&s.stdout).into_owned();
-    match s.status.code() {
-        Some(0) => Ok(Some(stdout)),
-        Some(1) if stdout.trim().is_empty() => Ok(None),
-        c => Err(format!("{programa}:codigo={c:?}")),
-    }
 }
 
 /// La lectura real: `reg.exe` y `whoami.exe` de `System32`, solo lectura.

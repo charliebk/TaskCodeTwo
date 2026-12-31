@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 use comun::http_mock::{Mock, Simulada, serie};
 use comun::tareas::tarea;
 use comun::{Fixture, escribir};
+use tc2::credenciales_persona;
 use tc2::doctor::{self, Entorno, Estado, Hallazgo, Resumen};
 use tc2::estado;
 use tc2::i18n::Idioma;
@@ -56,6 +57,7 @@ fn hallazgos(
         conectar,
         claude: None,
         hello: None,
+        credenciales: None,
     })
     .unwrap_or_else(|i| panic!("{}", i.linea()))
 }
@@ -151,6 +153,7 @@ fn legado(f: &Fixture, dir: &Path, claude: Option<&Path>) -> Vec<Hallazgo> {
         conectar: &sin_plataforma,
         claude,
         hello: None,
+        credenciales: None,
     })
     .unwrap_or_else(|i| panic!("{}", i.linea()));
     hs.into_iter().filter(|h| h.area == "legado").collect()
@@ -230,6 +233,7 @@ fn legado_no_mira_un_proyecto_016() {
         conectar: &sin_plataforma,
         claude: Some(&claude),
         hello: None,
+        credenciales: None,
     })
     .unwrap_or_else(|i| panic!("{}", i.linea()));
     assert_eq!(
@@ -1647,6 +1651,7 @@ fn t257_doctor_avisa_de_la_cara_con_el_lector() {
         conectar: &sin_plataforma,
         claude: None,
         hello: Some(&cara),
+        credenciales: None,
     })
     .unwrap_or_else(|i| panic!("{}", i.linea()));
     assert_eq!(
@@ -1657,4 +1662,53 @@ fn t257_doctor_avisa_de_la_cara_con_el_lector() {
     );
     let (hs, _) = hallazgos(&g, &clon, &sin_plataforma);
     assert!(hs.iter().all(|h| h.id != "hello"), "{hs:?}");
+}
+
+/// Un detector de credenciales de persona con `gh` con `repo` y una entrada
+/// de GCM de GitHub en el administrador de credenciales.
+struct CredencialesFalsas;
+
+impl credenciales_persona::Sondas for CredencialesFalsas {
+    fn gh(&self, _host: &str) -> Result<Option<String>, String> {
+        Ok(Some("success\tkeyring\tgist, read:org, repo\n".to_owned()))
+    }
+    fn en_proceso(&self, _nombre: &str) -> bool {
+        false
+    }
+    fn en_registro(&self, _clave: &str, _nombre: &str) -> Result<bool, String> {
+        Ok(false)
+    }
+    fn perfiles_con(&self, _nombres: &[&str]) -> Result<Vec<String>, String> {
+        Ok(Vec::new())
+    }
+    fn cmdkey(&self) -> Result<String, String> {
+        Ok("    Destino: LegacyGeneric:target=git:https://github.com\n    Destino: LegacyGeneric:target=gh:github.com:charliebk\n".to_owned())
+    }
+}
+
+/// T3 (TASK-296, criterio 1): con `gh` con `repo` y una entrada de GCM,
+/// `comprobar` da el aviso `entorno credenciales-persona`; sin detector
+/// (fuera de Windows), ningun hallazgo `credenciales-persona`.
+#[test]
+fn t296_doctor_avisa_de_credenciales_de_persona() {
+    let f = Fixture::nueva("doctor-t296-credenciales");
+    let (_, clon) = f.remoto_y_clon();
+    let g = f.git();
+    let (hs, _) = doctor::comprobar(&Entorno {
+        dir: &clon,
+        git: &g,
+        conectar: &sin_plataforma,
+        claude: None,
+        hello: None,
+        credenciales: Some(&CredencialesFalsas),
+    })
+    .unwrap_or_else(|i| panic!("{}", i.linea()));
+    assert_eq!(
+        de(&hs, "entorno", "credenciales-persona"),
+        [
+            "entorno credenciales-persona aviso motivo=credencial-de-persona-en-maquina credenciales=gh-escritura,cmdkey:gcm cmdkey=1 arreglo=ver-adr-F11-3-D7"
+        ]
+    );
+    let (hs, _) = hallazgos(&g, &clon, &sin_plataforma);
+    assert!(hs.iter().all(|h| h.id != "credenciales-persona"), "{hs:?}");
 }

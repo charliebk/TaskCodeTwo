@@ -74,7 +74,7 @@ tc2 actualizar-rama [--json]
 Approves the plan of a task or asks for changes; also approves a milestone. With --confirmar so (Windows), without a terminal: the person confirms with Windows Hello when signing with their ecdsa-sk key; without confirmation, rechazada motivo=confirmacion, confirmacion-no-disponible or clave-sin-proteger. Before the gesture origin is fetched: if what is published changed from what the clone had (or from --vistas), rechazada motivo=version-cambiada without asking for it. With --pedir-cambios and --confirmar so, the person confirms the requested changes (verb pedir-cambios). With several IDs and --vistas (the seen version of each plan), a batch of up to 5 with a single challenge and one commit per task: it is rejected whole before the gesture if a plan changed (motivo=version-cambiada) and it stops at the first failure (one line per task and the closing line lote=N hechas=k).
 
 ```text
-tc2 approve [--json] TASK-NNN [--pedir-cambios <file>] [--confirmar so] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>
+tc2 approve [--json] TASK-NNN [--pedir-cambios <file>] [--confirmar so|github] | approve [--json] TASK-NNN... --confirmar so --vistas TASK-NNN=<version>,... | approve [--json] --hito <n>
 ```
 
 ## auto
@@ -194,7 +194,7 @@ tc2 estimar [--json] [TASK-NNN | --error TASK-NNN]
 Merges the task PR if its gates are green and marks the task as finished. Only the person closes it, from their terminal or with --confirmar so; the agent is rejected with motivo=identidad rol=persona. With --confirmar so (Windows, only with modo_revision: local), without a terminal: before the gesture origin is fetched and, if the branch tip changed from what the clone had (also if the clone did not have it yet), rechazada motivo=version-cambiada without asking for it; without a branch tip after fetching, rechazada motivo=sin-punta, and a hotfix (or a branch finish does not merge), rechazada motivo=carril-no-soportado, both without asking for the gesture; if after the gesture the merged branch is not the confirmed tip, rechazada motivo=version-cambiada rama=<r> without writing; the person confirms with Windows Hello and the agent is rejected (motivo=identidad); with gates, rechazada motivo=modo-revision. On closing it reads the machine's Claude Code transcripts (CLAUDE_CONFIG_DIR or ~/.claude) and records the tokens of the task's subagents (those with its ID, and no other, in their description) in ## Coste, tokens_<fase> and ## Modelos, with the phase of the moment they started: agentes=<n>, or agentes=omitido:<motivo> (con-tokens when --tokens was given, which wins).
 
 ```text
-tc2 finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so] (tokens of each phase's subagents)
+tc2 finish [--json] TASK-NNN [--tokens diseno=N,implementacion=N,revision=N] [--confirmar so|github] (tokens of each phase's subagents)
 ```
 
 ## guardar
