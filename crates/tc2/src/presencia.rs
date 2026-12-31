@@ -1478,7 +1478,7 @@ mod tests {
         let (_, t) = texto(uso("approve", "confirmar-invalido"));
         assert_eq!(
             t,
-            "--confirmar solo admite el valor so, una vez: approve TASK-NNN --confirmar so"
+            "--confirmar solo admite el valor so (approve y finish, tambien github), una vez: approve TASK-NNN --confirmar so"
         );
     }
 
