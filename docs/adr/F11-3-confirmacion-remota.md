@@ -341,7 +341,12 @@ que lo fije.
     con stdout a `Stdio::null()`: solo el código de salida (0 lo nombra, 1
     no, otro o plazo agotado: `perfil-ilegible:<perfil>`, bloquea); la
     etiqueta la pone tc2, no se lee la ruta de la salida de `findstr`, que va
-    en la página OEM (R1-NOASCII). `findstr` no lee UTF-16 (lo que escribe
+    en la página OEM (R1-NOASCII). `findstr` no abre una ruta con caracteres
+    fuera de la página ANSI (p. ej. `ł`) y sale con 1, como sin
+    coincidencias: se lanza con la carpeta del perfil como carpeta de trabajo
+    y el nombre relativo del fichero, que tiene que ser ASCII (los de la
+    lista lo son; si no, `perfil-ilegible:<perfil>`) (R2-FINDSTR-ANSI).
+    `findstr` no lee UTF-16 (lo que escribe
     `>>`/`Out-File` de Windows PowerShell 5.1): antes se leen los dos
     primeros bytes del perfil (solo la marca de orden) y uno en UTF-16 (`FF
     FE`, `FE FF` o un nulo) es `perfil-ilegible:<perfil>` (R1-UTF16); para

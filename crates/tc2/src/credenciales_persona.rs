@@ -402,21 +402,29 @@ fn cabeza_de(ruta: &Path) -> std::io::Result<Vec<u8>> {
 
 /// Lo que dicen de `nombres` los `perfiles` que existen, uno a uno
 /// (R1-NOASCII: la etiqueta la pone `tc2`, no se lee de la salida de
-/// `findstr`): `findstr /M /L /I /C:<nombre>... <perfil>` con
-/// [`sistema::existe`], solo el codigo de salida (0 lo nombra, 1 no, otro o
-/// plazo agotado: ilegible). Un perfil en UTF-16 o que no se puede abrir es
-/// ilegible sin lanzar `findstr` (R1-UTF16).
+/// `findstr`): `findstr /M /L /I /C:<nombre>... <fichero>` con
+/// [`sistema::existe_en`] en la carpeta del perfil, solo el codigo de salida
+/// (0 lo nombra, 1 no, otro o plazo agotado: ilegible). `findstr` no abre una
+/// ruta con caracteres fuera de la pagina ANSI y sale con 1, como sin
+/// coincidencias (R2-FINDSTR-ANSI): por eso se lanza con la carpeta como
+/// carpeta de trabajo y el nombre relativo, que debe ser ASCII (los de
+/// [`perfiles`] lo son); si no, es ilegible. Un perfil en UTF-16 o que no se
+/// puede abrir es ilegible sin lanzar `findstr` (R1-UTF16).
 pub fn mirar_perfiles(perfiles: &[(String, PathBuf)], nombres: &[&str]) -> Vec<Perfil> {
     let cadenas: Vec<String> = nombres.iter().map(|n| format!("/C:{n}")).collect();
     let mut v = Vec::new();
     for (etiqueta, ruta) in perfiles.iter().filter(|(_, r)| r.is_file()) {
         let legible = cabeza_de(ruta).is_ok_and(|c| !en_utf16(&c));
-        let nombra = match (legible, ruta.to_str()) {
-            (true, Some(r)) => {
+        let fichero = ruta
+            .file_name()
+            .and_then(|f| f.to_str())
+            .filter(|f| f.is_ascii());
+        let nombra = match (legible, ruta.parent(), fichero) {
+            (true, Some(dir), Some(f)) => {
                 let mut args: Vec<&str> = vec!["/M", "/L", "/I"];
                 args.extend(cadenas.iter().map(String::as_str));
-                args.push(r);
-                sistema::existe(sistema::FINDSTR_SISTEMA, &args)
+                args.push(f);
+                sistema::existe_en(sistema::FINDSTR_SISTEMA, &args, dir)
             }
             _ => Err("perfil:ilegible".to_owned()),
         };
@@ -1038,17 +1046,33 @@ mod tests {
         std::fs::write(&utf16, b)?;
         let limpio = dir.join("limpio.ps1");
         std::fs::write(&limpio, "Set-Alias ll Get-ChildItem\r\n")?;
+        // R2-FINDSTR-ANSI: `ł` (U+0142) no esta en la pagina ANSI 1252;
+        // con la ruta absoluta `findstr` no abre el fichero y sale con 1.
+        let fuera = raiz.join("Dok\u{142}");
+        std::fs::create_dir_all(&fuera)?;
+        let fuera_ansi = fuera.join("p.ps1");
+        std::fs::write(
+            &fuera_ansi,
+            format!("$env:GITHUB_TOKEN = \"{SECRETO}\"\r\n"),
+        )?;
+        // Un nombre de fichero que no es ASCII no se lanza: ilegible.
+        let nombre_no_ascii = fuera.join("p\u{142}.ps1");
+        std::fs::write(&nombre_no_ascii, "Set-Alias ll Get-ChildItem\r\n")?;
         let ps = vec![
             ("no-ascii".to_owned(), ascii),
             ("utf16".to_owned(), utf16),
             ("limpio".to_owned(), limpio),
             ("no-existe".to_owned(), dir.join("no-existe.ps1")),
+            ("fuera-ansi".to_owned(), fuera_ansi),
+            ("nombre-no-ascii".to_owned(), nombre_no_ascii),
         ];
         assert_eq!(
             mirar_perfiles(&ps, &["TC2_TOKEN_PERSONA", "GH_TOKEN", "GITHUB_TOKEN"]),
             [
                 Perfil::Nombra("no-ascii".to_owned()),
                 Perfil::Ilegible("utf16".to_owned()),
+                Perfil::Nombra("fuera-ansi".to_owned()),
+                Perfil::Ilegible("nombre-no-ascii".to_owned()),
             ]
         );
         Ok(())

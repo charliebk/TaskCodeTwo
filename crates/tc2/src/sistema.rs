@@ -11,6 +11,7 @@
 //! codigo de salida: stdout y stderr van a `Stdio::null()` (no
 //! [`crate::actualizar_cli::ejecutar_con_limite`], que fuerza tuberias).
 
+use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
@@ -80,14 +81,30 @@ fn salida_si_instalado_con(
 /// TASK-296: `reg query <clave> /v <nombre>` no deja el valor en `tc2`).
 /// Otro codigo, plazo agotado o sin poder lanzar: `Err` (falla cerrado).
 pub fn existe(programa: &str, args: &[&str]) -> Result<bool, String> {
-    existe_con(programa, args, ESPERA)
+    existe_con(programa, args, None, ESPERA)
 }
 
-/// [`existe`] con el plazo `plazo` (R1-SISTEMA, como
-/// [`salida_si_instalado_con`]).
-fn existe_con(programa: &str, args: &[&str], plazo: Duration) -> Result<bool, String> {
+/// [`existe`] lanzado con `dir` como carpeta de trabajo (R2-FINDSTR-ANSI:
+/// `findstr` no abre una ruta con caracteres fuera de la pagina ANSI y sale
+/// con 1, como si no hubiera coincidencias; con la carpeta como carpeta de
+/// trabajo y el nombre relativo en ASCII si la abre).
+pub fn existe_en(programa: &str, args: &[&str], dir: &Path) -> Result<bool, String> {
+    existe_con(programa, args, Some(dir), ESPERA)
+}
+
+/// [`existe`] con la carpeta de trabajo `dir` y el plazo `plazo`
+/// (R1-SISTEMA, como [`salida_si_instalado_con`]).
+fn existe_con(
+    programa: &str,
+    args: &[&str],
+    dir: Option<&Path>,
+    plazo: Duration,
+) -> Result<bool, String> {
     let mut c = Command::new(programa);
     c.args(args);
+    if let Some(d) = dir {
+        c.current_dir(d);
+    }
     let mut hijo = crate::proceso::grupo_propio(&mut c)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -127,7 +144,7 @@ mod tests {
             Err(format!("{CMD}:codigo=Some(2)"))
         );
         assert_eq!(
-            existe_con(PING, &["-n", "5", "127.0.0.1"], CORTO),
+            existe_con(PING, &["-n", "5", "127.0.0.1"], None, CORTO),
             Err(format!("{PING}:sin-respuesta"))
         );
     }
