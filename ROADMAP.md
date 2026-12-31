@@ -42,13 +42,15 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-296 (en revisión)
-- **Listas para empezar:** TASK-133, TASK-260, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-293, TASK-294, TASK-298, TASK-302
+- **En marcha:** TASK-296 (en revisión), TASK-298 (en diseño)
+- **Listas para empezar:** TASK-133, TASK-260, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-293, TASK-294, TASK-302
 - **Hitos sin título:** H0
 
 ## En curso
 
-Ninguna.
+| Tarea | Título | Con quién | Hito | Depende de |
+|---|---|---|---|---|
+| TASK-298 | T-D confirmacion remota: puerta del plan en carril con la review D4 | — | H0 | TASK-297 |
 
 ## En revisión
 
@@ -210,7 +212,7 @@ flowchart TD
 | 325 | TASK-293 | Hello acepto la firma -sk sin gesto en un equipo solo con PIN: reproducir y explicar | — | lista para empezar | — |
 | 326 | TASK-294 | Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19 | TASK-262 | lista para empezar | — |
 | 328 | TASK-296 | T-A confirmacion remota: detector de credenciales de persona y fallo cerrado de --confirmar github | — | en revisión | @charliebk |
-| 330 | TASK-298 | T-D confirmacion remota: puerta del plan en carril con la review D4 | TASK-297 | lista para empezar | — |
+| 330 | TASK-298 | T-D confirmacion remota: puerta del plan en carril con la review D4 | TASK-297 | en diseño | — |
 | 331 | TASK-299 | T-C confirmacion remota: approve --confirmar github, pedir y recoger | TASK-296, TASK-297, TASK-298 | espera a TASK-296, TASK-298 | — |
 | 332 | TASK-300 | T-E confirmacion remota: finish --confirmar github | TASK-299, TASK-298 | espera a TASK-299, TASK-298 | — |
 | 333 | TASK-301 | T-F confirmacion remota: enlace pendiente en la bandeja del panel | TASK-299 | espera a TASK-299 | — |
@@ -238,7 +240,7 @@ flowchart TD
   T293["TASK-293 · Hello acepto la firma -sk sin gesto en un equipo solo con PIN: reproducir y explicar"]:::lista
   T294["TASK-294 · Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19"]:::lista
   T296["TASK-296 · T-A confirmacion remota: detector de credenciales de persona y fallo cerrado de --confirmar github"]:::marcha
-  T298["TASK-298 · T-D confirmacion remota: puerta del plan en carril con la review D4"]:::lista
+  T298["TASK-298 · T-D confirmacion remota: puerta del plan en carril con la review D4"]:::marcha
   T299["TASK-299 · T-C confirmacion remota: approve --confirmar github, pedir y recoger"]:::espera
   T300["TASK-300 · T-E confirmacion remota: finish --confirmar github"]:::espera
   T301["TASK-301 · T-F confirmacion remota: enlace pendiente en la bandeja del panel"]:::espera
