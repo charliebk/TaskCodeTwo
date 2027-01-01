@@ -9,7 +9,7 @@ complejidad: null
 carril: "fix"
 estado: "en-diseno"
 motivo: null
-plan_aprobado: false
+plan_aprobado: true
 rama: "fix/task-294-rellenar-los-tokens-de-las-tareas"
 asignado_a: null
 roles:
@@ -52,3 +52,4 @@ Seguimiento de la TASK-262 (D9): 58 tareas cerradas por tc2 desde el 2026-12-19 
 | fecha | fase | modo | decidido_por | version |
 |---|---|---|---|---|
 | 2027-01-01T20:41:46Z | plan | automatico | agente | 0.1.0-rc.1 |
+| 2027-01-01T20:53:54Z | approve | automatico | persona | 0.1.0-rc.1 |
