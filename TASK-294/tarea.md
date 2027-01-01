@@ -47,6 +47,10 @@ Seguimiento de la TASK-262 (D9): 58 tareas cerradas por tc2 desde el 2026-12-19 
 
 <obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
 
+## Autorrevision
+
+- 4D — 53bb408b: helper buscado (agentes_de_tarea, anotar_agentes, tokens_por_fase, subagente de tests movido a comun), usos buscados (finish, modelos), criterios citados (D1-D8), 6 tests mutados
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
