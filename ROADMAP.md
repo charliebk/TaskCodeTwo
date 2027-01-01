@@ -42,7 +42,7 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-294 (en revisión), TASK-296 (en revisión), TASK-298 (en curso)
+- **En marcha:** TASK-296 (en revisión), TASK-298 (en curso)
 - **Listas para empezar:** TASK-133, TASK-260, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-293, TASK-302
 - **Hitos sin título:** H0
 
@@ -56,7 +56,6 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
-| TASK-294 | Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19 | @charliebk | H0 | TASK-262 |
 | TASK-296 | T-A confirmacion remota: detector de credenciales de persona y fallo cerrado de --confirmar github | @charliebk | H0 | — |
 
 ## H9 — Actualización de proyectos, piloto y 2.0.0
@@ -189,7 +188,7 @@ flowchart TD
 
 ## H0
 
-122 de 147 terminadas.
+123 de 147 terminadas.
 
 | Paso | Tarea | Título | Depende de | Estado | Con quién |
 |---|---|---|---|---|---|
@@ -211,7 +210,6 @@ flowchart TD
 | 318 | TASK-222 | Presentacion y distribucion en taskcode-labs como TaskCode | TASK-092 | espera a TASK-092 | — |
 | 319 | TASK-287 | tc2 criterios con tarea.md en CRLF y test de la seccion en singular | TASK-261 | lista para empezar | — |
 | 325 | TASK-293 | Hello acepto la firma -sk sin gesto en un equipo solo con PIN: reproducir y explicar | — | lista para empezar | — |
-| 326 | TASK-294 | Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19 | TASK-262 | en revisión | @charliebk |
 | 328 | TASK-296 | T-A confirmacion remota: detector de credenciales de persona y fallo cerrado de --confirmar github | — | en revisión | @charliebk |
 | 330 | TASK-298 | T-D confirmacion remota: puerta del plan en carril con la review D4 | TASK-297 | en curso | @charliebk |
 | 331 | TASK-299 | T-C confirmacion remota: approve --confirmar github, pedir y recoger | TASK-296, TASK-297, TASK-298 | espera a TASK-296, TASK-298 | — |
@@ -239,7 +237,6 @@ flowchart TD
   T222["TASK-222 · Presentacion y distribucion en taskcode-labs como TaskCode"]:::espera
   T287["TASK-287 · tc2 criterios con tarea.md en CRLF y test de la seccion en singular"]:::lista
   T293["TASK-293 · Hello acepto la firma -sk sin gesto en un equipo solo con PIN: reproducir y explicar"]:::lista
-  T294["TASK-294 · Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19"]:::marcha
   T296["TASK-296 · T-A confirmacion remota: detector de credenciales de persona y fallo cerrado de --confirmar github"]:::marcha
   T298["TASK-298 · T-D confirmacion remota: puerta del plan en carril con la review D4"]:::marcha
   T299["TASK-299 · T-C confirmacion remota: approve --confirmar github, pedir y recoger"]:::espera
@@ -249,7 +246,6 @@ flowchart TD
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T261["TASK-261"]:::terminada
-  T262["TASK-262"]:::terminada
   T264["TASK-264"]:::terminada
   T265["TASK-265"]:::terminada
   T266["TASK-266"]:::terminada
@@ -291,7 +287,6 @@ flowchart TD
   T286 --> T275
   T092 --> T222
   T261 --> T287
-  T262 --> T294
   T297 --> T298
   T296 --> T299
   T297 --> T299
@@ -308,7 +303,7 @@ flowchart TD
 
 ## Terminadas
 
-Total: 298.
+Total: 299.
 
 <details>
 <summary>Ver la lista</summary>
@@ -609,6 +604,7 @@ Total: 298.
 - TASK-290 — Trailers del lote: claves reservadas en el sello y tests del agrupado (H0)
 - TASK-291 — N2 parte b: --confirmar so en pedir-cambios, reasignar, liberar y dependencias (H0)
 - TASK-292 — N2 parte c: --confirmar so en confiar, init y actualizar --plan (H0)
+- TASK-294 — Rellenar los tokens de las tareas cerradas sin coste desde el 2026-12-19 (H0)
 - TASK-295 — ADR: confirmar approve y finish desde el movil cuando se trabaja en remote control (H0)
 - TASK-297 — T-B confirmacion remota: verificacion D4 pura y claves Confirmacion reservadas (H0)
 

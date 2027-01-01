@@ -7,7 +7,7 @@ sprint: 0
 etiquetas: []
 complejidad: null
 carril: "fix"
-estado: "en-revision"
+estado: "terminada"
 motivo: null
 plan_aprobado: true
 rama: "fix/task-294-rellenar-los-tokens-de-las-tareas"
@@ -84,6 +84,15 @@ El `tc2` instalado en la máquina es la `0.1.0-rc.1`, anterior a la TASK-262. Po
 
 - 4D — 53bb408b: helper buscado (agentes_de_tarea, anotar_agentes, tokens_por_fase, subagente de tests movido a comun), usos buscados (finish, modelos), criterios citados (D1-D8), 6 tests mutados
 
+## Duracion
+
+| fase | estimado_min | real_min | error_min | relativo | razon |
+|---|---|---|---|---|---|
+| implementacion | 60 | 60 | 0 | 0.01 | 1.01 |
+| rondas | 0 | 0 | 0 | 0.00 | 0.00 |
+| cierre | 17 | 17 | 0 | 0.03 | 1.03 |
+| total | 77 | 76 | 1 | 0.01 | 1.01 |
+
 ## Transiciones
 
 | fecha | fase | modo | decidido_por | version |
@@ -92,3 +101,4 @@ El `tc2` instalado en la máquina es la `0.1.0-rc.1`, anterior a la TASK-262. Po
 | 2027-01-01T20:53:54Z | approve | automatico | persona | 0.1.0-rc.1 |
 | 2027-01-01T22:05:37Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2027-01-01T23:12:30Z | review | automatico | agente | 0.1.0-rc.1 |
+| 2027-01-01T23:29:00Z | finish | automatico | persona | 0.1.0-rc.1 |
