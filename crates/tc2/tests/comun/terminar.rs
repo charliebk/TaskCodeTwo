@@ -27,6 +27,29 @@ pub fn catalogo(a: &str) -> Option<Box<dyn Operacion>> {
         .or_else(|| ciclo::desde_anotacion(a))
 }
 
+/// Un subagente sintetico de Claude Code en `claude` (TASK-262): su
+/// `meta.json` con `descripcion` y su transcripcion, que arranca ahora en
+/// `cwd` con `uso` en una linea de `claude-opus-5-5`. Tambien lo usa
+/// `rellenar-coste` en `tests/ciclo.rs` (TASK-294).
+pub fn subagente(claude: &Path, aid: &str, descripcion: &str, cwd: &Path, uso: [u64; 4]) {
+    let dir = claude.join("projects/p/s/subagents");
+    std::fs::create_dir_all(&dir).unwrap();
+    let meta = serde_json::json!({ "description": descripcion });
+    std::fs::write(dir.join(format!("agent-{aid}.meta.json")), meta.to_string()).unwrap();
+    let ts = tc2::fecha::instante(tc2::fecha::ahora());
+    let [e, cw, cr, s] = uso;
+    let primera =
+        serde_json::json!({"type": "user", "timestamp": ts, "cwd": cwd.to_string_lossy()});
+    let asistente = serde_json::json!({"type": "assistant", "message": {"id": "m1",
+        "model": "claude-opus-5-5", "usage": {"input_tokens": e,
+        "cache_creation_input_tokens": cw, "cache_read_input_tokens": cr, "output_tokens": s}}});
+    std::fs::write(
+        dir.join(format!("agent-{aid}.jsonl")),
+        format!("{primera}\n{asistente}\n"),
+    )
+    .unwrap();
+}
+
 /// Pasa `id` a `en-revision` por la transaccion `Revisar`, como `quien`.
 pub fn revisar(g: &Git, clon: &Path, id: &str, quien: &Quien) {
     let op = revision::Revisar::nueva(id, quien, tc2::fecha::ahora());

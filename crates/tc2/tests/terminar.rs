@@ -51,7 +51,7 @@ use comun::http_mock::{Mock, Simulada};
 use comun::plataforma::{Apuntes, Nada, Parcial};
 use comun::terminar::{
     catalogo, guardar_informe_de, guardar_informe_verde, lanzar_como, lanzar_con_claude, mergear,
-    pr_de, rellenar_resultado, revisar,
+    pr_de, rellenar_resultado, revisar, subagente,
 };
 use comun::{CONFIG_REVISOR, Fixture, escribir};
 use tc2::contrato::{Informe, Resultado};
@@ -702,28 +702,6 @@ fn finish_sin_puertas_cierra_la_rama_mergeada_sin_conectar() {
     assert_eq!(i.valor("rama"), Some(RAMA));
     assert_eq!(i.valor("pr"), None);
     assert_eq!(estado_en(&f, &bare), "terminada");
-}
-
-/// Un subagente sintetico de Claude Code en `claude` (TASK-262): su
-/// `meta.json` con `descripcion` y su transcripcion, que arranca ahora en
-/// `cwd` con `uso` en una linea de `claude-opus-5-5`.
-fn subagente(claude: &Path, aid: &str, descripcion: &str, cwd: &Path, uso: [u64; 4]) {
-    let dir = claude.join("projects/p/s/subagents");
-    std::fs::create_dir_all(&dir).unwrap();
-    let meta = serde_json::json!({ "description": descripcion });
-    std::fs::write(dir.join(format!("agent-{aid}.meta.json")), meta.to_string()).unwrap();
-    let ts = tc2::fecha::instante(tc2::fecha::ahora());
-    let [e, cw, cr, s] = uso;
-    let primera =
-        serde_json::json!({"type": "user", "timestamp": ts, "cwd": cwd.to_string_lossy()});
-    let asistente = serde_json::json!({"type": "assistant", "message": {"id": "m1",
-        "model": "claude-opus-5-5", "usage": {"input_tokens": e,
-        "cache_creation_input_tokens": cw, "cache_read_input_tokens": cr, "output_tokens": s}}});
-    std::fs::write(
-        dir.join(format!("agent-{aid}.jsonl")),
-        format!("{primera}\n{asistente}\n"),
-    )
-    .unwrap();
 }
 
 /// T3 de TASK-262: sin puertas y con la carpeta de Claude Code, `finish`

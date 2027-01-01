@@ -41,6 +41,7 @@ All the tc2 commands. In the terminal, `tc2 ayuda <command>` gives the same. To 
 | [`reanudar`](#reanudar) | Resumes a paused task. |
 | [`reasignar`](#reasignar) | Hands a task over to another person. Only a person runs it, at their terminal or with --confirmar so (before the gesture origin is fetched: a login off the list or a changed task are rejected without asking for it); the agent is rejected with requiere-persona. |
 | [`release`](#release) | Publishes a version: opens and merges the develop to main PR with its notes. |
+| [`rellenar-coste`](#rellenar-coste) | Fills in the cost of finished tasks with no design, implementation or review tokens from their Claude Code subagents (agente: rows up to their finish), in a single commit; those without readable subagents stay without a figure and are listed in sin-agentes=. With --simular, it only counts. |
 | [`replanificar`](#replanificar) | Sends a task in progress back to its plan (unapproved) to redo it, keeping its branch and worktree. |
 | [`resultado`](#resultado) | Writes the ## Resultado of a task under review with the text of a file. |
 | [`review`](#review) | Pushes the task branch and opens its PR for review. |
@@ -331,6 +332,14 @@ Publishes a version: opens and merges the develop to main PR with its notes.
 
 ```text
 tc2 release [--json] vX.Y.Z
+```
+
+## rellenar-coste
+
+Fills in the cost of finished tasks with no design, implementation or review tokens from their Claude Code subagents (agente: rows up to their finish), in a single commit; those without readable subagents stay without a figure and are listed in sin-agentes=. With --simular, it only counts.
+
+```text
+tc2 rellenar-coste [--json] [--simular]
 ```
 
 ## replanificar

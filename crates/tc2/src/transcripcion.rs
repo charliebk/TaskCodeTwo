@@ -501,7 +501,7 @@ pub fn medir(m: &Medida<'_>) -> Result<Uso, &'static str> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// Una linea de asistente sintetica.
@@ -722,8 +722,9 @@ mod tests {
     /// Un subagente sintetico en `<config>/projects/<p>/s/subagents`: su
     /// `meta.json` con `descripcion` (sin ella, ningun `meta`) y su
     /// transcripcion, cuya primera linea arranca en `ts` desde `cwd`, con una
-    /// linea de asistente con `uso` y `modelo`.
-    fn subagente(
+    /// linea de asistente con `uso` y `modelo`. Tambien la usa
+    /// `ciclo::rellenar_coste` (TASK-294).
+    pub(crate) fn subagente(
         config: &Path,
         (p, aid): (&str, &str),
         descripcion: Option<&str>,

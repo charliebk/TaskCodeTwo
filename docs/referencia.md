@@ -41,6 +41,7 @@ Todas las ordenes de tc2. En el terminal, `tc2 ayuda <orden>` da lo mismo. Para 
 | [`reanudar`](#reanudar) | Retoma una tarea pausada. |
 | [`reasignar`](#reasignar) | Pasa una tarea a otra persona. Solo la lanza una persona, en su terminal o con --confirmar so (antes del gesto se trae origin: un login fuera de la lista o la tarea cambiada salen rechazada sin pedirlo); el agente se rechaza con requiere-persona. |
 | [`release`](#release) | Publica una version: abre y mergea el PR de develop a main con sus notas. |
+| [`rellenar-coste`](#rellenar-coste) | Rellena el coste de las tareas terminadas sin tokens de diseno, implementacion ni revision con sus subagentes de Claude Code (filas agente: hasta su finish), en un solo commit; las que no tienen subagentes legibles quedan sin cifra y salen en sin-agentes=. Con --simular, solo cuenta. |
 | [`replanificar`](#replanificar) | Devuelve una tarea en curso al plan (sin aprobar) para rehacerlo, conservando su rama y su worktree. |
 | [`resultado`](#resultado) | Escribe el ## Resultado de una tarea en revision con el texto de un fichero. |
 | [`review`](#review) | Empuja la rama de la tarea y abre su PR para la revision. |
@@ -331,6 +332,14 @@ Publica una version: abre y mergea el PR de develop a main con sus notas.
 
 ```text
 tc2 release [--json] vX.Y.Z
+```
+
+## rellenar-coste
+
+Rellena el coste de las tareas terminadas sin tokens de diseno, implementacion ni revision con sus subagentes de Claude Code (filas agente: hasta su finish), en un solo commit; las que no tienen subagentes legibles quedan sin cifra y salen en sin-agentes=. Con --simular, solo cuenta.
+
+```text
+tc2 rellenar-coste [--json] [--simular]
 ```
 
 ## replanificar
