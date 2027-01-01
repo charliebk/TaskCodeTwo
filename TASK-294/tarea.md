@@ -45,7 +45,40 @@ Seguimiento de la TASK-262 (D9): 58 tareas cerradas por tc2 desde el 2026-12-19 
 
 ## Resultado
 
-<obligatoria al cerrar: que se hizo, divergencias con el plan, hallazgos no corregidos y por que>
+Implementada la orden `tc2 rellenar-coste [--json] [--simular]` (commit 53bb408b, PR 65). Rellena los tokens por fase, las filas `agente:` de `## Coste` y `## Modelos` de las tareas terminadas con las tres fases de tokens a null. Los datos salen de las transcripciones de los subagentes de Claude Code, y la orden reutiliza `agentes_de_tarea` y `anotar_agentes` de la TASK-262. Las filas quedan fechadas en el último `finish`, sin fila de transición. Todo se escribe en un solo commit de la rama de estado, y la orden es idempotente.
+
+### Relleno aplicado en TaskCodeTwo (2027-01-01)
+
+Lo lanzó el agente con el binario de la rama, tras la revisión en verde.
+
+| paso | línea |
+|---|---|
+| antes (`--simular`) | `rellenar-coste ok candidatas=61 simulado=si con-agentes=61 agentes=229` |
+| aplicar | `rellenar-coste ok candidatas=61 commit=bcee19e787d6 intentos=1 tareas=al-dia rellenadas=61 agentes=229` |
+| repetir (idempotencia) | `rellenar-coste sin-cambios candidatas=0` |
+| después (`--simular`) | `rellenar-coste ok candidatas=0 simulado=si con-agentes=0 agentes=0` |
+
+- El commit de estado es `bcee19e787d63e47d09242d87fe8f4ef8ce16a8c` (`estado: rellenar-coste`) y toca 61 `tarea.md`.
+- Comprobado a mano en la TASK-297: `tokens_diseno: 3831168`, `tokens_implementacion: 10987666` y `tokens_revision: 3226465`, con sus filas `agente:` fechadas en su `finish` (2026-12-31T04:46:30Z).
+- Fueron 61 tareas y no las 58 del enunciado. Las 3 de más son TASK-262, TASK-295 y TASK-297, que cerraron después de escribirse la tarea.
+
+### Pruebas
+
+- T1, T2 (unitarios) y T3 (integración).
+- 6 mutantes del implementador, todos detectados.
+- La verificación rápida salió en verde (2915 s).
+
+### Revisión (ronda 1, verde)
+
+No hubo hallazgos críticos ni importantes. Los tres MENOR se aceptan sin corregir, por ciclo corto:
+
+- **R1:** ningún test fija que una tarea con fila `finish` pero no terminada quede fuera. El código sí lo comprueba (`cierre_de_candidata` exige `TERMINADA`).
+- **R2:** la elección del último `finish` cuando hay varias filas no está probada.
+- **R3:** la anotación con dueño lleva varios IDs unidos por comas y `AnotacionConDueno::leer` no la entiende. Hoy es inocuo, porque `exige_red()` es `true` y ningún lector la necesita.
+
+### Hallazgo lateral, no corregido
+
+El `tc2` instalado en la máquina es la `0.1.0-rc.1`, anterior a la TASK-262. Por eso la TASK-295 y la TASK-297 cerraron sin tokens. Mientras no se actualice, cada `finish` reabrirá el hueco. `tc2 rellenar-coste` lo puede volver a cerrar en cualquier momento.
 
 ## Autorrevision
 
