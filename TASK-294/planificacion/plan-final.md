@@ -47,11 +47,11 @@ Una orden nueva, `tc2 rellenar-coste [--json] [--simular]`, en `crates/tc2/src/c
 - **D7. Sin `--desde` ni lista de IDs.** La selección por «terminada y sin coste» ya da exactamente el hueco, y `--simular` da el recuento de antes.
 - **D8. Solo subagentes, no la sesión principal.** El objetivo pide filas `agente:`; atribuir las sesiones principales queda fuera.
 
-## Reutilización (Regla 4D)
+## Reutilizacion (Regla 4D)
 
 **Sin cambios:**
-- `transcripcion::agentes_de_tarea` (`transcripcion.rs:397`).
-- `tarea::anotar_agentes` (`tarea/coste.rs:429`).
+- `transcripcion::agentes_de_tarea` (`crates/tc2/src/transcripcion.rs:397`; uso actual en `crates/tc2/src/terminar/mod.rs:475`).
+- `tarea::anotar_agentes` (`crates/tc2/src/tarea/coste.rs:429`; uso actual en `finish`).
 - `Tarea::tokens_por_fase`.
 - `estado::{leer, tareas, tarea_de, de_otra_persona}`.
 - `fecha::instante`.
