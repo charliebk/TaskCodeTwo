@@ -42,8 +42,8 @@ taskctl actualizar, E2E, seguridad, auditoría externa, piloto único en Topopla
 
 Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depende y, a igualdad, va primero la del hito anterior (en el orden de los `### Hn — título` de la zona manual) y luego la de número menor. tc2 lo regenera en cada cambio de la rama de estado; solo la zona manual se edita a mano.
 
-- **En marcha:** TASK-296 (en revisión), TASK-298 (en curso)
-- **Listas para empezar:** TASK-133, TASK-260, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-293, TASK-302
+- **En marcha:** TASK-296 (en revisión), TASK-298 (en curso), TASK-302 (en diseño)
+- **Listas para empezar:** TASK-133, TASK-260, TASK-134, TASK-267, TASK-276, TASK-279, TASK-281, TASK-282, TASK-283, TASK-284, TASK-271, TASK-287, TASK-293
 - **Hitos sin título:** H0
 
 ## En curso
@@ -51,6 +51,7 @@ Orden en que se hacen las tareas: ninguna va antes que aquellas de las que depen
 | Tarea | Título | Con quién | Hito | Depende de |
 |---|---|---|---|---|
 | TASK-298 | T-D confirmacion remota: puerta del plan en carril con la review D4 | @charliebk | H0 | TASK-297 |
+| TASK-302 | T-G confirmacion remota: analisis de GitLab | — | H0 | — |
 
 ## En revisión
 
@@ -215,7 +216,7 @@ flowchart TD
 | 331 | TASK-299 | T-C confirmacion remota: approve --confirmar github, pedir y recoger | TASK-296, TASK-297, TASK-298 | espera a TASK-296, TASK-298 | — |
 | 332 | TASK-300 | T-E confirmacion remota: finish --confirmar github | TASK-299, TASK-298 | espera a TASK-299, TASK-298 | — |
 | 333 | TASK-301 | T-F confirmacion remota: enlace pendiente en la bandeja del panel | TASK-299 | espera a TASK-299 | — |
-| 334 | TASK-302 | T-G confirmacion remota: analisis de GitLab | — | lista para empezar | — |
+| 334 | TASK-302 | T-G confirmacion remota: analisis de GitLab | — | en diseño | — |
 
 ```mermaid
 flowchart TD
@@ -242,7 +243,7 @@ flowchart TD
   T299["TASK-299 · T-C confirmacion remota: approve --confirmar github, pedir y recoger"]:::espera
   T300["TASK-300 · T-E confirmacion remota: finish --confirmar github"]:::espera
   T301["TASK-301 · T-F confirmacion remota: enlace pendiente en la bandeja del panel"]:::espera
-  T302["TASK-302 · T-G confirmacion remota: analisis de GitLab"]:::lista
+  T302["TASK-302 · T-G confirmacion remota: analisis de GitLab"]:::marcha
   T092["TASK-092"]:::borde
   T134["TASK-134"]:::borde
   T261["TASK-261"]:::terminada
