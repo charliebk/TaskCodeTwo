@@ -115,6 +115,14 @@ crate::i18n::textos! {
         es: "Anota en ## Modelos el modelo que uso cada agente y sesion de ## Coste, leido de su transcripcion.",
         en: "Records in ## Modelos the model each agent and session of ## Coste used, read from its transcript.",
     }
+    USO_RELLENAR_COSTE {
+        es: "uso: rellenar-coste [--json] [--simular]",
+        en: "usage: rellenar-coste [--json] [--simular]",
+    }
+    QUE_RELLENAR_COSTE {
+        es: "Rellena el coste de las tareas terminadas sin tokens de diseno, implementacion ni revision con sus subagentes de Claude Code (filas agente: hasta su finish), en un solo commit; las que no tienen subagentes legibles quedan sin cifra y salen en sin-agentes=. Con --simular, solo cuenta.",
+        en: "Fills in the cost of finished tasks with no design, implementation or review tokens from their Claude Code subagents (agente: rows up to their finish), in a single commit; those without readable subagents stay without a figure and are listed in sin-agentes=. With --simular, it only counts.",
+    }
     USO_DESCARTAR {
         es: "uso: descartar [--json] TASK-NNN \"<motivo>\"",
         en: "usage: descartar [--json] TASK-NNN \"<reason>\"",

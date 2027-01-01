@@ -70,6 +70,12 @@
 //!   (commit firmado) o [`ronda_extra::AnotarRondaExtra`] en seco y por la
 //!   transaccion.
 //!
+//! - `rellenar-coste [--json] [--simular]` (TASK-294): `fetch` (exige red),
+//!   quien la lanza, las tareas terminadas sin coste y sus subagentes
+//!   ([`rellenar_coste::leer`]) y [`rellenar_coste::RellenarCoste`] por la
+//!   transaccion, en un solo commit. Con `--simular`, la misma lectura sin
+//!   transaccion.
+//!
 //! Lanzadas desde un worktree de tarea escriben el estado en el principal
 //! (lo localiza la transaccion). El entorno es el de `start`
 //! ([`crate::toma::Entorno`]).
@@ -80,6 +86,7 @@ pub mod dependencias;
 pub mod liberar;
 pub mod modelos;
 pub mod operacion;
+pub mod rellenar_coste;
 pub mod resultado;
 pub mod ronda_extra;
 
@@ -226,6 +233,71 @@ fn paso_modelos(e: &Entorno<'_>, id: &str, claude: Option<&Path>) -> Result<Info
         Resultado::Ok | Resultado::SinCambios => Ok(t.con("sin-modelo", faltan.join(","))),
         _ => Err(con_dueno(t, op.base.dueno.login())),
     }
+}
+
+/// `rellenar-coste [--simular]` (TASK-294; sin `--json`, que quita
+/// `lib.rs`): los argumentos antes de nada (otra cosa, `uso
+/// motivo=argumentos-de-mas`); despues el remoto, quien la lanza, las
+/// candidatas y sus subagentes en `claude` y, sin `--simular`, la
+/// transaccion. La linea empieza por `candidatas=`.
+pub fn orden_rellenar_coste(args: &[String], e: &Entorno<'_>, claude: Option<&Path>) -> Informe {
+    let nombre = rellenar_coste::NOMBRE;
+    let simular = match args {
+        [] => false,
+        [o] if o == rellenar_coste::OPCION_SIMULAR => true,
+        _ => return uso(nombre, "argumentos-de-mas", &txt::USO_RELLENAR_COSTE),
+    };
+    match paso_rellenar_coste(e, claude, simular) {
+        Ok(i) | Err(i) => i.renombrado(nombre),
+    }
+}
+
+fn paso_rellenar_coste(
+    e: &Entorno<'_>,
+    claude: Option<&Path>,
+    simular: bool,
+) -> Result<Informe, Informe> {
+    let nombre = rellenar_coste::NOMBRE;
+    let principal = git::traer(e.git, e.dir, nombre)?;
+    let quien = (e.quien)()?;
+    let vista = estado::leer(e.git, e.dir)?;
+    let l = rellenar_coste::leer(&vista, &quien.asignado(), claude, &principal)
+        .map_err(|f| f.informe(nombre))?;
+    let con = l.con_agentes();
+    let mut i = if simular {
+        let agentes: usize = con.iter().map(|c| c.agentes.len()).sum();
+        Informe::nuevo(nombre, Resultado::Ok)
+            .con("simulado", "si")
+            .con("con-agentes", con.len().to_string())
+            .con("agentes", agentes.to_string())
+    } else if con.is_empty() {
+        // Nada que escribir: ni transaccion.
+        Informe::nuevo(nombre, Resultado::SinCambios)
+    } else {
+        let op = rellenar_coste::RellenarCoste::nueva(quien.asignado(), con);
+        let t = crate::roadmap::transaccion_con_roadmap(e.git, e.dir, e.catalogo, &op);
+        if !matches!(t.resultado, Resultado::Ok | Resultado::SinCambios) {
+            return Err(con_arreglo(t));
+        }
+        let h = op.hecho();
+        let t = t
+            .con("rellenadas", h.rellenadas.len().to_string())
+            .con("agentes", h.agentes.to_string());
+        if h.omitidas.is_empty() {
+            t
+        } else {
+            t.con_lista("omitidas", h.omitidas)
+        }
+    };
+    for (clave, ids) in [
+        ("sin-agentes", l.sin_agentes()),
+        ("ajenas", l.ajenas.clone()),
+    ] {
+        if !ids.is_empty() {
+            i = i.con_lista(clave, ids);
+        }
+    }
+    Ok(como_orden(i, nombre, "candidatas", &l.total().to_string()))
 }
 
 fn paso_autorrevision(e: &Entorno<'_>, id: &str, linea: &str) -> Result<Informe, Informe> {

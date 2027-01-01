@@ -349,6 +349,12 @@ where
                 ciclo::orden_modelos(&resto, e, claude.as_deref())
             })
         }
+        ciclo::rellenar_coste::NOMBRE => {
+            let claude = dir_claude();
+            de_una_tarea(ciclo::rellenar_coste::NOMBRE, (json, idioma), |e| {
+                ciclo::orden_rellenar_coste(&resto, e, claude.as_deref())
+            })
+        }
         ciclo::DESCARTAR => de_una_tarea(ciclo::DESCARTAR, (json, idioma), |e| {
             ciclo::orden_descartar(&resto, e)
         }),

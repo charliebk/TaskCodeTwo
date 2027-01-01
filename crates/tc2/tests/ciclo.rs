@@ -1279,3 +1279,92 @@ fn c22_pausa_registra_el_coste_de_la_sesion_y_reanudar_lo_dice() {
     let (c, out) = pausa(&["pausa", "TASK-001", "--sesion"]);
     assert_eq!((c, out.as_str()), (Some(2), "pausa uso motivo=sin-sesion"));
 }
+
+/// T3 de TASK-294 (criterio 1): con el remoto bare y un `CLAUDE_CONFIG_DIR`
+/// sintetico, lanzada como agente, `rellenar-coste --simular` cuenta la
+/// tarea terminada sin coste y su subagente sin publicar nada; la orden la
+/// rellena en un commit (fila `agente:` con la fecha del `finish`, sin fila
+/// de transicion nueva) y repetirla no encuentra candidatas. Una opcion
+/// desconocida es `uso`.
+#[test]
+fn t294_rellenar_coste_simula_rellena_y_no_repite() {
+    let f = Fixture::nueva("ciclo-t294");
+    let (bare, a) = f.preparar(&Preparar {
+        altas: &[&["Uno"]],
+        ..Default::default()
+    });
+    let (c, out) = tc2(&f, &a, &["start", "TASK-001"]);
+    assert_eq!(c, Some(0), "{out}");
+    // Terminada, con un `finish` dentro de una hora (el subagente arranca
+    // ahora, entre el `start` y el cierre).
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    let fila = md.lines().find(|l| l.contains(" | start | ")).unwrap();
+    let cierre = tc2::fecha::instante(tc2::fecha::ahora() + 3600);
+    editar(
+        &f,
+        &a,
+        "TASK-001",
+        fila,
+        &format!("{fila}\n| {cierre} | finish | manual | persona | 0.1 |"),
+    );
+    editar(
+        &f,
+        &a,
+        "TASK-001",
+        "estado: \"en-curso\"",
+        "estado: \"terminada\"",
+    );
+    let claude = f.raiz.join("claude");
+    comun::terminar::subagente(&claude, "t1", "Revisar la TASK-001", &a, [4, 3, 2, 1]);
+    comun::terminar::subagente(&claude, "t2", "Revisar la TASK-002", &a, [400, 0, 0, 0]);
+    let con_claude = |args: &[&str]| {
+        let mut e = f.entorno_ssh();
+        e.push(("CLAUDE_CONFIG_DIR".into(), claude.clone().into_os_string()));
+        salida(&lanzar(&a, e, args))
+    };
+
+    let (c, out) = con_claude(&["rellenar-coste", "--otra"]);
+    assert_eq!(
+        (c, out.as_str()),
+        (Some(2), "rellenar-coste uso motivo=argumentos-de-mas")
+    );
+
+    let antes = f.punta(&bare);
+    let (c, out) = con_claude(&["rellenar-coste", "--simular"]);
+    assert_eq!(c, Some(0), "{out}");
+    assert!(
+        out.starts_with("rellenar-coste ok candidatas=1 simulado=si con-agentes=1 agentes=1"),
+        "{out}"
+    );
+    assert_eq!(f.punta(&bare), antes);
+
+    let md_antes = f.publicado(&bare, "TASK-001/tarea.md");
+    let (c, out) = con_claude(&["rellenar-coste"]);
+    assert_eq!(c, Some(0), "{out}");
+    assert!(out.starts_with("rellenar-coste ok candidatas=1 "), "{out}");
+    assert_eq!(valor(&out, "rellenadas"), Some("1"), "{out}");
+    assert_eq!(valor(&out, "agentes"), Some("1"), "{out}");
+    let md = f.publicado(&bare, "TASK-001/tarea.md");
+    assert!(md.contains("\ntokens_implementacion: 10\n"), "{md}");
+    assert!(
+        md.contains(&format!(
+            "| {cierre} | implementacion | agente:t1 | 4 | 3 | 2 | 1 | - | 10 | - | - |\n"
+        )),
+        "{md}"
+    );
+    assert!(!md.contains("agente:t2"), "{md}");
+    assert!(md.contains("| agente:t1 | claude-opus-5-5 |\n"), "{md}");
+    let transiciones = |t: &str| {
+        let s = t.split("\n## Transiciones\n").nth(1).unwrap_or_default();
+        s.split("\n## ").next().unwrap_or_default().to_owned()
+    };
+    assert_eq!(transiciones(&md), transiciones(&md_antes));
+
+    let despues = f.punta(&bare);
+    let (c, out) = con_claude(&["rellenar-coste"]);
+    assert_eq!(
+        (c, out.as_str()),
+        (Some(0), "rellenar-coste sin-cambios candidatas=0")
+    );
+    assert_eq!(f.punta(&bare), despues);
+}
