@@ -1,0 +1,76 @@
+{
+  "version": 3,
+  "tarea": "TASK-294",
+  "pr": 65,
+  "sha": "53bb408b86bb7f49c0136d1b0509cf2897fea7ad",
+  "conclusion": "success",
+  "veredicto": "verde",
+  "ronda": 1,
+  "criticos": 0,
+  "importantes": 0,
+  "menores": 3,
+  "nuevos": 3,
+  "persisten": 0,
+  "cerrados": 0,
+  "resumen": "**Veredicto: verde** (conclusion success). Sin hallazgos CRITICOS ni IMPORTANTES abiertos.\n\nRonda 1 (completa): 3 nuevos, 0 persisten, 0 cerrados.\n\nAbiertos: 0 CRITICO, 0 IMPORTANTE, 3 MENOR; rechazados: 0; revisoras: 1, incompletas: 0.\n\n| revisora | aceptados | rechazados | respuesta |\n|---|---|---|---|\n| taskcodetwo:code-quality-reviewer | 3 | 0 | valida |\n\n",
+  "aceptados": [
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R1",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/ciclo/rellenar_coste.rs",
+        "linea": 59,
+        "descripcion": "Ningun test fija que una tarea con fila finish pero no terminada no es candidata: la C de T1 no tiene finish, asi que quitar la comprobacion del estado sigue en verde.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "(t.estado == TERMINADA && sin_coste(t))",
+          "mutacion": "(sin_coste(t))",
+          "test": "rellena_solo_terminadas_sin_coste_y_es_idempotente"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R2",
+        "severidad": "MENOR",
+        "clase": "fidelidad-evidencia",
+        "fichero": "crates/tc2/src/ciclo/rellenar_coste.rs",
+        "linea": 46,
+        "descripcion": "Ningun test cubre varias filas finish: tomar el primer finish en vez del ultimo sigue en verde, y el tope y la fecha de las filas cambiarian.",
+        "evidencia": {
+          "tipo": "mutante",
+          "linea_original": "        .rev()",
+          "mutacion": "        .into_iter()",
+          "test": "candidatas_y_agentes_hasta_el_cierre"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    },
+    {
+      "revisora": "taskcodetwo:code-quality-reviewer",
+      "hallazgo": {
+        "id": "R3",
+        "severidad": "MENOR",
+        "clase": "contrato",
+        "fichero": "crates/tc2/src/ciclo/rellenar_coste.rs",
+        "linea": 221,
+        "descripcion": "La anotacion con dueno lleva varios IDs unidos por coma; AnotacionConDueno::leer exige un id_valido de una sola tarea y la rechaza, asi que la operacion escribe una anotacion que su propio lector no entiende (hoy inocuo porque exige_red es true).",
+        "evidencia": {
+          "tipo": "borde",
+          "entrada": "AnotacionConDueno::leer(\"rellenar-coste|TASK-001,TASK-002|7|ana\")",
+          "esperado": "Some(AnotacionConDueno { orden: \"rellenar-coste\", .. })",
+          "obtenido": "None (id_valido(\"TASK-001,TASK-002\") es false)"
+        }
+      },
+      "ronda": 1,
+      "estado": "abierto"
+    }
+  ],
+  "origen": "local"
+}
