@@ -24,8 +24,8 @@ estimacion:
   total: [95, 144]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 10112854
+tokens_revision: 5527012
 creado: "2026-12-20"
 actualizado: "2026-12-20"
 dependencias: []
@@ -76,3 +76,17 @@ Verificacion rapida en verde en 3e8602da (2526 s) y d3008594 (2578 s). Mutantes:
 | 2026-12-20T09:04:11Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T10:08:56Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T11:24:35Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-20T11:24:35Z | implementacion | agente:a5e08b3b226ad1378 | 138 | 399331 | 9656992 | 56393 | - | 10112854 | - | - |
+| 2026-12-20T11:24:35Z | revision | agente:af0e7809d7c66c998 | 90 | 302242 | 5185828 | 38852 | - | 5527012 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a5e08b3b226ad1378 | claude-sonnet-5-5 |
+| agente:af0e7809d7c66c998 | claude-opus-5-5 |

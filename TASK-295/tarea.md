@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [69, 83], rondas: [0, 0], cierre: [14, 59]}
   total: [86, 141]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 2950270
+tokens_implementacion: 5938094
+tokens_revision: 5676271
 creado: "2026-12-30"
 actualizado: "2026-12-30"
 dependencias: []
@@ -76,3 +76,21 @@ Peticion de Carlos (2026-12-30): cuando trabaja con Claude Code en remote contro
 | 2026-12-30T22:39:12Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T22:45:51Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T23:05:20Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-30T23:05:20Z | diseno | agente:a60afa7c50d744992 | 64 | 142269 | 2767263 | 40674 | - | 2950270 | - | - |
+| 2026-12-30T23:05:20Z | implementacion | agente:ae43503fffb6f2cb5 | 96 | 302634 | 5589470 | 45894 | - | 5938094 | - | - |
+| 2026-12-30T23:05:20Z | revision | agente:a59cf7a0062cf03b7 | 72 | 138209 | 4435075 | 27343 | - | 4600699 | - | - |
+| 2026-12-30T23:05:20Z | revision | agente:ad4042826f25e7214 | 22 | 90343 | 969337 | 15870 | - | 1075572 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a59cf7a0062cf03b7 | claude-opus-5-5 |
+| agente:a60afa7c50d744992 | claude-opus-5-5 |
+| agente:ad4042826f25e7214 | claude-opus-5-5 |
+| agente:ae43503fffb6f2cb5 | claude-opus-5-5 |

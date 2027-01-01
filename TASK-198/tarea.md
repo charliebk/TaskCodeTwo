@@ -23,8 +23,8 @@ estimacion:
   por_fase: {implementacion: [77, 106], rondas: [0, 0], cierre: [70, 85]}
   total: [141, 178]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
+tokens_diseno: 739367
+tokens_implementacion: 34781056
 tokens_revision: null
 creado: "2026-12-15"
 actualizado: "2026-12-22"
@@ -78,3 +78,23 @@ Revision por pares (rust-wasm-reviewer), ronda 1 verde. MENOR aceptados sin corr
 | 2026-12-22T10:56:13Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-22T16:07:28Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-22T16:15:52Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-22T16:15:52Z | diseno | agente:a708319ad7f8c2aff | 30 | 48394 | 448095 | 7302 | - | 503821 | - | - |
+| 2026-12-22T16:15:52Z | diseno | agente:a01edb0c267173acf | 12 | 27390 | 104343 | 3754 | - | 135499 | - | - |
+| 2026-12-22T16:15:52Z | diseno | agente:a537475aa7fb9706d | 8 | 29404 | 65376 | 5259 | - | 100047 | - | - |
+| 2026-12-22T16:15:52Z | implementacion | agente:afb0ed1378ddc1dca | 326 | 260595 | 29936894 | 58455 | - | 30256270 | - | - |
+| 2026-12-22T16:15:52Z | implementacion | agente:aeac7691cb28cb029 | 92 | 117685 | 4390509 | 16500 | - | 4524786 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a01edb0c267173acf | claude-sonnet-5-5 |
+| agente:a537475aa7fb9706d | claude-sonnet-5-5 |
+| agente:a708319ad7f8c2aff | claude-sonnet-5-5 |
+| agente:aeac7691cb28cb029 | claude-sonnet-5-5 |
+| agente:afb0ed1378ddc1dca | claude-sonnet-5-5 |

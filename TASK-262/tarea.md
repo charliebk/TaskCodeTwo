@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [64, 106], rondas: [0, 0], cierre: [24, 81]}
   total: [128, 178]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 9161543
+tokens_implementacion: 35167808
+tokens_revision: 6835685
 creado: "2026-12-26"
 actualizado: "2026-12-31"
 dependencias: []
@@ -87,3 +87,21 @@ Prueba en seco con la TASK-288: 4 agentes encontrados. Commits 204963c1 y 02959e
 | 2026-12-30T22:15:32Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T23:24:19Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-31T02:42:40Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-31T02:42:40Z | diseno | agente:a172c7f46286db032 | 132 | 197876 | 8917040 | 46495 | - | 9161543 | - | - |
+| 2026-12-31T02:42:40Z | implementacion | agente:a7ad6b08583953fcc | 306 | 573997 | 34499180 | 94325 | - | 35167808 | - | - |
+| 2026-12-31T02:42:40Z | revision | agente:a82ec0716547cad47 | 78 | 168333 | 5132142 | 33098 | - | 5333651 | - | - |
+| 2026-12-31T02:42:40Z | revision | agente:a699441f43e7d7540 | 36 | 99210 | 1390894 | 11894 | - | 1502034 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a172c7f46286db032 | claude-opus-5-5 |
+| agente:a699441f43e7d7540 | claude-opus-5-5 |
+| agente:a7ad6b08583953fcc | claude-opus-5-5 |
+| agente:a82ec0716547cad47 | claude-opus-5-5 |

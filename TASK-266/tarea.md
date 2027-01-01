@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [53, 53], rondas: [0, 0], cierre: [8, 45]}
   total: [61, 141]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 3996200
+tokens_implementacion: 9291524
+tokens_revision: 3564525
 creado: "2026-12-26"
 actualizado: "2026-12-28"
 dependencias: []
@@ -90,3 +90,19 @@ confirmacion.lock pasa de por clon a por usuario, para que dos clones no interca
 | 2026-12-28T12:56:40Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T14:14:36Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T14:23:52Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-28T14:23:52Z | diseno | agente:a8e04cacdac1d40bd | 70 | 149580 | 3811030 | 35520 | - | 3996200 | - | - |
+| 2026-12-28T14:23:52Z | implementacion | agente:a1dbdfddd0635d5e0 | 130 | 193896 | 9051430 | 46068 | - | 9291524 | - | - |
+| 2026-12-28T14:23:52Z | revision | agente:a607fbbc1c3c36acc | 58 | 152259 | 3396921 | 15287 | - | 3564525 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a1dbdfddd0635d5e0 | claude-opus-5-5 |
+| agente:a607fbbc1c3c36acc | claude-opus-5-5 |
+| agente:a8e04cacdac1d40bd | claude-opus-5-5 |

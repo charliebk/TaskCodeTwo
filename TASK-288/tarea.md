@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [70, 96], rondas: [0, 0], cierre: [47, 90]}
   total: [124, 180]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 1669091
+tokens_implementacion: 3262428
+tokens_revision: 2107569
 creado: "2026-12-29"
 actualizado: "2026-12-30"
 dependencias: ["TASK-269"]
@@ -78,3 +78,21 @@ Medir si --restricted, --tools o reglas deny de claude impiden que la consola de
 | 2026-12-30T19:36:59Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T19:46:39Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T19:54:25Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-30T19:54:25Z | diseno | agente:af0b8dc2cbb19ae22 | 38 | 111889 | 1530270 | 26894 | - | 1669091 | - | - |
+| 2026-12-30T19:54:25Z | implementacion | agente:a11533efdb8088165 | 58 | 148238 | 3075075 | 39057 | - | 3262428 | - | - |
+| 2026-12-30T19:54:25Z | revision | agente:a1842130a1ebf401d | 26 | 103843 | 1315912 | 17068 | - | 1436849 | - | - |
+| 2026-12-30T19:54:25Z | revision | agente:a74383573d371882e | 16 | 72012 | 592213 | 6479 | - | 670720 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a11533efdb8088165 | claude-opus-5-5 |
+| agente:a1842130a1ebf401d | claude-opus-5-5 |
+| agente:a74383573d371882e | claude-opus-5-5 |
+| agente:af0b8dc2cbb19ae22 | claude-opus-5-5 |

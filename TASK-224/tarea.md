@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [45, 65], rondas: [0, 45], cierre: [36, 59]}
   total: [95, 144]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 611353
+tokens_implementacion: 9654789
+tokens_revision: 2560670
 creado: "2026-12-19"
 actualizado: "2026-12-19"
 dependencias: []
@@ -119,3 +119,23 @@ Revisora `taskcode-plugin:rust-wasm-reviewer`, agente independiente con opus.
 | 2026-12-19T19:57:21Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T21:26:37Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T22:18:21Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-19T22:18:21Z | diseno | agente:a621b1fccf734f981 | 26 | 39195 | 354507 | 7067 | - | 400795 | - | - |
+| 2026-12-19T22:18:21Z | diseno | agente:adc49d439b409bdc6 | 10 | 26162 | 82322 | 3326 | - | 111820 | - | - |
+| 2026-12-19T22:18:21Z | diseno | agente:af13351bdf6dd9add | 8 | 30189 | 63796 | 4745 | - | 98738 | - | - |
+| 2026-12-19T22:18:21Z | implementacion | agente:a1a8abf5e46067884 | 134 | 207749 | 9402686 | 44220 | - | 9654789 | - | - |
+| 2026-12-19T22:18:21Z | revision | agente:acc5b7d3e611af69b | 40 | 313775 | 2226695 | 20160 | - | 2560670 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a1a8abf5e46067884 | claude-sonnet-5-5 |
+| agente:a621b1fccf734f981 | claude-sonnet-5-5 |
+| agente:acc5b7d3e611af69b | claude-opus-5-5 |
+| agente:adc49d439b409bdc6 | claude-sonnet-5-5 |
+| agente:af13351bdf6dd9add | claude-sonnet-5-5 |

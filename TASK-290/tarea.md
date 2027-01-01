@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [55, 90], rondas: [0, 0], cierre: [9, 24]}
   total: [71, 143]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 1684624
+tokens_implementacion: 3155529
+tokens_revision: 2137985
 creado: "2026-12-29"
 actualizado: "2026-12-30"
 dependencias: ["TASK-259"]
@@ -74,3 +74,19 @@ Seguimiento de la TASK-259 (H1-H3 de su revision): fijo_valido rechaza claves re
 | 2026-12-30T18:15:43Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T19:18:52Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T19:29:15Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-30T19:29:15Z | diseno | agente:ad536c6f6310c2a56 | 40 | 108327 | 1557185 | 19072 | - | 1684624 | - | - |
+| 2026-12-30T19:29:15Z | implementacion | agente:a6f939d962377228d | 66 | 120741 | 3015854 | 18868 | - | 3155529 | - | - |
+| 2026-12-30T19:29:15Z | revision | agente:a5b5e63bd03e43f8d | 44 | 120717 | 1999027 | 18197 | - | 2137985 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a5b5e63bd03e43f8d | claude-opus-5-5 |
+| agente:a6f939d962377228d | claude-opus-5-5 |
+| agente:ad536c6f6310c2a56 | claude-opus-5-5 |

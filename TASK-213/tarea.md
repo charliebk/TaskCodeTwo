@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [70, 90], rondas: [0, 0], cierre: [58, 60]}
   total: [130, 132]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 9788849
+tokens_implementacion: 5178736
+tokens_revision: 4708530
 creado: "2026-12-17"
 actualizado: "2026-12-26"
 dependencias: ["TASK-129"]
@@ -91,3 +91,27 @@ Decisiones posteriores de Carlos (2026-12-26) que no cambian esta tarea pero si 
 | 2026-12-26T00:42:05Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-26T01:49:20Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-26T03:19:06Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-26T03:19:06Z | diseno | agente:a2de54a7f75e1c804 | 62 | 134452 | 3618472 | 20994 | - | 3773980 | - | - |
+| 2026-12-26T03:19:06Z | diseno | agente:a6aa7462544985853 | 82 | 127923 | 4485366 | 30655 | - | 4644026 | - | - |
+| 2026-12-26T03:19:06Z | diseno | agente:a23c3757bf3acdcaa | 30 | 91864 | 1257540 | 21409 | - | 1370843 | - | - |
+| 2026-12-26T03:19:06Z | implementacion | agente:a386b8737473f6048 | 88 | 167420 | 4950709 | 60519 | - | 5178736 | - | - |
+| 2026-12-26T03:19:06Z | revision | agente:a570ef4482bdc0ddb | 58 | 139239 | 3029743 | 24850 | - | 3193890 | - | - |
+| 2026-12-26T03:19:06Z | revision | agente:a980d07bb6ce0f3b2 | 14 | 84056 | 521617 | 10538 | - | 616225 | - | - |
+| 2026-12-26T03:19:06Z | revision | agente:aaab2e3b3a6677ea0 | 20 | 105154 | 780670 | 12571 | - | 898415 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a23c3757bf3acdcaa | claude-opus-5-5 |
+| agente:a2de54a7f75e1c804 | claude-opus-5-5 |
+| agente:a386b8737473f6048 | claude-sonnet-5-5 |
+| agente:a570ef4482bdc0ddb | claude-opus-5-5 |
+| agente:a6aa7462544985853 | claude-opus-5-5 |
+| agente:a980d07bb6ce0f3b2 | claude-opus-5-5 |
+| agente:aaab2e3b3a6677ea0 | claude-opus-5-5 |

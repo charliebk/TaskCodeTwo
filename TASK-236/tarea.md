@@ -24,8 +24,8 @@ estimacion:
   total: [98, 152]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 23312260
+tokens_revision: 2809550
 tokens_operaciones_git: 112
 creado: "2026-12-20"
 actualizado: "2026-12-24"
@@ -140,3 +140,27 @@ Seguimientos:
 | 2026-12-24T10:33:37Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T11:49:56Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T15:23:39Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-24T15:23:39Z | implementacion | agente:aa716c2b780c7182b | 68 | 152389 | 3584737 | 23604 | - | 3760798 | - | - |
+| 2026-12-24T15:23:39Z | implementacion | agente:a7f6984976876b8b7 | 60 | 157628 | 3275357 | 31698 | - | 3464743 | - | - |
+| 2026-12-24T15:23:39Z | implementacion | agente:ada037ad6a420138f | 46 | 159972 | 2396494 | 34096 | - | 2590608 | - | - |
+| 2026-12-24T15:23:39Z | implementacion | agente:a0c4907f44af68486 | 76 | 155457 | 4263225 | 24594 | - | 4443352 | - | - |
+| 2026-12-24T15:23:39Z | implementacion | agente:a1c550e5a6bc99eeb | 26 | 135470 | 1358492 | 31607 | - | 1525595 | - | - |
+| 2026-12-24T15:23:39Z | implementacion | agente:ae106eee31b441999 | 102 | 193392 | 7280450 | 53220 | - | 7527164 | - | - |
+| 2026-12-24T15:23:39Z | revision | agente:af1fdec14e9a85276 | 42 | 156124 | 2629957 | 23427 | - | 2809550 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a0c4907f44af68486 | claude-opus-5-5 |
+| agente:a1c550e5a6bc99eeb | claude-opus-5-5 |
+| agente:a7f6984976876b8b7 | claude-opus-5-5 |
+| agente:aa716c2b780c7182b | claude-opus-5-5 |
+| agente:ada037ad6a420138f | claude-opus-5-5 |
+| agente:ae106eee31b441999 | claude-opus-5-5 |
+| agente:af1fdec14e9a85276 | claude-opus-5-5 |

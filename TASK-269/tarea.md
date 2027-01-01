@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [60, 96], rondas: [0, 0], cierre: [45, 60]}
   total: [130, 163]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 1906389
+tokens_implementacion: 5722293
+tokens_revision: 750129
 creado: "2026-12-26"
 actualizado: "2026-12-29"
 dependencias: ["TASK-263"]
@@ -87,3 +87,19 @@ Desviaciones: pruebas extra sin turnos adicionales (`git commit` y `Read` fuera 
 | 2026-12-29T01:40:50Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T01:50:45Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T01:53:57Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-29T01:53:57Z | diseno | agente:a553b9c3c8d83a5e4 | 44 | 112263 | 1757726 | 36356 | - | 1906389 | - | - |
+| 2026-12-29T01:53:57Z | implementacion | agente:a14070f61b748c33b | 98 | 153013 | 5519664 | 49518 | - | 5722293 | - | - |
+| 2026-12-29T01:53:57Z | revision | agente:a42b318f675d6703e | 16 | 83222 | 658960 | 7931 | - | 750129 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a14070f61b748c33b | claude-opus-5-5 |
+| agente:a42b318f675d6703e | claude-opus-5-5 |
+| agente:a553b9c3c8d83a5e4 | claude-opus-5-5 |

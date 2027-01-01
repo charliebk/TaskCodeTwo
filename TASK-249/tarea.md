@@ -24,8 +24,8 @@ estimacion:
   total: [141, 180]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 2449331
+tokens_revision: 1260829
 creado: "2026-12-22"
 actualizado: "2026-12-23"
 dependencias: ["TASK-248"]
@@ -84,3 +84,17 @@ Parte b de la TASK-247 (criterios C2 y C3), sobre la puerta de persona de la TAS
 | 2026-12-23T00:08:39Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T01:02:05Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T01:12:03Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23T01:12:03Z | implementacion | agente:a4e3ea5254450f71c | 52 | 129505 | 2302900 | 16874 | - | 2449331 | - | - |
+| 2026-12-23T01:12:03Z | revision | agente:aa27f01168d948c6b | 30 | 102345 | 1146670 | 11784 | - | 1260829 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a4e3ea5254450f71c | claude-sonnet-5-5 |
+| agente:aa27f01168d948c6b | claude-sonnet-5-5 |

@@ -24,8 +24,8 @@ estimacion:
   total: [141, 178]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 12532367
+tokens_revision: 5652009
 creado: "2026-12-20"
 actualizado: "2026-12-20"
 dependencias: []
@@ -86,3 +86,17 @@ Observaciones sin hallazgo: `diseno=0` escribe una fila con total 0, y la linea 
 | 2026-12-20T20:33:47Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T23:12:08Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T23:32:31Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-20T23:32:31Z | implementacion | agente:a62ce76d2a1658b2e | 164 | 408503 | 12074617 | 49083 | - | 12532367 | - | - |
+| 2026-12-20T23:32:31Z | revision | agente:a74eb776d4fb130c1 | 86 | 170570 | 5451459 | 29894 | - | 5652009 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a62ce76d2a1658b2e | claude-sonnet-5-5 |
+| agente:a74eb776d4fb130c1 | claude-opus-5-5 |

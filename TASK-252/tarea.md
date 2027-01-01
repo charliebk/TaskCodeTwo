@@ -24,8 +24,8 @@ estimacion:
   total: [175, 225]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 4362511
+tokens_revision: 5065837
 creado: "2026-12-23"
 actualizado: "2026-12-23"
 dependencias: ["TASK-251"]
@@ -83,3 +83,17 @@ Parte b de la TASK-250: operacion de estado `ciclo::dependencias::CambiarDepende
 | 2026-12-23T02:23:00Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T03:17:34Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T04:21:28Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23T04:21:28Z | implementacion | agente:aadbdadb7cdfe51eb | 70 | 297609 | 4028168 | 36664 | - | 4362511 | - | - |
+| 2026-12-23T04:21:28Z | revision | agente:ac0e40e20feb4b606 | 84 | 303090 | 4728020 | 34643 | - | 5065837 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:aadbdadb7cdfe51eb | claude-sonnet-5-5 |
+| agente:ac0e40e20feb4b606 | claude-opus-5-5 |

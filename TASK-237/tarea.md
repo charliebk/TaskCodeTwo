@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [65, 123], rondas: [0, 0], cierre: [32, 45]}
   total: [73, 168]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 26385747
+tokens_implementacion: 41426592
+tokens_revision: 6766016
 creado: "2026-12-20"
 actualizado: "2026-12-24"
 dependencias: ["TASK-236", "TASK-255"]
@@ -147,3 +147,29 @@ Seguimientos:
 | 2026-12-24T15:45:41Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T17:32:41Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T19:29:45Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-24T19:29:45Z | diseno | agente:a1dd5fc43fdf790bf | 88 | 214377 | 6470764 | 30292 | - | 6715521 | - | - |
+| 2026-12-24T19:29:45Z | diseno | agente:a4333d546641353af | 60 | 196432 | 4178711 | 38864 | - | 4414067 | - | - |
+| 2026-12-24T19:29:45Z | diseno | agente:ae81038431b479b5f | 52 | 179268 | 3022747 | 26983 | - | 3229050 | - | - |
+| 2026-12-24T19:29:45Z | diseno | agente:a750ebf5f50dacdb2 | 94 | 214880 | 6974209 | 33747 | - | 7222930 | - | - |
+| 2026-12-24T19:29:45Z | diseno | agente:a940429bd20dfb38e | 58 | 215319 | 4532418 | 56384 | - | 4804179 | - | - |
+| 2026-12-24T19:29:45Z | implementacion | agente:aa82cf1fa9dcbadf1 | 310 | 735368 | 40526196 | 164718 | - | 41426592 | - | - |
+| 2026-12-24T19:29:45Z | revision | agente:aed9549b3f7ca3cd7 | 56 | 201734 | 4429281 | 32761 | - | 4663832 | - | - |
+| 2026-12-24T19:29:45Z | revision | agente:acdce44e17e848c34 | 48 | 106047 | 1981858 | 14231 | - | 2102184 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a1dd5fc43fdf790bf | claude-opus-5-5 |
+| agente:a4333d546641353af | claude-opus-5-5 |
+| agente:a750ebf5f50dacdb2 | claude-opus-5-5 |
+| agente:a940429bd20dfb38e | claude-opus-5-5 |
+| agente:aa82cf1fa9dcbadf1 | claude-opus-5-5 |
+| agente:acdce44e17e848c34 | claude-opus-5-5 |
+| agente:ae81038431b479b5f | claude-opus-5-5 |
+| agente:aed9549b3f7ca3cd7 | claude-opus-5-5 |

@@ -24,8 +24,8 @@ estimacion:
   total: [169, 225]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 6198916
+tokens_revision: 5811717
 creado: "2026-12-23"
 actualizado: "2026-12-23"
 dependencias: ["TASK-252"]
@@ -84,3 +84,17 @@ Parte c de la TASK-250: orden `tc2 dependencias TASK-NNN [--quitar TASK-AAA]... 
 | 2026-12-23T04:22:02Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T05:13:22Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T05:27:17Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23T05:27:17Z | implementacion | agente:a52ea897420110234 | 80 | 214941 | 5947931 | 35964 | - | 6198916 | - | - |
+| 2026-12-23T05:27:17Z | revision | agente:a69e23237e67deba0 | 90 | 173402 | 5610447 | 27778 | - | 5811717 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a52ea897420110234 | claude-sonnet-5-5 |
+| agente:a69e23237e67deba0 | claude-opus-5-5 |

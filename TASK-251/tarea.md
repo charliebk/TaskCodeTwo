@@ -24,8 +24,8 @@ estimacion:
   total: [169, 225]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 1782245
+tokens_revision: 438889
 creado: "2026-12-23"
 actualizado: "2026-12-23"
 dependencias: []
@@ -74,3 +74,17 @@ Parte a de la TASK-250: el detector de ciclos pasa de `importar/fichero.rs` a `g
 | 2026-12-23T01:23:10Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T02:16:26Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T02:22:10Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23T02:22:10Z | implementacion | agente:a70c10e935e1862ab | 44 | 93805 | 1674826 | 13570 | - | 1782245 | - | - |
+| 2026-12-23T02:22:10Z | revision | agente:a4deffc484a2c7fcc | 12 | 78262 | 355481 | 5134 | - | 438889 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a4deffc484a2c7fcc | claude-sonnet-5-5 |
+| agente:a70c10e935e1862ab | claude-sonnet-5-5 |

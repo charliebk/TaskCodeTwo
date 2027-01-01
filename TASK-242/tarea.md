@@ -24,8 +24,8 @@ estimacion:
   total: [83, 130]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 45815773
+tokens_revision: 16757706
 creado: "2026-12-21"
 actualizado: "2026-12-22"
 dependencias: ["TASK-130", "TASK-058a"]
@@ -81,3 +81,19 @@ Revision por pares (rust-wasm-reviewer):
 | 2026-12-21T19:25:21Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T22:23:00Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-22T06:11:32Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-22T06:11:32Z | implementacion | agente:a7e18aae0b1246833 | 330 | 623064 | 45091253 | 101126 | - | 45815773 | - | - |
+| 2026-12-22T06:11:32Z | revision | agente:adca4914d0126946e | 150 | 174814 | 10583693 | 39933 | - | 10798590 | - | - |
+| 2026-12-22T06:11:32Z | revision | agente:afe58b0e7ab89ccfa | 114 | 1051741 | 4885612 | 21649 | - | 5959116 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a7e18aae0b1246833 | claude-sonnet-5-5 |
+| agente:adca4914d0126946e | claude-opus-5-5 |
+| agente:afe58b0e7ab89ccfa | claude-opus-5-5 |

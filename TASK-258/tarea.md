@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [57, 96], rondas: [0, 0], cierre: [27, 60]}
   total: [99, 163]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 5945339
+tokens_implementacion: 11103804
+tokens_revision: 3177320
 creado: "2026-12-25"
 actualizado: "2026-12-29"
 dependencias: ["TASK-246"]
@@ -84,3 +84,19 @@ Seguimiento de la TASK-246: permitir finish desde el panel por POST solo con N=1
 | 2026-12-29T16:32:00Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T17:45:06Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T17:58:30Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-29T17:58:30Z | diseno | agente:a5e1ecd915ea1fbf1 | 94 | 185076 | 5722629 | 37540 | - | 5945339 | - | - |
+| 2026-12-29T17:58:30Z | implementacion | agente:ad998e197ea34e4c4 | 144 | 207212 | 10854721 | 41727 | - | 11103804 | - | - |
+| 2026-12-29T17:58:30Z | revision | agente:af3be8f7116c322c6 | 48 | 152527 | 3006201 | 18544 | - | 3177320 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a5e1ecd915ea1fbf1 | claude-opus-5-5 |
+| agente:ad998e197ea34e4c4 | claude-opus-5-5 |
+| agente:af3be8f7116c322c6 | claude-opus-5-5 |

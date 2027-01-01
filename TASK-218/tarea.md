@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [45, 66], rondas: [0, 45], cierre: [36, 59]}
   total: [95, 144]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 531028
+tokens_implementacion: 1828044
+tokens_revision: 2127259
 creado: "2026-12-18"
 actualizado: "2026-12-19"
 dependencias: []
@@ -89,3 +89,19 @@ Observaciones fuera del diff, sin cambio: `init::ARREGLO_016` sigue proponiendo 
 | 2026-12-19T22:25:47Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T23:14:58Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T23:20:24Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-19T23:20:24Z | diseno | agente:a5077a9be51be07e3 | 30 | 47938 | 467261 | 15799 | - | 531028 | - | - |
+| 2026-12-19T23:20:24Z | implementacion | agente:a89c3dcb4439568f6 | 42 | 105116 | 1709469 | 13417 | - | 1828044 | - | - |
+| 2026-12-19T23:20:24Z | revision | agente:a7096239e262e24a0 | 48 | 115541 | 1996313 | 15357 | - | 2127259 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a5077a9be51be07e3 | claude-sonnet-5-5 |
+| agente:a7096239e262e24a0 | claude-opus-5-5 |
+| agente:a89c3dcb4439568f6 | claude-sonnet-5-5 |

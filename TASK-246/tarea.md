@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [72, 135], rondas: [0, 0], cierre: [54, 91]}
   total: [131, 213]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 9006137
+tokens_implementacion: 37702120
+tokens_revision: 8175005
 creado: "2026-12-21"
 actualizado: "2026-12-26"
 dependencias: ["TASK-245"]
@@ -91,3 +91,27 @@ Divergencias con el plan: el bucle del lote vive en `plan::aprobar_lote_confirma
 | 2026-12-25T21:14:59Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-25T22:41:40Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-26T00:11:58Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-26T00:11:58Z | diseno | agente:a769e34c38a4df0bd | 38 | 162112 | 2101389 | 20398 | - | 2283937 | - | - |
+| 2026-12-26T00:11:58Z | diseno | agente:a4b3e3069f69f71fc | 44 | 179011 | 2529322 | 31001 | - | 2739378 | - | - |
+| 2026-12-26T00:11:58Z | diseno | agente:ac1cb3809ba86b49e | 52 | 177466 | 3208779 | 27883 | - | 3414180 | - | - |
+| 2026-12-26T00:11:58Z | diseno | agente:a5d5828819f8c96df | 12 | 99550 | 448324 | 20756 | - | 568642 | - | - |
+| 2026-12-26T00:11:58Z | implementacion | agente:a087e0489d53798df | 250 | 809987 | 36742942 | 148941 | - | 37702120 | - | - |
+| 2026-12-26T00:11:58Z | revision | agente:a3a30f1e5dcfc2c02 | 64 | 222244 | 5430755 | 27814 | - | 5680877 | - | - |
+| 2026-12-26T00:11:58Z | revision | agente:a82413d516ed361cb | 52 | 115015 | 2361498 | 17563 | - | 2494128 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a087e0489d53798df | claude-opus-5-5 |
+| agente:a3a30f1e5dcfc2c02 | claude-opus-5-5 |
+| agente:a4b3e3069f69f71fc | claude-opus-5-5 |
+| agente:a5d5828819f8c96df | claude-opus-5-5 |
+| agente:a769e34c38a4df0bd | claude-opus-5-5 |
+| agente:a82413d516ed361cb | claude-opus-5-5 |
+| agente:ac1cb3809ba86b49e | claude-opus-5-5 |

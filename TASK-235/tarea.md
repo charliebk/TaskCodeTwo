@@ -24,7 +24,7 @@ estimacion:
   total: [135, 178]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
+tokens_implementacion: 31749509
 tokens_revision: null
 creado: "2026-12-20"
 actualizado: "2026-12-21"
@@ -87,3 +87,15 @@ Verificacion: `tc2 verificar --perfil rapida` en verde tres veces (2648 s, 2656 
 | 2026-12-21T02:41:43Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T04:28:49Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T07:59:49Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-21T07:59:49Z | implementacion | agente:acfe88c68116b08a6 | 308 | 1284532 | 30357745 | 106924 | - | 31749509 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:acfe88c68116b08a6 | claude-sonnet-5-5 |

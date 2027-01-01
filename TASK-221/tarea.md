@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [45, 65], rondas: [0, 45], cierre: [36, 59]}
   total: [95, 144]
   agente: null
-tokens_diseno: null
+tokens_diseno: 1971950
 tokens_implementacion: null
-tokens_revision: null
+tokens_revision: 2358033
 creado: "2026-12-19"
 actualizado: "2026-12-19"
 dependencias: ["TASK-040b"]
@@ -104,3 +104,25 @@ En cada maquina, una vez, y otra vez cada vez que cambie uno de esos ficheros (p
 | 2026-12-19T18:53:05Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T18:54:16Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T19:26:05Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-19T19:26:05Z | diseno | agente:a9009841dfa15c7c8 | 18 | 34043 | 195305 | 5821 | - | 235187 | - | - |
+| 2026-12-19T19:26:05Z | diseno | agente:a1c45362d02c518e0 | 26 | 46528 | 422723 | 8320 | - | 477597 | - | - |
+| 2026-12-19T19:26:05Z | diseno | agente:aebc5b39137088077 | 30 | 61607 | 598832 | 9543 | - | 670012 | - | - |
+| 2026-12-19T19:26:05Z | diseno | agente:a07966e2552a1120b | 22 | 47357 | 347354 | 6429 | - | 401162 | - | - |
+| 2026-12-19T19:26:05Z | diseno | agente:a55f132a3fcecfe5b | 12 | 42451 | 135793 | 9736 | - | 187992 | - | - |
+| 2026-12-19T19:26:05Z | revision | agente:aca910431243f2578 | 50 | 130872 | 2207139 | 19972 | - | 2358033 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a07966e2552a1120b | claude-opus-5-5 |
+| agente:a1c45362d02c518e0 | claude-opus-5-5 |
+| agente:a55f132a3fcecfe5b | claude-opus-5-5 |
+| agente:a9009841dfa15c7c8 | claude-opus-5-5 |
+| agente:aca910431243f2578 | claude-opus-5-5 |
+| agente:aebc5b39137088077 | claude-opus-5-5 |

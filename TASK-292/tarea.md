@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [70, 90], rondas: [0, 0], cierre: [58, 62]}
   total: [130, 137]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 5147684
+tokens_implementacion: 37887769
+tokens_revision: 2977611
 creado: "2026-12-29"
 actualizado: "2026-12-30"
 dependencias: ["TASK-265"]
@@ -83,3 +83,19 @@ Revision (taskcodetwo:code-quality-reviewer, opus), ronda 1 verde:
 | 2026-12-30T11:32:06Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T12:55:50Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T13:04:20Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-30T13:04:20Z | diseno | agente:a7acffa6b95ae29c2 | 78 | 204618 | 4892463 | 50525 | - | 5147684 | - | - |
+| 2026-12-30T13:04:20Z | implementacion | agente:a2cd5ae8c2a52d688 | 250 | 415870 | 37351733 | 119916 | - | 37887769 | - | - |
+| 2026-12-30T13:04:20Z | revision | agente:a544a4d7296d92376 | 42 | 169345 | 2790312 | 17912 | - | 2977611 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a2cd5ae8c2a52d688 | claude-opus-5-5 |
+| agente:a544a4d7296d92376 | claude-opus-5-5 |
+| agente:a7acffa6b95ae29c2 | claude-opus-5-5 |

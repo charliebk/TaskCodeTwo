@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [72, 135], rondas: [0, 0], cierre: [57, 91]}
   total: [131, 213]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 11142326
+tokens_implementacion: 1388299
+tokens_revision: 9431189
 creado: "2026-12-26"
 actualizado: "2026-12-28"
 dependencias: []
@@ -121,3 +121,31 @@ Queda pendiente y fuera de esta tarea: reescribir con `tc2 criterios` (TASK-261)
 | 2026-12-26T09:30:38Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-27T21:36:50Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T00:27:35Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-28T00:27:35Z | diseno | agente:a2727c10370df50ff | 80 | 212689 | 5814084 | 38836 | - | 6065689 | - | - |
+| 2026-12-28T00:27:35Z | diseno | agente:ac40050ffa5c0fd33 | 62 | 151723 | 3321894 | 25871 | - | 3499550 | - | - |
+| 2026-12-28T00:27:35Z | diseno | agente:a7c6c5b3c886c7fd4 | 30 | 114586 | 1438461 | 24010 | - | 1577087 | - | - |
+| 2026-12-28T00:27:35Z | implementacion | agente:a05596f87472e5aed | 26 | 136726 | 1219811 | 31736 | - | 1388299 | - | - |
+| 2026-12-28T00:27:35Z | revision | agente:aa7b82077fbdf632b | 56 | 146257 | 3096126 | 27723 | - | 3270162 | - | - |
+| 2026-12-28T00:27:35Z | revision | agente:a34a1349306674102 | 42 | 118499 | 2403077 | 23584 | - | 2545202 | - | - |
+| 2026-12-28T00:27:35Z | revision | agente:a33fcc4a7482ccbf0 | 36 | 108389 | 1804087 | 14163 | - | 1926675 | - | - |
+| 2026-12-28T00:27:35Z | revision | agente:ae1c20b8b6358d25f | 22 | 101288 | 835741 | 9083 | - | 946134 | - | - |
+| 2026-12-28T00:27:35Z | revision | agente:a4f1adb3b7732f7e7 | 18 | 94268 | 642543 | 6187 | - | 743016 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a05596f87472e5aed | claude-opus-5-5 |
+| agente:a2727c10370df50ff | claude-opus-5-5 |
+| agente:a33fcc4a7482ccbf0 | claude-opus-5-5 |
+| agente:a34a1349306674102 | claude-opus-5-5 |
+| agente:a4f1adb3b7732f7e7 | claude-opus-5-5 |
+| agente:a7c6c5b3c886c7fd4 | claude-opus-5-5 |
+| agente:aa7b82077fbdf632b | claude-opus-5-5 |
+| agente:ac40050ffa5c0fd33 | claude-opus-5-5 |
+| agente:ae1c20b8b6358d25f | claude-opus-5-5 |

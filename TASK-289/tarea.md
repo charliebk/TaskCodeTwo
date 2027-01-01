@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [56, 90], rondas: [0, 0], cierre: [9, 10]}
   total: [65, 143]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 4997608
+tokens_implementacion: 6608149
+tokens_revision: 4605865
 creado: "2026-12-29"
 actualizado: "2026-12-30"
 dependencias: ["TASK-258"]
@@ -76,3 +76,19 @@ Seguimiento de la TASK-258 (H1 y observaciones de su revision): volver a fijar q
 | 2026-12-30T16:33:27Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T17:36:13Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T17:59:48Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-30T17:59:48Z | diseno | agente:a9223f4ec48060922 | 78 | 182012 | 4787667 | 27851 | - | 4997608 | - | - |
+| 2026-12-30T17:59:48Z | implementacion | agente:a3987a178a4b44afc | 102 | 163094 | 6413811 | 31142 | - | 6608149 | - | - |
+| 2026-12-30T17:59:48Z | revision | agente:a168f17a509022dfe | 76 | 147093 | 4436172 | 22524 | - | 4605865 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a168f17a509022dfe | claude-opus-5-5 |
+| agente:a3987a178a4b44afc | claude-opus-5-5 |
+| agente:a9223f4ec48060922 | claude-opus-5-5 |

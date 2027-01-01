@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [89, 107], rondas: [0, 0], cierre: [52, 85]}
   total: [141, 180]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 3170725
+tokens_implementacion: 7046005
+tokens_revision: 3937411
 creado: "2026-12-27"
 actualizado: "2026-12-29"
 dependencias: ["TASK-263"]
@@ -85,3 +85,19 @@ Quitar al agente del dueno el camino de tc2 reasignar (D3a de la TASK-081, ciclo
 | 2026-12-29T14:30:02Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T15:37:58Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T15:48:27Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-29T15:48:27Z | diseno | agente:aefa2539d0c8a10e9 | 58 | 151369 | 2992607 | 26691 | - | 3170725 | - | - |
+| 2026-12-29T15:48:27Z | implementacion | agente:aab669a3d59f3dbd5 | 108 | 350244 | 6663014 | 32639 | - | 7046005 | - | - |
+| 2026-12-29T15:48:27Z | revision | agente:ae76b1e3ecfcba9c8 | 60 | 158860 | 3761091 | 17400 | - | 3937411 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:aab669a3d59f3dbd5 | claude-opus-5-5 |
+| agente:ae76b1e3ecfcba9c8 | claude-opus-5-5 |
+| agente:aefa2539d0c8a10e9 | claude-opus-5-5 |

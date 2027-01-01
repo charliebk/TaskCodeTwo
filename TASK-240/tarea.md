@@ -24,8 +24,8 @@ estimacion:
   total: [83, 130]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 23511579
+tokens_revision: 1939988
 creado: "2026-12-21"
 actualizado: "2026-12-21"
 dependencias: ["TASK-129", "TASK-130"]
@@ -85,3 +85,17 @@ No verificado: navegador real (solo registrador), Linux/macOS, Hyper-V/WSAEACCES
 | 2026-12-21T16:36:58Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T20:19:39Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T20:32:03Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-21T20:32:03Z | implementacion | agente:a6735d442eff25a29 | 230 | 3606265 | 19806765 | 98319 | - | 23511579 | - | - |
+| 2026-12-21T20:32:03Z | revision | agente:a204029a3cdeef4a5 | 34 | 137723 | 1779764 | 22467 | - | 1939988 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a204029a3cdeef4a5 | claude-opus-5-5 |
+| agente:a6735d442eff25a29 | claude-sonnet-5-5 |

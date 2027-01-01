@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [65, 107], rondas: [0, 0], cierre: [67, 85]}
   total: [141, 178]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 353977
+tokens_implementacion: 5531262
+tokens_revision: 1378667
 creado: "2026-12-21"
 actualizado: "2026-12-21"
 dependencias: []
@@ -83,3 +83,19 @@ Verificacion: `tc2 verificar --perfil rapida` en rojo la primera vez por un test
 | 2026-12-21T08:01:38Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T10:23:09Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T12:14:46Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-21T12:14:46Z | diseno | agente:a3c2e610aaeb6aa03 | 20 | 43550 | 302536 | 7871 | - | 353977 | - | - |
+| 2026-12-21T12:14:46Z | implementacion | agente:a4861aaa0f8f89595 | 106 | 372535 | 5129361 | 29260 | - | 5531262 | - | - |
+| 2026-12-21T12:14:46Z | revision | agente:a33f892cb4806819c | 36 | 188875 | 1180778 | 8978 | - | 1378667 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a33f892cb4806819c | claude-sonnet-5-5 |
+| agente:a3c2e610aaeb6aa03 | claude-sonnet-5-5 |
+| agente:a4861aaa0f8f89595 | claude-sonnet-5-5 |

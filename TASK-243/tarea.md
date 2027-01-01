@@ -24,8 +24,8 @@ estimacion:
   total: [130, 225]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 10075710
+tokens_revision: 4128910
 creado: "2026-12-21"
 actualizado: "2026-12-22"
 dependencias: ["TASK-242"]
@@ -80,3 +80,17 @@ Integracion con develop (TASK-244): conflicto solo en el ADR F11-1 (se conservan
 | 2026-12-22T06:17:16Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-22T09:03:33Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-22T13:14:42Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-22T13:14:42Z | implementacion | agente:abce7d4e571fa904a | 150 | 692299 | 9347348 | 35913 | - | 10075710 | - | - |
+| 2026-12-22T13:14:42Z | revision | agente:a07da7aa6c026e064 | 90 | 478548 | 3634787 | 15485 | - | 4128910 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a07da7aa6c026e064 | claude-sonnet-5-5 |
+| agente:abce7d4e571fa904a | claude-sonnet-5-5 |

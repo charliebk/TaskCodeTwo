@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [72, 135], rondas: [0, 0], cierre: [59, 90]}
   total: [149, 184]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 2264135
+tokens_implementacion: 22218822
+tokens_revision: 4361870
 creado: "2026-12-17"
 actualizado: "2026-12-24"
 dependencias: ["TASK-209d"]
@@ -124,3 +124,21 @@ Seguimientos:
 | 2026-12-24T19:40:42Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T21:45:58Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-24T21:59:29Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-24T21:59:29Z | diseno | agente:a055240ec783c2be9 | 36 | 72097 | 736306 | 12049 | - | 820488 | - | - |
+| 2026-12-24T21:59:29Z | diseno | agente:ae75a72a3e4c58229 | 54 | 84254 | 1343740 | 15599 | - | 1443647 | - | - |
+| 2026-12-24T21:59:29Z | implementacion | agente:a2ddc70b0080416b2 | 224 | 561701 | 21586943 | 69954 | - | 22218822 | - | - |
+| 2026-12-24T21:59:29Z | revision | agente:a8d3181758727fa3d | 68 | 163659 | 4175953 | 22190 | - | 4361870 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a055240ec783c2be9 | claude-opus-5-5 |
+| agente:a2ddc70b0080416b2 | claude-opus-5-5 |
+| agente:a8d3181758727fa3d | claude-opus-5-5 |
+| agente:ae75a72a3e4c58229 | claude-opus-5-5 |

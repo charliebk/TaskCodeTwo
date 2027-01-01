@@ -24,8 +24,8 @@ estimacion:
   total: [155, 180]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 9095127
+tokens_revision: 2975145
 creado: "2026-12-22"
 actualizado: "2026-12-23"
 dependencias: []
@@ -83,3 +83,17 @@ Parte a de la TASK-247 (criterio C1): `tc2 confiar` exige identidad de persona.
 | 2026-12-22T22:13:21Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-22T23:54:54Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T00:05:05Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23T00:05:05Z | implementacion | agente:a807ee2c86b875661 | 140 | 520165 | 8536541 | 38281 | - | 9095127 | - | - |
+| 2026-12-23T00:05:05Z | revision | agente:ac2211569901e56f0 | 52 | 139078 | 2814940 | 21075 | - | 2975145 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a807ee2c86b875661 | claude-sonnet-5-5 |
+| agente:ac2211569901e56f0 | claude-opus-5-5 |

@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [45, 65], rondas: [0, 45], cierre: [36, 59]}
   total: [95, 144]
   agente: null
-tokens_diseno: null
+tokens_diseno: 1878395
 tokens_implementacion: null
-tokens_revision: null
+tokens_revision: 2509804
 creado: "2026-12-19"
 actualizado: "2026-12-19"
 dependencias: ["TASK-040a"]
@@ -115,3 +115,21 @@ Primera tarea de este repo con el ciclo entero de `tc2` (plan → approve → st
 | 2026-12-19T15:16:47Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T18:17:59Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-19T18:24:40Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-19T18:24:40Z | diseno | agente:ae63ed1249e733d35 | 40 | 44281 | 628769 | 10640 | - | 683730 | - | - |
+| 2026-12-19T18:24:40Z | diseno | agente:aaa9df783f3c39cb4 | 32 | 48743 | 525888 | 13477 | - | 588140 | - | - |
+| 2026-12-19T18:24:40Z | diseno | agente:accf9028f816a341e | 30 | 62825 | 532547 | 11123 | - | 606525 | - | - |
+| 2026-12-19T18:24:40Z | revision | agente:ac42e23ad1733aa43 | 46 | 127900 | 2363555 | 18303 | - | 2509804 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:aaa9df783f3c39cb4 | claude-opus-5-5 |
+| agente:ac42e23ad1733aa43 | claude-opus-5-5 |
+| agente:accf9028f816a341e | claude-opus-5-5 |
+| agente:ae63ed1249e733d35 | claude-opus-5-5 |

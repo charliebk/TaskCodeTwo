@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [45, 70], rondas: [0, 41], cierre: [37, 64]}
   total: [98, 152]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 9856937
+tokens_implementacion: 9501473
+tokens_revision: 2713864
 creado: "2026-12-13"
 actualizado: "2026-12-23"
 dependencias: []
@@ -112,3 +112,29 @@ Veredicto verde: 0 CRITICO, 0 IMPORTANTE y 1 MENOR, aceptado (ciclo corto).
 | 2026-12-23T20:19:02Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T21:19:06Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T21:26:02Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23T21:26:02Z | diseno | agente:a002d54965b4fc979 | 12 | 36746 | 129138 | 6325 | - | 172221 | - | - |
+| 2026-12-23T21:26:02Z | diseno | agente:aaa4282536da5ed49 | 36 | 102193 | 1473661 | 14033 | - | 1589923 | - | - |
+| 2026-12-23T21:26:02Z | diseno | agente:a546aef1ed0c60ec8 | 30 | 119465 | 1329571 | 20599 | - | 1469665 | - | - |
+| 2026-12-23T21:26:02Z | diseno | agente:a78223650be71916e | 52 | 133070 | 2481244 | 29926 | - | 2644292 | - | - |
+| 2026-12-23T21:26:02Z | diseno | agente:a3a4ad8bbca4e8cb9 | 50 | 134162 | 2481714 | 21454 | - | 2637380 | - | - |
+| 2026-12-23T21:26:02Z | diseno | agente:a4414716429dc1f47 | 26 | 112864 | 1202969 | 27597 | - | 1343456 | - | - |
+| 2026-12-23T21:26:02Z | implementacion | agente:a2380d091cb55ac9a | 140 | 164209 | 9272651 | 64473 | - | 9501473 | - | - |
+| 2026-12-23T21:26:02Z | revision | agente:ada345ebb7fc0c57c | 44 | 147858 | 2541377 | 24585 | - | 2713864 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a002d54965b4fc979 | claude-sonnet-5-5 |
+| agente:a2380d091cb55ac9a | claude-opus-5-5 |
+| agente:a3a4ad8bbca4e8cb9 | claude-opus-5-5 |
+| agente:a4414716429dc1f47 | claude-opus-5-5 |
+| agente:a546aef1ed0c60ec8 | claude-opus-5-5 |
+| agente:a78223650be71916e | claude-opus-5-5 |
+| agente:aaa4282536da5ed49 | claude-opus-5-5 |
+| agente:ada345ebb7fc0c57c | claude-opus-5-5 |

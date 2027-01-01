@@ -24,8 +24,8 @@ estimacion:
   total: [98, 149]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 13887221
+tokens_revision: 1696708
 creado: "2026-12-23"
 actualizado: "2026-12-23"
 dependencias: ["TASK-254"]
@@ -127,3 +127,25 @@ Veredicto verde: 0 CRITICO, 0 IMPORTANTE, 2 MENOR, aceptados (ciclo corto) y que
 | 2026-12-23T16:54:47Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T18:56:27Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T19:52:04Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23T19:52:04Z | implementacion | agente:ae34377cb3b7ba681 | 42 | 128402 | 1981681 | 20925 | - | 2131050 | - | - |
+| 2026-12-23T19:52:04Z | implementacion | agente:ac0612f20d6fa17f2 | 54 | 128439 | 2556526 | 17893 | - | 2702912 | - | - |
+| 2026-12-23T19:52:04Z | implementacion | agente:a2790b8af98cce076 | 42 | 122020 | 1804120 | 20246 | - | 1946428 | - | - |
+| 2026-12-23T19:52:04Z | implementacion | agente:a3ce3af5d97b54888 | 24 | 101097 | 920675 | 21037 | - | 1042833 | - | - |
+| 2026-12-23T19:52:04Z | implementacion | agente:a1f694c2e1d938a64 | 90 | 172941 | 5842444 | 48523 | - | 6063998 | - | - |
+| 2026-12-23T19:52:04Z | revision | agente:a6cbd9828d78f019e | 32 | 121186 | 1554445 | 21045 | - | 1696708 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a1f694c2e1d938a64 | claude-opus-5-5 |
+| agente:a2790b8af98cce076 | claude-opus-5-5 |
+| agente:a3ce3af5d97b54888 | claude-opus-5-5 |
+| agente:a6cbd9828d78f019e | claude-opus-5-5 |
+| agente:ac0612f20d6fa17f2 | claude-opus-5-5 |
+| agente:ae34377cb3b7ba681 | claude-sonnet-5-5 |

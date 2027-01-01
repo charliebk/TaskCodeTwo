@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [64, 106], rondas: [0, 0], cierre: [27, 81]}
   total: [129, 178]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 7572615
+tokens_implementacion: 10664527
+tokens_revision: 2809016
 creado: "2026-12-25"
 actualizado: "2026-12-30"
 dependencias: []
@@ -76,3 +76,19 @@ Seguimiento de la TASK-245: con Windows Hello Face el dialogo de --confirmar so 
 | 2026-12-30T20:06:13Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T21:16:17Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-30T21:27:31Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-30T21:27:31Z | diseno | agente:ac823284f4d8c7857 | 108 | 214632 | 7304400 | 53475 | - | 7572615 | - | - |
+| 2026-12-30T21:27:31Z | implementacion | agente:acf77e5e387af561d | 138 | 205434 | 10416604 | 42351 | - | 10664527 | - | - |
+| 2026-12-30T21:27:31Z | revision | agente:a3d91cd56a453f118 | 44 | 149419 | 2637867 | 21686 | - | 2809016 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a3d91cd56a453f118 | claude-opus-5-5 |
+| agente:ac823284f4d8c7857 | claude-opus-5-5 |
+| agente:acf77e5e387af561d | claude-opus-5-5 |

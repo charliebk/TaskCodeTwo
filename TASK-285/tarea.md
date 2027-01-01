@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [90, 107], rondas: [0, 0], cierre: [58, 85]}
   total: [141, 180]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 9509603
+tokens_implementacion: 6699065
+tokens_revision: 3813528
 creado: "2026-12-27"
 actualizado: "2026-12-29"
 dependencias: ["TASK-263"]
@@ -82,3 +82,19 @@ Cerrar el seguimiento de la adenda TASK-245 de F11-1: tc2 finish exige la identi
 | 2026-12-29T12:03:39Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T13:08:36Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T13:25:52Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-29T13:25:52Z | diseno | agente:a9ef62d067f7d26c5 | 138 | 194172 | 9276382 | 38911 | - | 9509603 | - | - |
+| 2026-12-29T13:25:52Z | implementacion | agente:a1a19153d60ef34bc | 100 | 174021 | 6498056 | 26888 | - | 6699065 | - | - |
+| 2026-12-29T13:25:52Z | revision | agente:a111df8a260d9bc07 | 62 | 149335 | 3649202 | 14929 | - | 3813528 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a111df8a260d9bc07 | claude-opus-5-5 |
+| agente:a1a19153d60ef34bc | claude-opus-5-5 |
+| agente:a9ef62d067f7d26c5 | claude-opus-5-5 |

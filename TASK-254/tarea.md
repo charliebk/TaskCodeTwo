@@ -24,8 +24,8 @@ estimacion:
   total: [141, 180]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 3019165
+tokens_revision: 1990533
 creado: "2026-12-23"
 actualizado: "2026-12-23"
 dependencias: []
@@ -84,3 +84,17 @@ Fuera de alcance: `gitlab.rs` `leer_para_aplicar` no revisado (sospecha del rol 
 | 2026-12-23T11:45:53Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T12:43:49Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-23T12:52:45Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-23T12:52:45Z | implementacion | agente:a4a950093b020db6d | 58 | 126280 | 2872183 | 20644 | - | 3019165 | - | - |
+| 2026-12-23T12:52:45Z | revision | agente:adfd907aebeaa0f3e | 44 | 109315 | 1867008 | 14166 | - | 1990533 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a4a950093b020db6d | claude-sonnet-5-5 |
+| agente:adfd907aebeaa0f3e | claude-opus-5-5 |

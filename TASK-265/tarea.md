@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [65, 83], rondas: [0, 0], cierre: [14, 59]}
   total: [90, 141]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 6992804
+tokens_implementacion: 21064512
+tokens_revision: 4862949
 creado: "2026-12-26"
 actualizado: "2026-12-29"
 dependencias: ["TASK-264", "TASK-258", "TASK-259"]
@@ -85,3 +85,19 @@ Desafio con verbo y camino Hello para approve --pedir-cambios, reasignar, libera
 | 2026-12-29T20:44:50Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T22:04:03Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T22:21:16Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-29T22:21:16Z | diseno | agente:ab27bd2e065a5fa93 | 90 | 229320 | 6722193 | 41201 | - | 6992804 | - | - |
+| 2026-12-29T22:21:16Z | implementacion | agente:a27cb1f1b5b9eb75a | 192 | 302102 | 20694712 | 67506 | - | 21064512 | - | - |
+| 2026-12-29T22:21:16Z | revision | agente:a3359c28bb453f8aa | 76 | 164491 | 4676064 | 22318 | - | 4862949 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a27cb1f1b5b9eb75a | claude-opus-5-5 |
+| agente:a3359c28bb453f8aa | claude-opus-5-5 |
+| agente:ab27bd2e065a5fa93 | claude-opus-5-5 |

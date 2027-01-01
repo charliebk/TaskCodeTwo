@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [60, 96], rondas: [0, 0], cierre: [13, 60]}
   total: [84, 163]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 4963273
+tokens_implementacion: 20668780
+tokens_revision: 2693558
 creado: "2026-12-25"
 actualizado: "2026-12-29"
 dependencias: ["TASK-246"]
@@ -85,3 +85,19 @@ Seguimiento de la TASK-246: los commits de un lote de approve llevan trailers Or
 | 2026-12-29T18:08:52Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T19:35:14Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-29T19:49:12Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-29T19:49:12Z | diseno | agente:a8d285f4a76c559c7 | 76 | 196741 | 4727124 | 39332 | - | 4963273 | - | - |
+| 2026-12-29T19:49:12Z | implementacion | agente:af3f5be4ca4fdc93d | 206 | 288651 | 20307736 | 72187 | - | 20668780 | - | - |
+| 2026-12-29T19:49:12Z | revision | agente:acc9287dbf95be9e3 | 50 | 136621 | 2541807 | 15080 | - | 2693558 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a8d285f4a76c559c7 | claude-opus-5-5 |
+| agente:acc9287dbf95be9e3 | claude-opus-5-5 |
+| agente:af3f5be4ca4fdc93d | claude-opus-5-5 |

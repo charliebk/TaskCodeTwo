@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [57, 96], rondas: [0, 0], cierre: [27, 59]}
   total: [105, 163]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 5761613
+tokens_implementacion: 12327870
+tokens_revision: 2674480
 creado: "2026-12-26"
 actualizado: "2026-12-28"
 dependencias: ["TASK-263"]
@@ -83,3 +83,21 @@ Desviaciones del plan: el test de integracion instala la revisora para que `doct
 | 2026-12-28T20:37:51Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T21:58:53Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T23:10:38Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-28T23:10:38Z | diseno | agente:a4e807eee9a6a6314 | 94 | 170475 | 5556094 | 34950 | - | 5761613 | - | - |
+| 2026-12-28T23:10:38Z | implementacion | agente:a02ae5e097b86eca0 | 150 | 228780 | 12048504 | 50436 | - | 12327870 | - | - |
+| 2026-12-28T23:10:38Z | revision | agente:ab6cae9d8e4aaad23 | 34 | 134104 | 1882877 | 20054 | - | 2037069 | - | - |
+| 2026-12-28T23:10:38Z | revision | agente:adc5ff33c797bd3f0 | 16 | 90135 | 542461 | 4799 | - | 637411 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a02ae5e097b86eca0 | claude-opus-5-5 |
+| agente:a4e807eee9a6a6314 | claude-opus-5-5 |
+| agente:ab6cae9d8e4aaad23 | claude-opus-5-5 |
+| agente:adc5ff33c797bd3f0 | claude-opus-5-5 |

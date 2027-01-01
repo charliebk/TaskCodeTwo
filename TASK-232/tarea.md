@@ -24,8 +24,8 @@ estimacion:
   total: [141, 141]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 31771838
+tokens_revision: 9691306
 creado: "2026-12-20"
 actualizado: "2026-12-20"
 dependencias: []
@@ -88,3 +88,17 @@ Desviaciones aceptadas por la revision: parte solo en el diagnostico, `anterior_
 | 2026-12-20T17:13:27Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T19:10:39Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T20:33:04Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-20T20:33:04Z | implementacion | agente:ab189bc04f49b5b63 | 308 | 1123346 | 30551321 | 96863 | - | 31771838 | - | - |
+| 2026-12-20T20:33:04Z | revision | agente:ad148b23e8e28dfff | 130 | 362221 | 9283484 | 45471 | - | 9691306 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:ab189bc04f49b5b63 | claude-sonnet-5-5 |
+| agente:ad148b23e8e28dfff | claude-opus-5-5 |

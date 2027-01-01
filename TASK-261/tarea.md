@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [72, 135], rondas: [0, 0], cierre: [57, 91]}
   total: [131, 213]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 9702429
+tokens_implementacion: 40886553
+tokens_revision: 11747859
 creado: "2026-12-26"
 actualizado: "2026-12-28"
 dependencias: []
@@ -98,3 +98,23 @@ Revision (1 ronda, verde): 0 CRITICO, 0 IMPORTANTE y 3 MENOR, aceptados por cicl
 | 2026-12-27T21:37:38Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-27T23:39:26Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T00:34:29Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-28T00:34:29Z | diseno | agente:ad667498116a71964 | 58 | 193302 | 3843198 | 19385 | - | 4055943 | - | - |
+| 2026-12-28T00:34:29Z | diseno | agente:a4e123bbab24517e4 | 76 | 159856 | 4320455 | 22518 | - | 4502905 | - | - |
+| 2026-12-28T00:34:29Z | diseno | agente:a2cf355d7e71c8ff6 | 24 | 96565 | 1027562 | 19430 | - | 1143581 | - | - |
+| 2026-12-28T00:34:29Z | implementacion | agente:a5cd4687be0a8fc2c | 300 | 344837 | 40440129 | 101287 | - | 40886553 | - | - |
+| 2026-12-28T00:34:29Z | revision | agente:a846a4c91de067838 | 140 | 207165 | 11504162 | 36392 | - | 11747859 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a2cf355d7e71c8ff6 | claude-opus-5-5 |
+| agente:a4e123bbab24517e4 | claude-opus-5-5 |
+| agente:a5cd4687be0a8fc2c | claude-opus-5-5 |
+| agente:a846a4c91de067838 | claude-opus-5-5 |
+| agente:ad667498116a71964 | claude-opus-5-5 |

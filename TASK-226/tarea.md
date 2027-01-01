@@ -24,8 +24,8 @@ estimacion:
   total: [95, 144]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 4832392
+tokens_revision: 2192489
 creado: "2026-12-20"
 actualizado: "2026-12-20"
 dependencias: ["TASK-064c"]
@@ -80,3 +80,17 @@ Verificacion rapida en verde en 99a30ea3 (2383 s).
 | 2026-12-20T01:30:41Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T02:59:37Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T03:14:02Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-20T03:14:02Z | implementacion | agente:ad5b60d1bfe616fdb | 76 | 165036 | 4624030 | 43250 | - | 4832392 | - | - |
+| 2026-12-20T03:14:02Z | revision | agente:ab86ed48b2ab42f5f | 40 | 132315 | 2040733 | 19401 | - | 2192489 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:ab86ed48b2ab42f5f | claude-opus-5-5 |
+| agente:ad5b60d1bfe616fdb | claude-sonnet-5-5 |

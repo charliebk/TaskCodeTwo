@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [72, 118], rondas: [0, 0], cierre: [57, 91]}
   total: [136, 184]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 3971073
+tokens_implementacion: 8573001
+tokens_revision: 1939555
 creado: "2026-12-26"
 actualizado: "2026-12-28"
 dependencias: ["TASK-263"]
@@ -93,3 +93,19 @@ Separar el panel en tres familias con cabecera, color e icono propios (ADR F11-2
 | 2026-12-28T11:32:00Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T12:35:21Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-28T12:42:58Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-28T12:42:58Z | diseno | agente:a55b6ae02ee661b2b | 62 | 141762 | 3795996 | 33253 | - | 3971073 | - | - |
+| 2026-12-28T12:42:58Z | implementacion | agente:adffd37fe5abe53b0 | 118 | 184120 | 8344214 | 44549 | - | 8573001 | - | - |
+| 2026-12-28T12:42:58Z | revision | agente:af691f997440d3d27 | 36 | 126324 | 1797493 | 15702 | - | 1939555 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a55b6ae02ee661b2b | claude-opus-5-5 |
+| agente:adffd37fe5abe53b0 | claude-opus-5-5 |
+| agente:af691f997440d3d27 | claude-opus-5-5 |

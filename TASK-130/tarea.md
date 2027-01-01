@@ -23,9 +23,9 @@ estimacion:
   por_fase: {implementacion: [49, 57], rondas: [0, 0], cierre: [14, 49]}
   total: [71, 95]
   agente: null
-tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_diseno: 2531848
+tokens_implementacion: 36206743
+tokens_revision: 8116174
 creado: "2026-11-18"
 actualizado: "2026-12-21"
 dependencias: ["TASK-129"]
@@ -94,3 +94,23 @@ Tarea entera sin trocear; `cerrada_por` = login de la anotacion `finish`; tokens
 | 2026-12-21T12:23:56Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T14:30:59Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-21T16:35:50Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-21T16:35:50Z | diseno | agente:a764d0c67483c658c | 38 | 83459 | 1081180 | 12253 | - | 1176930 | - | - |
+| 2026-12-21T16:35:50Z | diseno | agente:a9f3964d27a5cd507 | 28 | 63260 | 618304 | 11214 | - | 692806 | - | - |
+| 2026-12-21T16:35:50Z | diseno | agente:a5a8dbdb5541a0d06 | 28 | 61886 | 587982 | 12216 | - | 662112 | - | - |
+| 2026-12-21T16:35:50Z | implementacion | agente:ab361e39ce77055ca | 274 | 694010 | 35406520 | 105939 | - | 36206743 | - | - |
+| 2026-12-21T16:35:50Z | revision | agente:a2d79f2879491bdde | 106 | 398847 | 7678955 | 38266 | - | 8116174 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a2d79f2879491bdde | claude-opus-5-5 |
+| agente:a5a8dbdb5541a0d06 | claude-opus-5-5 |
+| agente:a764d0c67483c658c | claude-opus-5-5 |
+| agente:a9f3964d27a5cd507 | claude-opus-5-5 |
+| agente:ab361e39ce77055ca | claude-sonnet-5-5 |

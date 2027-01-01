@@ -24,8 +24,8 @@ estimacion:
   total: [95, 144]
   agente: null
 tokens_diseno: null
-tokens_implementacion: null
-tokens_revision: null
+tokens_implementacion: 1005316
+tokens_revision: 992863
 creado: "2026-12-20"
 actualizado: "2026-12-20"
 dependencias: ["TASK-229"]
@@ -73,3 +73,17 @@ Verificacion rapida en verde en f267ecf9 (2674 s). Mutantes: 2 del implementador
 | 2026-12-20T11:25:11Z | start | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T12:15:39Z | review | automatico | agente | 0.1.0-rc.1 |
 | 2026-12-20T12:22:01Z | finish | automatico | persona | 0.1.0-rc.1 |
+
+## Coste
+
+| fecha | fase | fuente | entrada | cache_escritura | cache_lectura | salida | lecturas | total | ronda | revisor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-20T12:22:01Z | implementacion | agente:afb3477a39da22dbf | 28 | 85722 | 913422 | 6144 | - | 1005316 | - | - |
+| 2026-12-20T12:22:01Z | revision | agente:a8955b145a95cbd2e | 26 | 92892 | 892543 | 7402 | - | 992863 | - | - |
+
+## Modelos
+
+| fuente | modelo |
+|---|---|
+| agente:a8955b145a95cbd2e | claude-sonnet-5-5 |
+| agente:afb3477a39da22dbf | claude-sonnet-5-5 |
